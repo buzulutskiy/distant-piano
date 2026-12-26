@@ -283,7 +283,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 30px 0 4px;
+    padding: 28px 0 8px;
   }
   .knob-shell {
     position: relative;
@@ -349,7 +349,7 @@
       inset 0 -5px 10px rgba(0, 0, 0, 0.7);
   }
   .knob-rotor.dragging {
-    transition: none;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     border-color: rgba(116, 211, 242, 0.5);
     box-shadow:
       0 18px 42px rgba(0, 0, 0, 0.76),
@@ -412,13 +412,15 @@
     margin-left: 2px;
   }
 
-  .deck-hint {
-    margin-top: 18px;
-    font-size: 11px;
-    letter-spacing: 0.4px;
-    color: var(--muted);
-    opacity: 0.72;
-    text-align: center;
+  .station-dot {
+    position: absolute;
+    bottom: 0;
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: rgba(116, 211, 242, 0.26);
+    transform: translateX(-50%);
+    pointer-events: none;
   }
 
   /* Saved Drawer Sheet (hidden by default) */
@@ -624,7 +626,6 @@
         </svg>
       </div>
     </div>
-    <div class="deck-hint">Нажми — эфир · Крути — волна</div>
   </section>
 
   <!-- Slide-up drawer for saved tracks & hidden stations -->
@@ -738,7 +739,18 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-// Build static ruler ticks once
+// Build static ruler ticks + magnetic station markers
+function renderScaleMarkers() {
+  const wrap = document.getElementById('scaleWrap');
+  wrap.querySelectorAll('.station-dot').forEach(el => el.remove());
+  const list = getActiveStations();
+  list.forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'station-dot';
+    d.style.left = freqToPercent(s.freq) + '%';
+    wrap.appendChild(d);
+  });
+}
 (function initTicks() {
   const ticks = document.getElementById('ticks');
   let html = '';
@@ -794,6 +806,7 @@ function renderDial(animate) {
   document.getElementById('waveCount').textContent = `${activeIdx + 1} / ${list.length}`;
   document.getElementById('needle').style.left = freqToPercent(s.freq) + '%';
   document.getElementById('knobRotor').style.transform = `rotate(${knobAngle}deg)`;
+  renderScaleMarkers();
 
   if (!playing && !curTrackTitle) {
     document.getElementById('trackTitle').textContent = s.sub;
@@ -1130,7 +1143,6 @@ function onKnobMove(e) {
     isDraggingKnob = true;
     knobShell.classList.remove('is-pressed');
     knobRotor.classList.add('dragging');
-    needleEl.classList.add('dragging');
     document.getElementById('dot').className = 'dot tuning';
     document.getElementById('sigText').textContent = 'Настройка...';
     lastAngle = getAngleFromKnob(pt.x, pt.y);
@@ -1146,34 +1158,43 @@ function onKnobMove(e) {
 
   const dx = pt.x - lastX;
   lastX = pt.x;
-  // Blend horizontal swipe seamlessly when finger passes near knob center
   const rect = knobShell.getBoundingClientRect();
   const rFromCenter = Math.hypot(pt.x - (rect.left + rect.width / 2), pt.y - (rect.top + rect.height / 2));
-  if (rFromCenter < 28) delta = dx * 1.45;
+  if (rFromCenter < 34) delta = dx * 1.4;
 
-  knobAngle += delta;
+  // Magnetic stepped detent: subtle tension until threshold, then crisp snap to next station
+  const snapThreshold = 22;
+  const detentAngle = 30;
   dragAccum += delta;
-  knobRotor.style.transform = `rotate(${knobAngle}deg)`;
-
-  const stepDeg = 32;
   const list = getActiveStations();
-  while (dragAccum >= stepDeg) {
-    dragAccum -= stepDeg;
+  let snapped = false;
+
+  while (dragAccum >= snapThreshold) {
+    dragAccum -= snapThreshold;
     dragTempIdx = (dragTempIdx + 1) % list.length;
+    knobAngle += detentAngle;
     playDetentTick(dragTempIdx);
+    snapped = true;
   }
-  while (dragAccum <= -stepDeg) {
-    dragAccum += stepDeg;
+  while (dragAccum <= -snapThreshold) {
+    dragAccum += snapThreshold;
     dragTempIdx = (dragTempIdx - 1 + list.length) % list.length;
+    knobAngle -= detentAngle;
     playDetentTick(dragTempIdx);
+    snapped = true;
   }
 
-  const previewS = list[dragTempIdx];
-  displayedFreq = previewS.freq + (dragAccum / stepDeg) * 0.7;
-  document.getElementById('freqVal').innerHTML = `${displayedFreq.toFixed(1)}<span>MHz</span>`;
-  document.getElementById('waveName').textContent = previewS.name;
-  document.getElementById('waveCount').textContent = `${dragTempIdx + 1} / ${list.length}`;
-  needleEl.style.left = freqToPercent(displayedFreq) + '%';
+  // Slight magnetic rubber-band tension inside the current notch
+  const tension = (dragAccum / snapThreshold) * 6;
+  knobRotor.style.transform = `rotate(${knobAngle + tension}deg)`;
+
+  if (snapped) {
+    const targetS = list[dragTempIdx];
+    animateFreqTo(targetS.freq);
+    document.getElementById('waveName').textContent = targetS.name;
+    document.getElementById('waveCount').textContent = `${dragTempIdx + 1} / ${list.length}`;
+    needleEl.style.left = freqToPercent(targetS.freq) + '%';
+  }
 }
 
 function onKnobUp() {
@@ -1188,7 +1209,8 @@ function onKnobUp() {
 
   isDraggingKnob = false;
   knobRotor.classList.remove('dragging');
-  needleEl.classList.remove('dragging');
+  // Snap cleanly to the exact magnetic detent angle
+  knobRotor.style.transform = `rotate(${knobAngle}deg)`;
   const changed = dragTempIdx !== activeIdx;
   const dir = dragTempIdx >= activeIdx ? 1 : -1;
   activeIdx = dragTempIdx;
@@ -1246,7 +1268,7 @@ document.getElementById('scaleWrap').addEventListener('click', (e) => {
   });
   if (bestI !== activeIdx) {
     const dir = bestI > activeIdx ? 1 : -1;
-    knobAngle += (bestI - activeIdx) * 32;
+    knobAngle += (bestI - activeIdx) * 30;
     activeIdx = bestI;
     curTrackTitle = '';
     saveState();
@@ -1325,7 +1347,7 @@ function togglePlay() {
 function stepWave(delta) {
   const list = getActiveStations();
   activeIdx = (activeIdx + delta + list.length) % list.length;
-  knobAngle += delta * 32;
+  knobAngle += delta * 30;
   curTrackTitle = '';
   saveState();
   renderDial(true);
@@ -1346,7 +1368,7 @@ function dislikeStation() {
   const s = getCurrentStation();
   if (!hiddenIds.includes(s.id)) hiddenIds.push(s.id);
   if (activeIdx >= list.length - 1) activeIdx = 0;
-  knobAngle += 32;
+  knobAngle += 30;
   curTrackTitle = '';
   saveState();
   renderDial(true);
@@ -1454,7 +1476,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') closeSheet();
 });
 
-knobAngle = activeIdx * 32;
+knobAngle = activeIdx * 30;
 renderDial(false);
 renderLikes();
 fetchLiveTrackTitle();
