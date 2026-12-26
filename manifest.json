@@ -1,0 +1,16 @@
+{
+  "name": "Distant Piano",
+  "short_name": "Distant Piano",
+  "description": "Minimalist solo piano distant radio receiver",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
