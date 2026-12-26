@@ -14,98 +14,143 @@
 <title>Distant Radio</title>
 <style>
   :root {
-    --bg: #080c11;
-    --card: rgba(14, 21, 30, 0.92);
+    --bg: #070b10;
+    --card: rgba(14, 20, 28, 0.94);
+    --screen: rgba(5, 8, 12, 0.72);
     --line: rgba(255, 255, 255, 0.08);
+    --line-soft: rgba(255, 255, 255, 0.05);
     --accent: #74d3f2;
-    --accent-glow: rgba(116, 211, 242, 0.45);
-    --accent-border: rgba(116, 211, 242, 0.26);
+    --accent-glow: rgba(116, 211, 242, 0.42);
+    --accent-border: rgba(116, 211, 242, 0.24);
+    --amber: #f2be54;
     --rose: #f27b90;
-    --text: #e8f1f6;
-    --muted: #7b93a4;
+    --text: #eaf2f7;
+    --muted: #768e9f;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
   body {
     min-height: 100dvh;
-    background: radial-gradient(circle at 22% 14%, #152230 0%, var(--bg) 64%);
+    background: radial-gradient(circle at 50% 18%, #14212e 0%, var(--bg) 68%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-             max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
-  .app {
+
+  .radio {
+    position: relative;
     width: 100%;
-    max-width: 420px;
+    max-width: 390px;
     background: var(--card);
     border: 1px solid var(--accent-border);
-    border-radius: 24px;
-    padding: 22px 20px 18px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    border-radius: 28px;
+    padding: 20px 20px 26px;
+    box-shadow:
+      0 32px 84px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
+
+  /* Top quiet status strip */
   .top {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
   }
   .brand {
     font-size: 11px;
-    letter-spacing: 2.2px;
+    letter-spacing: 2.4px;
     text-transform: uppercase;
     color: var(--accent);
     font-weight: 600;
+    opacity: 0.92;
   }
-  .signal {
+  .top-right {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 10px;
+  }
+  .signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
     color: var(--muted);
   }
   .dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: #384958;
-    transition: 0.3s ease;
+    background: #364756;
+    transition: background 0.25s, box-shadow 0.25s;
   }
   .dot.on {
     background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
+    box-shadow: 0 0 10px var(--accent);
   }
   .dot.tuning {
-    background: #f2be54;
-    box-shadow: 0 0 12px #f2be54;
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
   }
 
-  /* Animated radio scale */
-  .dial {
-    background: rgba(0, 0, 0, 0.40);
+  .saved-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 16px 16px 14px;
-    margin-bottom: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: border-color 0.18s, color 0.18s, background 0.18s;
+  }
+  .saved-pill:hover {
+    border-color: rgba(242, 123, 144, 0.38);
+    color: var(--text);
+  }
+  .saved-pill.has-items {
+    color: var(--rose);
+    border-color: rgba(242, 123, 144, 0.28);
+    background: rgba(242, 123, 144, 0.08);
+  }
+
+  /* Recessed OLED Display */
+  .screen {
+    background: var(--screen);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 16px 15px;
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
   }
   .dial-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 10px;
+    margin-bottom: 14px;
   }
   .freq {
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 500;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
     font-variant-numeric: tabular-nums;
     color: #fff;
     white-space: nowrap;
+    line-height: 1;
   }
   .freq span {
     font-size: 12px;
@@ -113,7 +158,10 @@
     margin-left: 4px;
     font-weight: 500;
   }
-  .wave-meta { text-align: right; min-width: 0; }
+  .wave-meta {
+    text-align: right;
+    min-width: 0;
+  }
   .wave-name {
     font-size: 13px;
     color: var(--text);
@@ -125,18 +173,19 @@
   .wave-count {
     font-size: 11px;
     color: var(--muted);
-    margin-top: 2px;
+    margin-top: 3px;
     font-variant-numeric: tabular-nums;
   }
 
   .scale-wrap {
     position: relative;
-    height: 26px;
-    margin-bottom: 14px;
+    height: 28px;
+    margin-bottom: 15px;
     display: flex;
     align-items: flex-end;
     cursor: pointer;
     user-select: none;
+    touch-action: none;
   }
   .ticks {
     width: 100%;
@@ -144,7 +193,7 @@
     justify-content: space-between;
     align-items: flex-end;
     height: 18px;
-    opacity: 0.48;
+    opacity: 0.45;
   }
   .tick {
     width: 1px;
@@ -158,7 +207,7 @@
     bottom: 0;
     left: 4%;
     width: 2px;
-    height: 24px;
+    height: 26px;
     background: var(--accent);
     border-radius: 2px;
     box-shadow: 0 0 12px var(--accent-glow), 0 0 4px #fff;
@@ -173,8 +222,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 13px;
+    border-top: 1px solid var(--line-soft);
   }
   .track-info { min-width: 0; flex: 1; }
   .track-lbl {
@@ -189,77 +238,57 @@
     font-weight: 500;
     color: #fff;
     line-height: 1.35;
-    word-wrap: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     transition: opacity 0.2s;
   }
-  .track-title.dim { opacity: 0.45; }
+  .track-title.dim { opacity: 0.48; }
 
   .icon-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .act-btn {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--line);
     color: var(--muted);
-    border-radius: 12px;
-    width: 40px;
-    height: 40px;
-    font-size: 15px;
+    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.12s, background 0.16s, color 0.16s, border-color 0.16s;
   }
-  .act-btn:active { transform: scale(0.93); }
+  .act-btn:active { transform: scale(0.92); }
   .act-btn.like {
-    background: rgba(242, 123, 144, 0.10);
-    border-color: rgba(242, 123, 144, 0.34);
+    background: rgba(242, 123, 144, 0.09);
+    border-color: rgba(242, 123, 144, 0.30);
     color: var(--rose);
   }
   .act-btn.like.saved {
-    background: rgba(242, 123, 144, 0.30);
+    background: rgba(242, 123, 144, 0.32);
     border-color: var(--rose);
     color: #fff;
   }
   .act-btn.dislike:hover {
-    background: rgba(255, 110, 110, 0.14);
-    border-color: rgba(255, 110, 110, 0.35);
-    color: #ff9c9c;
+    background: rgba(255, 110, 110, 0.13);
+    border-color: rgba(255, 110, 110, 0.32);
+    color: #ffa3a3;
   }
 
-  /* Tactile Rotary Tuner Deck */
-  .tuner-deck {
+  /* Centerpiece Rotary Push-Encoder */
+  .deck {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 8px 6px 14px;
+    padding: 30px 0 4px;
   }
-  .knob-zone {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .step-mini {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 16px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.15s;
-  }
-  .step-mini:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
-  .step-mini:active { transform: scale(0.92); }
-
   .knob-shell {
     position: relative;
-    width: 108px;
-    height: 108px;
+    width: 164px;
+    height: 164px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -268,53 +297,75 @@
     cursor: grab;
   }
   .knob-shell:active { cursor: grabbing; }
-  .knob-ring {
+
+  .knob-ticks {
     position: absolute;
     inset: 0;
     border-radius: 50%;
     background: repeating-conic-gradient(
-      from 0deg,
-      rgba(116, 211, 242, 0.22) 0deg 2deg,
+      from -1deg,
+      rgba(255, 255, 255, 0.18) 0deg 2deg,
       transparent 2deg 15deg
     );
-    -webkit-mask: radial-gradient(farthest-side, transparent 78%, #000 79%);
-    mask: radial-gradient(farthest-side, transparent 78%, #000 79%);
-    opacity: 0.7;
+    -webkit-mask: radial-gradient(farthest-side, transparent 84%, #000 85%);
+    mask: radial-gradient(farthest-side, transparent 84%, #000 85%);
+    opacity: 0.65;
+    transition: opacity 0.3s, filter 0.3s;
     pointer-events: none;
   }
-  .knob {
+  .knob-shell.is-playing .knob-ticks {
+    background: repeating-conic-gradient(
+      from -1deg,
+      rgba(116, 211, 242, 0.42) 0deg 2deg,
+      transparent 2deg 15deg
+    );
+    opacity: 0.9;
+  }
+
+  .knob-rotor {
     position: relative;
-    width: 84px;
-    height: 84px;
+    width: 128px;
+    height: 128px;
     border-radius: 50%;
     background:
-      radial-gradient(circle at 30% 26%, #2c3b4a 0%, #151e28 52%, #0c1219 100%);
-    border: 1px solid rgba(255,255,255,0.14);
+      radial-gradient(circle at 30% 24%, #2a3948 0%, #151e28 52%, #0b1118 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow:
-      0 12px 26px rgba(0,0,0,0.65),
-      inset 0 2px 3px rgba(255,255,255,0.12),
-      inset 0 -4px 8px rgba(0,0,0,0.65);
+      0 18px 38px rgba(0, 0, 0, 0.72),
+      0 0 0 6px rgba(255, 255, 255, 0.025),
+      inset 0 2px 3px rgba(255, 255, 255, 0.12),
+      inset 0 -5px 10px rgba(0, 0, 0, 0.7);
     transform: rotate(0deg);
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
-  }
-  .knob.dragging {
-    transition: none;
-    box-shadow:
-      0 12px 30px rgba(0,0,0,0.72),
-      0 0 18px rgba(116, 211, 242, 0.22),
-      inset 0 2px 3px rgba(255,255,255,0.16),
-      inset 0 -4px 8px rgba(0,0,0,0.65);
-  }
-  .knob-grooves {
-    position: absolute;
-    inset: 6px;
-    border-radius: 50%;
-    border: 1px dashed rgba(255,255,255,0.08);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.25s;
     pointer-events: none;
   }
-  .knob-indicator {
+  .knob-shell.is-playing .knob-rotor {
+    border-color: rgba(116, 211, 242, 0.34);
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.72),
+      0 0 24px rgba(116, 211, 242, 0.16),
+      0 0 0 6px rgba(116, 211, 242, 0.04),
+      inset 0 2px 3px rgba(255, 255, 255, 0.14),
+      inset 0 -5px 10px rgba(0, 0, 0, 0.7);
+  }
+  .knob-rotor.dragging {
+    transition: none;
+    border-color: rgba(116, 211, 242, 0.5);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.76),
+      0 0 28px rgba(116, 211, 242, 0.26),
+      inset 0 2px 3px rgba(255, 255, 255, 0.16),
+      inset 0 -5px 10px rgba(0, 0, 0, 0.7);
+  }
+  .knob-knurl {
     position: absolute;
-    top: 9px;
+    inset: 7px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.09);
+  }
+  .knob-notch {
+    position: absolute;
+    top: 10px;
     left: 50%;
     transform: translateX(-50%);
     width: 4px;
@@ -323,107 +374,145 @@
     background: var(--accent);
     box-shadow: 0 0 10px var(--accent);
   }
-  .knob-cap {
+
+  /* Stationary concentric center push-button */
+  .knob-core {
     position: absolute;
-    inset: 24px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #1d2935 0%, #0e151d 100%);
-    border: 1px solid rgba(255,255,255,0.05);
+    background: radial-gradient(circle at 35% 30%, #1d2b38 0%, #0d141c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.55),
+      inset 0 1px 2px rgba(255, 255, 255, 0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    transition: transform 0.12s ease, border-color 0.25s, box-shadow 0.25s, color 0.25s;
     pointer-events: none;
   }
-  .knob-hint {
-    font-size: 10px;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-align: center;
-    margin-top: 4px;
-    opacity: 0.75;
+  .knob-shell.is-pressed .knob-core {
+    transform: scale(0.93);
+  }
+  .knob-shell.is-playing .knob-core {
+    border-color: rgba(116, 211, 242, 0.36);
+    box-shadow:
+      0 4px 14px rgba(0, 0, 0, 0.55),
+      0 0 14px rgba(116, 211, 242, 0.22),
+      inset 0 1px 2px rgba(255, 255, 255, 0.14);
+  }
+  .knob-core svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+  .knob-core svg.icon-play {
+    margin-left: 2px;
   }
 
-  .play-col {
-    flex: 1;
+  .deck-hint {
+    margin-top: 18px;
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    opacity: 0.72;
+    text-align: center;
+  }
+
+  /* Saved Drawer Sheet (hidden by default) */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 7, 11, 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 10;
+  }
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 82%;
+    background: rgba(13, 20, 29, 0.98);
+    border-top: 1px solid var(--accent-border);
+    border-radius: 22px 22px 0 0;
+    padding: 18px 18px 20px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    transform: translateY(104%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 11;
   }
-  .btn-play {
-    height: 52px;
-    border: none;
-    border-radius: 15px;
-    background: var(--accent);
-    color: #05131c;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.12s, box-shadow 0.2s;
-  }
-  .btn-play:active { transform: scale(0.97); }
-
-  .vol-row {
+  .sheet.open { transform: translateY(0); }
+  .sheet-head {
     display: flex;
     align-items: center;
-    gap: 10px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 8px 12px;
-  }
-  .vol-row input { flex: 1; accent-color: var(--accent); height: 20px; min-width: 0; }
-  .vol-val {
-    width: 34px;
-    text-align: right;
-    font-size: 12px;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-  }
-
-  /* Likes */
-  .likes-box {
-    border-top: 1px solid var(--line);
-    padding-top: 13px;
-  }
-  .likes-head {
-    display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
-  .section-lbl {
-    font-size: 10px;
+  .sheet-title {
+    font-size: 11px;
     letter-spacing: 1.6px;
     text-transform: uppercase;
     color: var(--muted);
+    font-weight: 600;
   }
-  .likes-actions { display: flex; gap: 10px; }
+  .sheet-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
   .link-btn {
     background: none;
     border: none;
     padding: 0;
     color: var(--accent);
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
-    opacity: 0.85;
+    opacity: 0.88;
   }
   .link-btn.dim { color: var(--muted); }
+  .sheet-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   .likes-list {
-    max-height: 145px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
+    min-height: 60px;
   }
   .like-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 10px;
-    background: rgba(0,0,0,0.26);
-    border: 1px solid rgba(255,255,255,0.05);
-    border-radius: 10px;
-    font-size: 12px;
+    padding: 9px 11px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid var(--line-soft);
+    border-radius: 11px;
+    font-size: 13px;
   }
   .like-item a {
     color: var(--text);
@@ -438,28 +527,31 @@
     background: none;
     border: none;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
     padding: 0 4px;
   }
   .likes-empty {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    padding: 12px 2px;
+  }
+  .hidden-bar {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+    text-align: center;
     font-size: 12px;
     color: var(--muted);
-    line-height: 1.45;
   }
 
-  .hidden-bar {
-    margin-top: 12px;
-    text-align: center;
-    font-size: 11px;
-    color: var(--muted);
-  }
   .toast {
     position: fixed;
     bottom: max(22px, env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%) translateY(20px);
-    background: rgba(20, 32, 44, 0.96);
+    background: rgba(18, 30, 42, 0.96);
     border: 1px solid var(--accent-border);
     color: var(--text);
     padding: 9px 16px;
@@ -468,26 +560,32 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s, transform 0.2s;
+    z-index: 20;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  @media (max-width: 390px) {
-    .app { padding: 18px 14px 16px; border-radius: 18px; }
-    .freq { font-size: 24px; }
-    .tuner-deck { gap: 10px; }
-    .knob-shell { width: 96px; height: 96px; }
-    .knob { width: 76px; height: 76px; }
+  @media (max-width: 375px) {
+    .radio { padding: 18px 16px 22px; border-radius: 22px; }
+    .freq { font-size: 26px; }
+    .knob-shell { width: 148px; height: 148px; }
+    .knob-rotor { width: 116px; height: 116px; }
+    .knob-core { width: 54px; height: 54px; }
   }
 </style>
 </head>
 <body>
-<main class="app">
-  <div class="top">
+<main class="radio">
+  <header class="top">
     <div class="brand">Distant Radio</div>
-    <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Выключено</span></div>
-  </div>
+    <div class="top-right">
+      <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Выкл</span></div>
+      <button id="savedPill" class="saved-pill" onclick="openSheet()" aria-label="Сохранённые треки">
+        <span>♥</span><span id="savedCount"></span>
+      </button>
+    </div>
+  </header>
 
-  <section class="dial">
+  <section class="screen">
     <div class="dial-head">
       <div id="freqVal" class="freq">88.4<span>MHz</span></div>
       <div class="wave-meta">
@@ -496,7 +594,7 @@
       </div>
     </div>
 
-    <div id="scaleWrap" class="scale-wrap" title="Кликни по шкале, чтобы перестроить частоту">
+    <div id="scaleWrap" class="scale-wrap" title="Кликни или проведи по шкале">
       <div id="ticks" class="ticks" aria-hidden="true"></div>
       <div id="needle" class="needle"></div>
     </div>
@@ -504,53 +602,45 @@
     <div class="track-row">
       <div class="track-info">
         <div class="track-lbl">В эфире</div>
-        <div id="trackTitle" class="track-title">Нажми «Слушать»</div>
+        <div id="trackTitle" class="track-title">Минималистичное пианино</div>
       </div>
       <div class="icon-actions">
-        <button id="likeBtn" class="act-btn like" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</button>
-        <button id="dislikeBtn" class="act-btn dislike" onclick="dislikeStation()" title="Не нравится — убрать станцию" aria-label="Скрыть станцию">✕</button>
+        <button id="likeBtn" class="act-btn like" onclick="likeCurrent()" title="Сохранить трек" aria-label="Нравится">♥</button>
+        <button id="dislikeBtn" class="act-btn dislike" onclick="dislikeStation()" title="Скрыть эту станцию" aria-label="Скрыть станцию">✕</button>
       </div>
     </div>
   </section>
 
-  <section class="tuner-deck">
-    <div>
-      <div class="knob-zone">
-        <button class="step-mini" onclick="stepWave(-1)" aria-label="Предыдущая">‹</button>
-        <div id="knobShell" class="knob-shell" title="Покрути ручку или колёсико мыши">
-          <div class="knob-ring"></div>
-          <div id="knob" class="knob">
-            <div class="knob-grooves"></div>
-            <div class="knob-indicator"></div>
-            <div class="knob-cap"></div>
-          </div>
-        </div>
-        <button class="step-mini" onclick="stepWave(1)" aria-label="Следующая">›</button>
+  <section class="deck">
+    <div id="knobShell" class="knob-shell" role="button" tabindex="0" aria-label="Тюнер: нажми для эфира, крути для выбора волны">
+      <div class="knob-ticks"></div>
+      <div id="knobRotor" class="knob-rotor">
+        <div class="knob-knurl"></div>
+        <div class="knob-notch"></div>
       </div>
-      <div class="knob-hint">Тюнер · крути</div>
-    </div>
-
-    <div class="play-col">
-      <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ Слушать</button>
-      <div class="vol-row">
-        <input id="vol" type="range" min="10" max="100" value="65" oninput="setBaseVol(this.value)" aria-label="Громкость"/>
-        <span id="volVal" class="vol-val">65%</span>
+      <div id="knobCore" class="knob-core">
+        <svg id="coreIcon" class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.14v14l11-7-11-7z"/>
+        </svg>
       </div>
     </div>
+    <div class="deck-hint">Нажми — эфир · Крути — волна</div>
   </section>
 
-  <section class="likes-box">
-    <div class="likes-head">
-      <div class="section-lbl">Сохранённые (♥)</div>
-      <div class="likes-actions">
+  <!-- Slide-up drawer for saved tracks & hidden stations -->
+  <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
+  <aside id="sheet" class="sheet" aria-hidden="true">
+    <div class="sheet-head">
+      <div class="sheet-title">Сохранённые</div>
+      <div class="sheet-actions">
         <button class="link-btn" onclick="copyLikes()">Скопировать</button>
         <button class="link-btn dim" onclick="clearLikes()">Очистить</button>
+        <button class="sheet-close" onclick="closeSheet()" aria-label="Закрыть">×</button>
       </div>
     </div>
     <div id="likesList" class="likes-list"></div>
-  </section>
-
-  <div id="hiddenBar" class="hidden-bar" style="display:none"></div>
+    <div id="hiddenBar" class="hidden-bar" style="display:none"></div>
+  </aside>
 </main>
 
 <div id="toast" class="toast"></div>
@@ -575,9 +665,9 @@ const LS_LIKES  = 'distant_radio_likes_v2';
 const LS_HIDDEN = 'distant_radio_hidden_v2';
 const LS_STATE  = 'distant_radio_state_v2';
 
+const BASE_VOL = 0.85;
 let hiddenIds = [];
 let activeIdx = 0;
-let baseVol = 0.65;
 let playing = false;
 let currentFade = 0.0;
 let driftPhase = 0.0;
@@ -597,20 +687,22 @@ let silenceCheckTimer = null;
 let metaTimer = null;
 let toastTimer = null;
 
-// Rotary knob state
+// Concentric Rotary Push-Encoder State
 let knobAngle = 0;
 let displayedFreq = 88.4;
 let freqAnimRaf = null;
+let pointerActive = false;
 let isDraggingKnob = false;
-let dragStartAngle = 0;
-let dragStartX = 0;
+let downClientX = 0;
+let downClientY = 0;
+let lastAngle = 0;
+let lastX = 0;
 let dragAccum = 0;
 let dragTempIdx = 0;
 
 try {
   hiddenIds = JSON.parse(localStorage.getItem(LS_HIDDEN) || '[]');
   const st = JSON.parse(localStorage.getItem(LS_STATE) || '{}');
-  if (typeof st.vol === 'number' && st.vol >= 0.1 && st.vol <= 1.0) baseVol = st.vol;
   if (st.stationId) {
     const act = getActiveStations();
     const found = act.findIndex(s => s.id === st.stationId);
@@ -633,7 +725,7 @@ function getCurrentStation() {
 function saveState() {
   try {
     const s = getCurrentStation();
-    localStorage.setItem(LS_STATE, JSON.stringify({ stationId: s.id, vol: baseVol }));
+    localStorage.setItem(LS_STATE, JSON.stringify({ stationId: s.id }));
     localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds));
   } catch (e) {}
 }
@@ -665,7 +757,7 @@ function animateFreqTo(targetFreq) {
   if (freqAnimRaf) cancelAnimationFrame(freqAnimRaf);
   const startF = displayedFreq;
   const startT = performance.now();
-  const dur = 360;
+  const dur = 340;
   function tick(now) {
     const p = Math.min(1, (now - startT) / dur);
     const ease = 1 - Math.pow(1 - p, 3);
@@ -674,6 +766,19 @@ function animateFreqTo(targetFreq) {
     if (p < 1) freqAnimRaf = requestAnimationFrame(tick);
   }
   freqAnimRaf = requestAnimationFrame(tick);
+}
+
+function updateKnobVisualState() {
+  const shell = document.getElementById('knobShell');
+  const icon = document.getElementById('coreIcon');
+  shell.classList.toggle('is-playing', playing);
+  if (playing) {
+    icon.classList.remove('icon-play');
+    icon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
+  } else {
+    icon.classList.add('icon-play');
+    icon.innerHTML = '<path d="M8 5.14v14l11-7-11-7z"/>';
+  }
 }
 
 function renderDial(animate) {
@@ -688,14 +793,11 @@ function renderDial(animate) {
   document.getElementById('waveName').textContent = s.name;
   document.getElementById('waveCount').textContent = `${activeIdx + 1} / ${list.length}`;
   document.getElementById('needle').style.left = freqToPercent(s.freq) + '%';
-  document.getElementById('knob').style.transform = `rotate(${knobAngle}deg)`;
+  document.getElementById('knobRotor').style.transform = `rotate(${knobAngle}deg)`;
 
   if (!playing && !curTrackTitle) {
     document.getElementById('trackTitle').textContent = s.sub;
   }
-
-  document.getElementById('vol').value = Math.round(baseVol * 100);
-  document.getElementById('volVal').textContent = Math.round(baseVol * 100) + '%';
 
   const hb = document.getElementById('hiddenBar');
   if (hiddenIds.length > 0) {
@@ -704,9 +806,10 @@ function renderDial(animate) {
   } else {
     hb.style.display = 'none';
   }
+  updateKnobVisualState();
 }
 
-// ---- Web Audio: Distant Transmitter DSP + Authentic Radio Tuning Sound ----
+// ---- Web Audio: Distant Transmitter DSP + Analog Tuning Sound ----
 function ensureAudioContext() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -715,7 +818,6 @@ function ensureAudioContext() {
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   if (!synthReady) {
     synthReady = true;
-    // Continuous pink/white static buffer for tuning sweeps
     const bufSize = ctx.sampleRate * 2;
     const nBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
     const data = nBuf.getChannelData(0);
@@ -744,7 +846,6 @@ function ensureAudioContext() {
     tuneNoiseGain.connect(ctx.destination);
     nSrc.start();
 
-    // Subtle analog heterodyne carrier whistle during tuning sweep
     tuneOsc = ctx.createOscillator();
     tuneOsc.type = 'sine';
     tuneOsc.frequency.value = 1100;
@@ -758,45 +859,55 @@ function ensureAudioContext() {
   }
 }
 
-// Short tactile mechanical detent click + micro static tick while turning the knob
+function playPowerClick(on) {
+  ensureAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(on ? 320 : 240, now);
+  osc.frequency.exponentialRampToValueAtTime(on ? 540 : 120, now + 0.035);
+  g.gain.setValueAtTime(0.06, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.045);
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+}
+
 function playDetentTick(pitchShift) {
   ensureAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
-  const vol = Math.max(0.25, baseVol);
-
-  // Tiny click pulse
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.type = 'triangle';
-  osc.frequency.setValueAtTime(520 + (pitchShift || 0) * 18, now);
-  osc.frequency.exponentialRampToValueAtTime(140, now + 0.028);
-  g.gain.setValueAtTime(0.065 * vol, now);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+  osc.frequency.setValueAtTime(500 + (pitchShift || 0) * 18, now);
+  osc.frequency.exponentialRampToValueAtTime(140, now + 0.026);
+  g.gain.setValueAtTime(0.06, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.030);
   osc.connect(g);
   g.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + 0.036);
+  osc.stop(now + 0.035);
 
-  // Brief radio static whisper between notches
   if (tuneNoiseGain && tuneNoiseFilter) {
     tuneNoiseFilter.frequency.setValueAtTime(1100 + Math.random() * 1400, now);
     tuneNoiseGain.gain.cancelScheduledValues(now);
-    tuneNoiseGain.gain.setValueAtTime(0.075 * vol, now);
+    tuneNoiseGain.gain.setValueAtTime(0.075, now);
     tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
   }
   if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
 }
 
-// Full radio station search sound (sweeping static + subtle heterodyne whistle -> lock-in click)
 function playStationSearchSweep(dir) {
   ensureAudioContext();
   if (!ctx || !tuneNoiseGain || !tuneNoiseFilter || !tuneOsc || !tuneOscGain) return;
   const now = ctx.currentTime;
-  const vol = Math.max(0.3, baseVol);
-  const dur = 0.56;
+  const dur = 0.54;
 
-  // Sweeping bandpass static
   const fStart = dir >= 0 ? 900 : 2800;
   const fEnd   = dir >= 0 ? 2700 : 950;
   tuneNoiseFilter.frequency.cancelScheduledValues(now);
@@ -806,12 +917,11 @@ function playStationSearchSweep(dir) {
 
   tuneNoiseGain.gain.cancelScheduledValues(now);
   tuneNoiseGain.gain.setValueAtTime(0.001, now);
-  tuneNoiseGain.gain.linearRampToValueAtTime(0.11 * vol, now + 0.08);
-  tuneNoiseGain.gain.linearRampToValueAtTime(0.085 * vol, now + dur * 0.65);
+  tuneNoiseGain.gain.linearRampToValueAtTime(0.105, now + 0.08);
+  tuneNoiseGain.gain.linearRampToValueAtTime(0.08, now + dur * 0.65);
   tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   tuneNoiseGain.gain.setValueAtTime(0.0, now + dur + 0.02);
 
-  // Subtle shortwave heterodyne "whistle" passing the carrier
   const oStart = dir >= 0 ? 1950 : 620;
   const oMid   = dir >= 0 ? 680  : 1850;
   tuneOsc.frequency.cancelScheduledValues(now);
@@ -821,7 +931,7 @@ function playStationSearchSweep(dir) {
 
   tuneOscGain.gain.cancelScheduledValues(now);
   tuneOscGain.gain.setValueAtTime(0.0001, now);
-  tuneOscGain.gain.linearRampToValueAtTime(0.016 * vol, now + 0.14);
+  tuneOscGain.gain.linearRampToValueAtTime(0.015, now + 0.14);
   tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.82);
   tuneOscGain.gain.setValueAtTime(0.0, now + dur);
 }
@@ -885,9 +995,8 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
   saveState();
   renderDial(!useFallbackUrl);
 
-  document.getElementById('playBtn').textContent = '⏸ Пауза';
   document.getElementById('dot').className = 'dot tuning';
-  document.getElementById('sigText').textContent = 'Поиск волны...';
+  document.getElementById('sigText').textContent = 'Поиск...';
   const tt = document.getElementById('trackTitle');
   if (!useFallbackUrl) {
     curTrackTitle = '';
@@ -912,7 +1021,7 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
       startStream(true, true, 0);
     } else {
       document.getElementById('dot').className = 'dot';
-      document.getElementById('sigText').textContent = 'Станция недоступна';
+      document.getElementById('sigText').textContent = 'Нет сигнала';
     }
   };
 
@@ -947,7 +1056,10 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
     } else if (!useFallbackUrl && s.fallbackUrl) {
       startStream(true, true, 0);
     } else {
-      document.getElementById('sigText').textContent = 'Нажми ▶ Слушать';
+      playing = false;
+      updateKnobVisualState();
+      document.getElementById('dot').className = 'dot';
+      document.getElementById('sigText').textContent = 'Выкл';
     }
   });
 
@@ -958,8 +1070,8 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
 
 // Smooth volume fade + subtle distant transmitter drift
 setInterval(() => {
-  const target = (playing && !isDraggingKnob) ? baseVol : (playing && isDraggingKnob ? baseVol * 0.12 : 0.0);
-  const step = 0.025;
+  const target = (playing && !isDraggingKnob) ? BASE_VOL : (playing && isDraggingKnob ? BASE_VOL * 0.12 : 0.0);
+  const step = 0.028;
   if (Math.abs(currentFade - target) <= step) currentFade = target;
   else currentFade += (currentFade < target ? step : -step);
 
@@ -976,54 +1088,74 @@ setInterval(() => {
   }
 }, 35);
 
-// ---- Interactive Rotary Tuning Knob (Touch drag + Mouse drag + Wheel + Scale click) ----
+// ---- Unified Rotary Push-Encoder (Tap = Play/Pause, Drag/Wheel = Tune) ----
 const knobShell = document.getElementById('knobShell');
-const knobEl = document.getElementById('knob');
-const needleEl = document.getElementById('needle');
+const knobRotor = document.getElementById('knobRotor');
+const needleEl  = document.getElementById('needle');
 
-function pointerAngle(e) {
-  const rect = knobShell.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const x = (e.touches ? e.touches[0].clientX : e.clientX) - cx;
-  const y = (e.touches ? e.touches[0].clientY : e.clientY) - cy;
-  return Math.atan2(y, x) * (180 / Math.PI);
+function getClientXY(e) {
+  if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  return { x: e.clientX, y: e.clientY };
 }
 
-function beginKnobDrag(e) {
+function getAngleFromKnob(x, y) {
+  const rect = knobShell.getBoundingClientRect();
+  return Math.atan2(y - (rect.top + rect.height / 2), x - (rect.left + rect.width / 2)) * (180 / Math.PI);
+}
+
+function onKnobDown(e) {
+  if (e.type === 'mousedown' && e.button !== 0) return;
   e.preventDefault();
   ensureAudioContext();
-  isDraggingKnob = true;
-  dragStartAngle = pointerAngle(e);
-  dragStartX = e.touches ? e.touches[0].clientX : e.clientX;
+  const pt = getClientXY(e);
+  pointerActive = true;
+  isDraggingKnob = false;
+  downClientX = pt.x;
+  downClientY = pt.y;
+  lastX = pt.x;
+  lastAngle = getAngleFromKnob(pt.x, pt.y);
   dragAccum = 0;
   dragTempIdx = activeIdx;
-  knobEl.classList.add('dragging');
-  needleEl.classList.add('dragging');
-  document.getElementById('dot').className = 'dot tuning';
-  document.getElementById('sigText').textContent = 'Настройка...';
+  knobShell.classList.add('is-pressed');
 }
 
-function moveKnobDrag(e) {
-  if (!isDraggingKnob) return;
+function onKnobMove(e) {
+  if (!pointerActive) return;
   e.preventDefault();
-  const ang = pointerAngle(e);
-  let delta = ang - dragStartAngle;
+  const pt = getClientXY(e);
+  const dist = Math.hypot(pt.x - downClientX, pt.y - downClientY);
+
+  if (!isDraggingKnob) {
+    if (dist < 9) return;
+    isDraggingKnob = true;
+    knobShell.classList.remove('is-pressed');
+    knobRotor.classList.add('dragging');
+    needleEl.classList.add('dragging');
+    document.getElementById('dot').className = 'dot tuning';
+    document.getElementById('sigText').textContent = 'Настройка...';
+    lastAngle = getAngleFromKnob(pt.x, pt.y);
+    lastX = pt.x;
+    return;
+  }
+
+  const ang = getAngleFromKnob(pt.x, pt.y);
+  let delta = ang - lastAngle;
   if (delta > 180) delta -= 360;
   if (delta < -180) delta += 360;
-  dragStartAngle = ang;
+  lastAngle = ang;
 
-  // Also allow natural horizontal swipe if finger is near center
-  const cx = e.touches ? e.touches[0].clientX : e.clientX;
-  const dx = cx - dragStartX;
-  dragStartX = cx;
-  if (Math.abs(delta) < 0.5 && Math.abs(dx) > 0.5) delta = dx * 1.4;
+  const dx = pt.x - lastX;
+  lastX = pt.x;
+  // Blend horizontal swipe seamlessly when finger passes near knob center
+  const rect = knobShell.getBoundingClientRect();
+  const rFromCenter = Math.hypot(pt.x - (rect.left + rect.width / 2), pt.y - (rect.top + rect.height / 2));
+  if (rFromCenter < 28) delta = dx * 1.45;
 
   knobAngle += delta;
   dragAccum += delta;
-  knobEl.style.transform = `rotate(${knobAngle}deg)`;
+  knobRotor.style.transform = `rotate(${knobAngle}deg)`;
 
-  const stepDeg = 32; // Every 32 degrees = 1 station detent
+  const stepDeg = 32;
   const list = getActiveStations();
   while (dragAccum >= stepDeg) {
     dragAccum -= stepDeg;
@@ -1044,10 +1176,18 @@ function moveKnobDrag(e) {
   needleEl.style.left = freqToPercent(displayedFreq) + '%';
 }
 
-function endKnobDrag() {
-  if (!isDraggingKnob) return;
+function onKnobUp() {
+  if (!pointerActive) return;
+  pointerActive = false;
+  knobShell.classList.remove('is-pressed');
+
+  if (!isDraggingKnob) {
+    togglePlay();
+    return;
+  }
+
   isDraggingKnob = false;
-  knobEl.classList.remove('dragging');
+  knobRotor.classList.remove('dragging');
   needleEl.classList.remove('dragging');
   const changed = dragTempIdx !== activeIdx;
   const dir = dragTempIdx >= activeIdx ? 1 : -1;
@@ -1056,28 +1196,29 @@ function endKnobDrag() {
     curTrackTitle = '';
     saveState();
     renderDial(true);
-    if (playing) startStream(false, false, dir);
-    else {
+    if (playing) {
+      startStream(false, false, dir);
+    } else {
       playStationSearchSweep(dir);
       fetchLiveTrackTitle();
       document.getElementById('dot').className = 'dot';
-      document.getElementById('sigText').textContent = 'Выключено';
+      document.getElementById('sigText').textContent = 'Выкл';
     }
   } else {
     renderDial(true);
     document.getElementById('dot').className = playing ? 'dot on' : 'dot';
-    document.getElementById('sigText').textContent = playing ? 'В эфире' : 'Выключено';
+    document.getElementById('sigText').textContent = playing ? 'В эфире' : 'Выкл';
   }
 }
 
-knobShell.addEventListener('mousedown', beginKnobDrag);
-window.addEventListener('mousemove', moveKnobDrag);
-window.addEventListener('mouseup', endKnobDrag);
-knobShell.addEventListener('touchstart', beginKnobDrag, { passive: false });
-window.addEventListener('touchmove', moveKnobDrag, { passive: false });
-window.addEventListener('touchend', endKnobDrag);
+knobShell.addEventListener('mousedown', onKnobDown);
+window.addEventListener('mousemove', onKnobMove);
+window.addEventListener('mouseup', onKnobUp);
+knobShell.addEventListener('touchstart', onKnobDown, { passive: false });
+window.addEventListener('touchmove', onKnobMove, { passive: false });
+window.addEventListener('touchend', onKnobUp);
+window.addEventListener('touchcancel', onKnobUp);
 
-// Smooth mouse wheel / trackpad tuning on the knob
 let wheelCooldown = 0;
 knobShell.addEventListener('wheel', (e) => {
   e.preventDefault();
@@ -1086,6 +1227,12 @@ knobShell.addEventListener('wheel', (e) => {
   wheelCooldown = now;
   stepWave(e.deltaY > 0 ? 1 : -1);
 }, { passive: false });
+
+knobShell.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); togglePlay(); }
+  if (e.code === 'ArrowRight') { e.preventDefault(); stepWave(1); }
+  if (e.code === 'ArrowLeft')  { e.preventDefault(); stepWave(-1); }
+});
 
 // Click directly on frequency scale to jump to nearest station
 document.getElementById('scaleWrap').addEventListener('click', (e) => {
@@ -1162,14 +1309,16 @@ function updateMediaSession() {
 
 function togglePlay() {
   if (!playing) {
+    playPowerClick(true);
     startStream(false, false, 1);
   } else {
+    playPowerClick(false);
     playing = false;
     if (metaTimer) { clearInterval(metaTimer); metaTimer = null; }
-    document.getElementById('playBtn').textContent = '▶ Слушать';
+    updateKnobVisualState();
     document.getElementById('dot').className = 'dot';
-    document.getElementById('sigText').textContent = 'Выключено';
-    setTimeout(() => { if (!playing) stopAudioElements(); }, 850);
+    document.getElementById('sigText').textContent = 'Выкл';
+    setTimeout(() => { if (!playing) stopAudioElements(); }, 800);
   }
 }
 
@@ -1213,10 +1362,17 @@ function restoreHidden() {
   showToast('Все станции возвращены');
 }
 
-function setBaseVol(v) {
-  baseVol = Number(v) / 100.0;
-  document.getElementById('volVal').textContent = v + '%';
-  saveState();
+// ---- Saved Sheet Drawer ----
+function openSheet() {
+  renderLikes();
+  document.getElementById('sheetBackdrop').classList.add('open');
+  document.getElementById('sheet').classList.add('open');
+  document.getElementById('sheet').setAttribute('aria-hidden', 'false');
+}
+function closeSheet() {
+  document.getElementById('sheetBackdrop').classList.remove('open');
+  document.getElementById('sheet').classList.remove('open');
+  document.getElementById('sheet').setAttribute('aria-hidden', 'true');
 }
 
 function getLikes() {
@@ -1269,9 +1425,15 @@ function copyLikes() {
 
 function renderLikes() {
   const box = document.getElementById('likesList');
+  const pill = document.getElementById('savedPill');
+  const cnt = document.getElementById('savedCount');
   const arr = getLikes();
+
+  pill.classList.toggle('has-items', arr.length > 0);
+  cnt.textContent = arr.length > 0 ? String(arr.length) : '';
+
   if (!arr.length) {
-    box.innerHTML = '<div class="likes-empty">Нажми ♥, когда зацепит композиция — она сохранится здесь.</div>';
+    box.innerHTML = '<div class="likes-empty">Пока пусто — нажми ♥ на понравившейся композиции, и она сохранится здесь.</div>';
     return;
   }
   box.innerHTML = arr.map((x, i) => {
@@ -1282,6 +1444,15 @@ function renderLikes() {
     </div>`;
   }).join('');
 }
+
+// Desktop global shortcuts (Space = Play/Pause, Arrows = Tune)
+window.addEventListener('keydown', (e) => {
+  if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  if (e.code === 'ArrowRight') { e.preventDefault(); stepWave(1); }
+  if (e.code === 'ArrowLeft')  { e.preventDefault(); stepWave(-1); }
+  if (e.code === 'Escape') closeSheet();
+});
 
 knobAngle = activeIdx * 32;
 renderDial(false);
