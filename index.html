@@ -6,19 +6,18 @@
 <meta name="theme-color" content="#080c11"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="Peaceful Piano"/>
+<meta name="apple-mobile-web-app-title" content="Distant Radio"/>
 <link rel="manifest" href="manifest.json"/>
 <link rel="icon" type="image/svg+xml" href="icon.svg"/>
 <link rel="apple-touch-icon" href="icon.svg"/>
-<title>Peaceful Piano — Далёкая волна</title>
+<title>Distant Radio</title>
 <style>
   :root {
     --bg: #080c11;
     --card: rgba(15, 22, 31, 0.90);
     --line: rgba(255, 255, 255, 0.08);
     --accent: #74d3f2;
-    --accent-soft: rgba(116, 211, 242, 0.14);
-    --accent-border: rgba(116, 211, 242, 0.32);
+    --accent-border: rgba(116, 211, 242, 0.28);
     --rose: #f27b90;
     --text: #e8f1f6;
     --muted: #7e95a6;
@@ -38,7 +37,7 @@
   }
   .app {
     width: 100%;
-    max-width: 430px;
+    max-width: 420px;
     background: var(--card);
     border: 1px solid var(--accent-border);
     border-radius: 22px;
@@ -90,14 +89,16 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 8px;
     margin-bottom: 10px;
   }
   .freq {
-    font-size: 27px;
+    font-size: 26px;
     font-weight: 500;
     letter-spacing: 0.5px;
     font-variant-numeric: tabular-nums;
     color: #fff;
+    white-space: nowrap;
   }
   .freq span {
     font-size: 12px;
@@ -105,10 +106,24 @@
     margin-left: 4px;
     font-weight: 500;
   }
-  .wave-name {
-    font-size: 12px;
-    color: var(--muted);
+  .wave-meta {
+    text-align: right;
+    min-width: 0;
   }
+  .wave-name {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wave-count {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
   .ticks {
     display: flex;
     justify-content: space-between;
@@ -122,15 +137,16 @@
     background: var(--muted);
     height: 6px;
     border-radius: 1px;
+    transition: height 0.25s, background 0.25s;
   }
-  .tick.tall { height: 13px; }
+  .tick.tall { height: 12px; }
   .tick.active { height: 18px; width: 2px; background: var(--accent); opacity: 1; }
 
   .track-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     padding-top: 12px;
     border-top: 1px solid rgba(255,255,255,0.06);
   }
@@ -147,6 +163,7 @@
     font-weight: 500;
     color: #fff;
     line-height: 1.35;
+    word-wrap: break-word;
   }
   .playlist-link {
     display: inline-block;
@@ -158,34 +175,50 @@
   }
   .playlist-link:hover { opacity: 1; text-decoration: underline; }
 
-  .like-btn {
+  .icon-actions {
+    display: flex;
+    gap: 6px;
     flex-shrink: 0;
-    background: rgba(242, 123, 144, 0.10);
-    border: 1px solid rgba(242, 123, 144, 0.34);
-    color: var(--rose);
+  }
+  .act-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    color: var(--muted);
     border-radius: 12px;
-    min-width: 46px;
-    height: 44px;
-    padding: 0 13px;
-    font-size: 14px;
-    font-weight: 600;
+    width: 42px;
+    height: 42px;
+    font-size: 15px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    transition: transform 0.12s, background 0.18s;
+    transition: transform 0.12s, background 0.16s, color 0.16s, border-color 0.16s;
   }
-  .like-btn:active { transform: scale(0.95); }
-  .like-btn.saved {
-    background: rgba(242, 123, 144, 0.28);
+  .act-btn:active { transform: scale(0.94); }
+  .act-btn.like {
+    background: rgba(242, 123, 144, 0.10);
+    border-color: rgba(242, 123, 144, 0.34);
+    color: var(--rose);
+  }
+  .act-btn.like.saved {
+    background: rgba(242, 123, 144, 0.30);
     border-color: var(--rose);
     color: #fff;
   }
+  .act-btn.dislike:hover {
+    background: rgba(255, 110, 110, 0.14);
+    border-color: rgba(255, 110, 110, 0.35);
+    color: #ff9c9c;
+  }
 
+  .controls {
+    display: grid;
+    grid-template-columns: 46px 1fr 46px;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
   .btn-play {
-    width: 100%;
-    height: 52px;
+    height: 50px;
     border: none;
     border-radius: 14px;
     background: var(--accent);
@@ -193,10 +226,19 @@
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    margin-bottom: 14px;
     transition: transform 0.12s;
   }
-  .btn-play:active { transform: scale(0.985); }
+  .btn-play:active { transform: scale(0.98); }
+  .btn-step {
+    height: 50px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .btn-step:active { transform: scale(0.95); }
 
   .vol-row {
     display: flex;
@@ -218,37 +260,6 @@
     font-weight: 500;
   }
 
-  .section-lbl {
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .fx-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .pill {
-    padding: 10px 6px;
-    border-radius: 11px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    text-align: center;
-    transition: 0.16s;
-  }
-  .pill.active {
-    background: var(--accent-soft);
-    border-color: var(--accent-border);
-    color: #fff;
-  }
-
   .likes-box {
     border-top: 1px solid var(--line);
     padding-top: 14px;
@@ -258,6 +269,12 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px;
+  }
+  .section-lbl {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--muted);
   }
   .likes-actions { display: flex; gap: 10px; }
   .link-btn {
@@ -310,44 +327,70 @@
     color: var(--muted);
     line-height: 1.45;
   }
-  .foot {
-    margin-top: 14px;
+
+  .hidden-bar {
+    margin-top: 12px;
     text-align: center;
     font-size: 11px;
     color: var(--muted);
-    opacity: 0.7;
   }
+  .toast {
+    position: fixed;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 32, 44, 0.96);
+    border: 1px solid var(--accent-border);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
   @media (max-width: 380px) {
     .app { padding: 18px 14px 16px; border-radius: 18px; }
-    .freq { font-size: 24px; }
-    .pill { font-size: 11px; padding: 9px 4px; }
+    .freq { font-size: 23px; }
   }
 </style>
 </head>
 <body>
 <main class="app">
   <div class="top">
-    <div class="brand">Peaceful Piano</div>
+    <div class="brand">Distant Radio</div>
     <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Выключено</span></div>
   </div>
 
   <section class="dial">
     <div class="dial-head">
-      <div class="freq">88.4<span>MHz</span></div>
-      <div class="wave-name">YourClassical · 24/7</div>
+      <div id="freqVal" class="freq">88.4<span>MHz</span></div>
+      <div class="wave-meta">
+        <div id="waveName" class="wave-name">Peaceful Piano</div>
+        <div id="waveCount" class="wave-count">1 / 12</div>
+      </div>
     </div>
     <div id="ticks" class="ticks" aria-hidden="true"></div>
     <div class="track-row">
       <div class="track-info">
-        <div class="track-lbl">Далёкая волна</div>
-        <div id="trackTitle" class="track-title">Минималистичное пианино без слов</div>
-        <a class="playlist-link" href="https://www.yourclassical.org/playlist/peaceful-piano" target="_blank" rel="noopener">Узнать, что сейчас играет ↗</a>
+        <div class="track-lbl">В эфире</div>
+        <div id="trackTitle" class="track-title">Нажми «Слушать»</div>
+        <a id="playlistLink" class="playlist-link" href="#" target="_blank" rel="noopener" style="display:none">Плейлист эфира ↗</a>
       </div>
-      <button id="likeBtn" class="like-btn" onclick="likeCurrent()" aria-label="Отметить момент">♥</button>
+      <div class="icon-actions">
+        <button id="likeBtn" class="act-btn like" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</button>
+        <button id="dislikeBtn" class="act-btn dislike" onclick="dislikeStation()" title="Не нравится — убрать эту радиостанцию" aria-label="Скрыть станцию">✕</button>
+      </div>
     </div>
   </section>
 
-  <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ Слушать</button>
+  <div class="controls">
+    <button class="btn-step" onclick="stepWave(-1)" aria-label="Предыдущая станция">‹</button>
+    <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ Слушать</button>
+    <button class="btn-step" onclick="stepWave(1)" aria-label="Следующая станция">›</button>
+  </div>
 
   <div class="vol-row">
     <span>Громкость</span>
@@ -355,16 +398,9 @@
     <span id="volVal" class="vol-val">65%</span>
   </div>
 
-  <div class="section-lbl">Характер эфира</div>
-  <div class="fx-row">
-    <button id="fxOff" class="pill" onclick="setFx('off')">Чистый</button>
-    <button id="fxSoft" class="pill" onclick="setFx('soft')">Мягкий эфир</button>
-    <button id="fxFar" class="pill active" onclick="setFx('far')">Далёкий передатчик</button>
-  </div>
-
   <section class="likes-box">
     <div class="likes-head">
-      <div class="section-lbl" style="margin:0">Сохранённые (♥)</div>
+      <div class="section-lbl">Сохранённые (♥)</div>
       <div class="likes-actions">
         <button class="link-btn" onclick="copyLikes()">Скопировать</button>
         <button class="link-btn dim" onclick="clearLikes()">Очистить</button>
@@ -373,52 +409,205 @@
     <div id="likesList" class="likes-list"></div>
   </section>
 
-  <div class="foot">YourClassical Peaceful Piano · можно добавить на экран «Домой»</div>
+  <div id="hiddenBar" class="hidden-bar" style="display:none"></div>
 </main>
 
-<script>
-const STREAM_URL = 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3';
-const PLAYLIST_URL = 'https://www.yourclassical.org/playlist/peaceful-piano';
-const LS_LIKES = 'peaceful_piano_likes_v1';
-const LS_STATE = 'peaceful_piano_state_v1';
+<div id="toast" class="toast"></div>
 
-let fxMode = 'far'; // Default: Далёкий передатчик
+<script>
+const ALL_STATIONS = [
+  {
+    id: 'peaceful_piano',
+    freq: '88.4',
+    name: 'Peaceful Piano',
+    sub: 'Минималистичное пианино',
+    url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
+    playlistUrl: 'https://www.yourclassical.org/playlist/peaceful-piano'
+  },
+  {
+    id: 'classic_piano',
+    freq: '90.1',
+    name: 'Classic Piano',
+    sub: 'Классическое фортепиано',
+    url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',
+    icyMetaint: 16000
+  },
+  {
+    id: 'solo_piano',
+    freq: '91.7',
+    name: 'Solo Piano',
+    sub: 'Сольное фортепиано',
+    url: 'https://pianosolo.streamguys1.com/live'
+  },
+  {
+    id: 'klassik_piano',
+    freq: '93.2',
+    name: 'Klassik Piano',
+    sub: 'Классика на пианино',
+    url: 'https://stream.klassikradio.de/piano/mp3-192'
+  },
+  {
+    id: 'yc_relax',
+    freq: '94.6',
+    name: 'YourClassical Relax',
+    sub: 'Спокойная классика',
+    url: 'https://relax.stream.publicradio.org/relax.mp3',
+    playlistUrl: 'https://www.yourclassical.org/playlist/relax'
+  },
+  {
+    id: 'pure_bach',
+    freq: '96.0',
+    name: 'Pure Bach',
+    sub: 'Иоганн Себастьян Бах',
+    url: 'https://stream.klassikradio.de/purebach/mp3-192'
+  },
+  {
+    id: 'ottos_baroque',
+    freq: '97.5',
+    name: "Otto's Baroque",
+    sub: 'Барокко',
+    url: 'https://strm112.1.fm/baroque_mobile_mp3'
+  },
+  {
+    id: 'klassik_barock',
+    freq: '99.1',
+    name: 'Klassik Barock',
+    sub: 'Камерное барокко',
+    url: 'https://stream.klassikradio.de/barock/mp3-192'
+  },
+  {
+    id: 'swiss_classic',
+    freq: '100.8',
+    name: 'Radio Swiss Classic',
+    sub: 'Классика без рекламы',
+    url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128'
+  },
+  {
+    id: 'ambient_pill',
+    freq: '102.4',
+    name: 'Ambient Sleeping Pill',
+    sub: 'Минималистичный эмбиент',
+    url: 'https://radio.stereoscenic.com/asp-h'
+  },
+  {
+    id: 'somafm_drone',
+    freq: '104.2',
+    name: 'Drone Zone',
+    sub: 'Атмосферный эмбиент',
+    url: 'https://ice6.somafm.com/dronezone-128-mp3',
+    somaJson: 'https://somafm.com/songs/dronezone.json'
+  },
+  {
+    id: 'somafm_deepspace',
+    freq: '106.0',
+    name: 'Deep Space One',
+    sub: 'Космический эмбиент',
+    url: 'https://ice6.somafm.com/deepspaceone-128-mp3',
+    somaJson: 'https://somafm.com/songs/deepspaceone.json'
+  }
+];
+
+const LS_LIKES   = 'distant_radio_likes_v2';
+const LS_HIDDEN  = 'distant_radio_hidden_v2';
+const LS_STATE   = 'distant_radio_state_v2';
+
+let hiddenIds = [];
+let activeIdx = 0;
 let baseVol = 0.65;
 let playing = false;
 let currentFade = 0.0;
 let driftPhase = 0.0;
+let curTrackTitle = '';
 let fallbackDirectMode = false;
 
 let audioEl = null;
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
 let noiseGain = null, noiseStarted = false;
 let silenceCheckTimer = null;
+let metaTimer = null;
+let toastTimer = null;
 
 try {
+  hiddenIds = JSON.parse(localStorage.getItem(LS_HIDDEN) || '[]');
   const st = JSON.parse(localStorage.getItem(LS_STATE) || '{}');
-  if (['off', 'soft', 'far'].includes(st.fx)) fxMode = st.fx;
   if (typeof st.vol === 'number' && st.vol >= 0.1 && st.vol <= 1.0) baseVol = st.vol;
+  if (st.stationId) {
+    const act = getActiveStations();
+    const found = act.findIndex(s => s.id === st.stationId);
+    if (found >= 0) activeIdx = found;
+  }
 } catch (e) {}
 
+function getActiveStations() {
+  const list = ALL_STATIONS.filter(s => !hiddenIds.includes(s.id));
+  return list.length ? list : [ALL_STATIONS[0]];
+}
+
+function getCurrentStation() {
+  const list = getActiveStations();
+  if (activeIdx >= list.length) activeIdx = 0;
+  if (activeIdx < 0) activeIdx = list.length - 1;
+  return list[activeIdx];
+}
+
 function saveState() {
-  try { localStorage.setItem(LS_STATE, JSON.stringify({ fx: fxMode, vol: baseVol })); } catch (e) {}
+  try {
+    const s = getCurrentStation();
+    localStorage.setItem(LS_STATE, JSON.stringify({ stationId: s.id, vol: baseVol }));
+    localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 function renderDial() {
+  const list = getActiveStations();
+  const s = getCurrentStation();
+  document.getElementById('freqVal').innerHTML = `${s.freq}<span>MHz</span>`;
+  document.getElementById('waveName').textContent = s.name;
+  document.getElementById('waveCount').textContent = `${activeIdx + 1} / ${list.length}`;
+
   const ticks = document.getElementById('ticks');
+  const ratio = list.length > 1 ? activeIdx / (list.length - 1) : 0.35;
+  const activeTick = Math.round(2 + ratio * 28);
   let html = '';
   for (let i = 0; i < 33; i++) {
-    const cls = i === 11 ? 'tick active' : (i % 4 === 0 ? 'tick tall' : 'tick');
+    const cls = i === activeTick ? 'tick active' : (i % 4 === 0 ? 'tick tall' : 'tick');
     html += `<div class="${cls}"></div>`;
   }
   ticks.innerHTML = html;
+
+  const pl = document.getElementById('playlistLink');
+  if (s.playlistUrl) {
+    pl.href = s.playlistUrl;
+    pl.style.display = 'inline-block';
+  } else {
+    pl.style.display = 'none';
+  }
+
+  if (!playing) {
+    document.getElementById('trackTitle').textContent = s.sub;
+  }
+
   document.getElementById('vol').value = Math.round(baseVol * 100);
   document.getElementById('volVal').textContent = Math.round(baseVol * 100) + '%';
-  document.getElementById('fxOff').classList.toggle('active', fxMode === 'off');
-  document.getElementById('fxSoft').classList.toggle('active', fxMode === 'soft');
-  document.getElementById('fxFar').classList.toggle('active', fxMode === 'far');
+
+  const hb = document.getElementById('hiddenBar');
+  if (hiddenIds.length > 0) {
+    hb.style.display = 'block';
+    hb.innerHTML = `Скрыто станций: ${hiddenIds.length} · <button class="link-btn" onclick="restoreHidden()">вернуть все</button>`;
+  } else {
+    hb.style.display = 'none';
+  }
 }
 
+// Distant Transmitter DSP (always on by default, clean warm curve without annoying hiss)
 function ensureAudioContext() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -427,7 +616,7 @@ function ensureAudioContext() {
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   if (!noiseStarted) {
     noiseStarted = true;
-    const bufSize = ctx.sampleRate * 3;
+    const bufSize = ctx.sampleRate * 2;
     const nBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
     const data = nBuf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0;
@@ -436,7 +625,7 @@ function ensureAudioContext() {
       b0 = 0.997 * b0 + w * 0.029;
       b1 = 0.985 * b1 + w * 0.032;
       b2 = 0.950 * b2 + w * 0.048;
-      data[i] = (b0 + b1 + b2 + w * 0.015) * 0.4;
+      data[i] = (b0 + b1 + b2) * 0.35;
     }
     const nSrc = ctx.createBufferSource();
     nSrc.buffer = nBuf;
@@ -444,8 +633,8 @@ function ensureAudioContext() {
 
     const nFilt = ctx.createBiquadFilter();
     nFilt.type = 'bandpass';
-    nFilt.frequency.value = 1600;
-    nFilt.Q.value = 0.75;
+    nFilt.frequency.value = 1500;
+    nFilt.Q.value = 0.8;
 
     noiseGain = ctx.createGain();
     noiseGain.gain.value = 0.0;
@@ -457,40 +646,15 @@ function ensureAudioContext() {
   }
 }
 
-function getNoiseFloor() {
-  if (!playing || fxMode === 'off') return 0.0;
-  return (fxMode === 'far' ? 0.011 : 0.004) * baseVol;
-}
-
+// Brief gentle radio retune breath on station switch (zero constant hiss)
 function playTuningBurst() {
-  if (!ctx || !noiseGain || fxMode === 'off') return;
+  if (!ctx || !noiseGain) return;
   const now = ctx.currentTime;
-  const peak = (fxMode === 'far' ? 0.055 : 0.028) * baseVol;
-  const floor = getNoiseFloor();
+  const peak = 0.032 * baseVol;
   noiseGain.gain.cancelScheduledValues(now);
   noiseGain.gain.setValueAtTime(Math.max(0.0001, peak), now);
-  noiseGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, floor), now + 0.55);
-}
-
-function applyFxParams() {
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  if (hpNode && lpNode && midNode) {
-    if (fxMode === 'off') {
-      hpNode.frequency.setTargetAtTime(20, now, 0.08);
-      lpNode.frequency.setTargetAtTime(20000, now, 0.08);
-      midNode.gain.setTargetAtTime(0, now, 0.08);
-    } else if (fxMode === 'soft') {
-      hpNode.frequency.setTargetAtTime(180, now, 0.08);
-      lpNode.frequency.setTargetAtTime(4000, now, 0.08);
-      midNode.gain.setTargetAtTime(2.5, now, 0.08);
-    } else {
-      hpNode.frequency.setTargetAtTime(320, now, 0.08);
-      lpNode.frequency.setTargetAtTime(2400, now, 0.08);
-      midNode.gain.setTargetAtTime(4.5, now, 0.08);
-    }
-  }
-  if (noiseGain) noiseGain.gain.setTargetAtTime(getNoiseFloor(), now, 0.12);
+  noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+  noiseGain.gain.setValueAtTime(0.0, now + 0.46);
 }
 
 function destroyAudioElement() {
@@ -508,12 +672,25 @@ function destroyAudioElement() {
 function attachAudioGraph(el) {
   ensureAudioContext();
   if (!hpNode) {
-    hpNode = ctx.createBiquadFilter(); hpNode.type = 'highpass';
-    lpNode = ctx.createBiquadFilter(); lpNode.type = 'lowpass';
-    midNode = ctx.createBiquadFilter(); midNode.type = 'peaking';
-    midNode.frequency.value = 1200; midNode.Q.value = 1.0;
-    sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
-    analyser = ctx.createAnalyser(); analyser.fftSize = 256;
+    hpNode = ctx.createBiquadFilter();
+    hpNode.type = 'highpass';
+    hpNode.frequency.value = 320;
+
+    lpNode = ctx.createBiquadFilter();
+    lpNode.type = 'lowpass';
+    lpNode.frequency.value = 2400;
+
+    midNode = ctx.createBiquadFilter();
+    midNode.type = 'peaking';
+    midNode.frequency.value = 1200;
+    midNode.Q.value = 1.0;
+    midNode.gain.value = 4.5;
+
+    sigGain = ctx.createGain();
+    sigGain.gain.value = 0.0;
+
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
 
     hpNode.connect(lpNode);
     lpNode.connect(midNode);
@@ -523,7 +700,6 @@ function attachAudioGraph(el) {
   }
   srcNode = ctx.createMediaElementSource(el);
   srcNode.connect(hpNode);
-  applyFxParams();
 }
 
 function startStream(forceDirect) {
@@ -532,9 +708,14 @@ function startStream(forceDirect) {
   playing = true;
   currentFade = 0.0;
 
+  const s = getCurrentStation();
+  saveState();
+  renderDial();
   document.getElementById('playBtn').textContent = '⏸ Пауза';
   document.getElementById('dot').className = 'dot on';
-  document.getElementById('sigText').textContent = 'Поиск волны...';
+  document.getElementById('sigText').textContent = 'Настройка...';
+  curTrackTitle = '';
+  document.getElementById('trackTitle').textContent = s.sub;
 
   const useDirect = forceDirect || fallbackDirectMode;
   audioEl = new Audio();
@@ -546,21 +727,13 @@ function startStream(forceDirect) {
     audioEl.volume = 1.0;
   } else {
     audioEl.volume = 0.0;
-    applyFxParams();
   }
 
   playTuningBurst();
-  audioEl.src = STREAM_URL + '?t=' + Date.now();
+  audioEl.src = s.url + (s.url.includes('?') ? '&' : '?') + 't=' + Date.now();
   audioEl.play().then(() => {
-    document.getElementById('sigText').textContent = 'Сигнал пойман';
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'Peaceful Piano',
-        artist: '88.4 MHz · YourClassical'
-      });
-      navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false); });
-      navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
-    }
+    document.getElementById('sigText').textContent = 'В эфире';
+    updateMediaSession();
     if (!useDirect && analyser) {
       silenceCheckTimer = setTimeout(() => {
         if (!playing || !analyser) return;
@@ -580,8 +753,13 @@ function startStream(forceDirect) {
   }).catch(() => {
     document.getElementById('sigText').textContent = 'Нажми ▶ Слушать';
   });
+
+  fetchLiveTrackTitle();
+  if (metaTimer) clearInterval(metaTimer);
+  metaTimer = setInterval(fetchLiveTrackTitle, 18000);
 }
 
+// Smooth volume fade + gentle distant transmitter signal drift
 setInterval(() => {
   const target = playing ? baseVol : 0.0;
   const step = 0.022;
@@ -589,9 +767,9 @@ setInterval(() => {
   else currentFade += (currentFade < target ? step : -step);
 
   driftPhase += 0.015;
-  let drift = 1.0;
-  if (playing && fxMode === 'soft') drift = 0.93 + 0.07 * Math.sin(driftPhase);
-  if (playing && fxMode === 'far')  drift = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(driftPhase) * Math.cos(driftPhase * 0.41));
+  const drift = playing
+    ? (0.86 + 0.14 * (0.5 + 0.5 * Math.sin(driftPhase) * Math.cos(driftPhase * 0.41)))
+    : 1.0;
 
   const g = Math.max(0, Math.min(1, currentFade * drift));
   if (!fallbackDirectMode && sigGain && ctx) {
@@ -601,33 +779,129 @@ setInterval(() => {
   }
 }, 35);
 
+async function fetchLiveTrackTitle() {
+  if (!playing) return;
+  const s = getCurrentStation();
+
+  // 1) SomaFM official public JSON API
+  if (s.somaJson) {
+    try {
+      const r = await fetch(s.somaJson);
+      const d = await r.json();
+      if (d.songs && d.songs[0]) {
+        const t = `${d.songs[0].artist} — ${d.songs[0].title}`.trim();
+        if (t && t !== curTrackTitle) {
+          curTrackTitle = t;
+          document.getElementById('trackTitle').textContent = t;
+          updateMediaSession();
+        }
+      }
+    } catch (e) {}
+    return;
+  }
+
+  // 2) Direct CORS ICY metadata (Allzic Classic Piano)
+  if (s.icyMetaint) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const resp = await fetch(s.url, { headers: { 'Icy-MetaData': '1' }, signal: ctrl.signal });
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let total = 0;
+      const need = s.icyMetaint + 512;
+      while (total < need) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        total += value.length;
+      }
+      ctrl.abort();
+      clearTimeout(timer);
+
+      const buf = new Uint8Array(total);
+      let pos = 0;
+      for (const c of chunks) { buf.set(c, pos); pos += c.length; }
+      const slice = buf.subarray(Math.max(0, s.icyMetaint - 64), Math.min(buf.length, s.icyMetaint + 512));
+      const txt = new TextDecoder('utf-8', { fatal: false }).decode(slice);
+      const m = txt.match(/StreamTitle='([^']+)'/);
+      if (m && m[1].trim()) {
+        const cleaned = m[1].trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
+        if (cleaned && cleaned !== curTrackTitle) {
+          curTrackTitle = cleaned;
+          document.getElementById('trackTitle').textContent = cleaned;
+          updateMediaSession();
+        }
+      }
+    } catch (e) {
+      clearTimeout(timer);
+    }
+  }
+}
+
+function updateMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const s = getCurrentStation();
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: curTrackTitle || s.name,
+    artist: `${s.freq} MHz · Distant Radio`
+  });
+  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false); });
+  navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
+  navigator.mediaSession.setActionHandler('nexttrack', () => stepWave(1));
+  navigator.mediaSession.setActionHandler('previoustrack', () => stepWave(-1));
+}
+
 function togglePlay() {
   if (!playing) {
     startStream(false);
   } else {
     playing = false;
+    if (metaTimer) { clearInterval(metaTimer); metaTimer = null; }
     document.getElementById('playBtn').textContent = '▶ Слушать';
     document.getElementById('dot').className = 'dot';
     document.getElementById('sigText').textContent = 'Выключено';
-    applyFxParams();
     setTimeout(() => { if (!playing) destroyAudioElement(); }, 850);
   }
+}
+
+function stepWave(delta) {
+  const list = getActiveStations();
+  activeIdx = (activeIdx + delta + list.length) % list.length;
+  saveState();
+  renderDial();
+  if (playing) startStream(false);
+}
+
+function dislikeStation() {
+  const list = getActiveStations();
+  if (list.length <= 1) {
+    showToast('Это последняя оставшаяся станция');
+    return;
+  }
+  const s = getCurrentStation();
+  if (!hiddenIds.includes(s.id)) hiddenIds.push(s.id);
+  if (activeIdx >= list.length - 1) activeIdx = 0;
+  saveState();
+  renderDial();
+  showToast(`Станция «${s.name}» скрыта`);
+  if (playing) startStream(false);
+}
+
+function restoreHidden() {
+  hiddenIds = [];
+  saveState();
+  renderDial();
+  showToast('Все станции возвращены');
 }
 
 function setBaseVol(v) {
   baseVol = Number(v) / 100.0;
   document.getElementById('volVal').textContent = v + '%';
   saveState();
-  applyFxParams();
 }
 
-function setFx(mode) {
-  fxMode = mode;
-  saveState();
-  renderDial();
-  applyFxParams();
-}
-
+// Likes storage
 function getLikes() {
   try { return JSON.parse(localStorage.getItem(LS_LIKES) || '[]'); } catch (e) { return []; }
 }
@@ -636,18 +910,25 @@ function saveLikes(arr) {
 }
 
 function likeCurrent() {
+  const s = getCurrentStation();
   const now = new Date();
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-  const label = `Peaceful Piano · ${dateStr} в ${timeStr}`;
+  const title = curTrackTitle || `${s.name} · ${dateStr} в ${timeStr}`;
+  const url = curTrackTitle
+    ? `https://www.youtube.com/results?search_query=${encodeURIComponent(curTrackTitle)}`
+    : (s.playlistUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(s.name)}`);
+
   const arr = getLikes();
-  arr.unshift({ title: label, url: PLAYLIST_URL });
-  saveLikes(arr.slice(0, 100));
+  if (!arr.some(x => x.title === title)) {
+    arr.unshift({ title, url });
+    saveLikes(arr.slice(0, 100));
+  }
   const btn = document.getElementById('likeBtn');
   btn.classList.add('saved');
-  btn.textContent = '♥ Ок';
   renderLikes();
-  setTimeout(() => { btn.classList.remove('saved'); btn.textContent = '♥'; }, 1400);
+  showToast('Сохранено в ♥');
+  setTimeout(() => btn.classList.remove('saved'), 1200);
 }
 
 function deleteLike(idx) {
@@ -659,7 +940,7 @@ function deleteLike(idx) {
 
 function clearLikes() {
   if (!getLikes().length) return;
-  if (!confirm('Очистить список?')) return;
+  if (!confirm('Очистить список сохранённых?')) return;
   saveLikes([]);
   renderLikes();
 }
@@ -668,19 +949,20 @@ function copyLikes() {
   const arr = getLikes();
   if (!arr.length) return;
   navigator.clipboard?.writeText(arr.map(x => x.title).join('\n')).catch(() => {});
+  showToast('Список скопирован');
 }
 
 function renderLikes() {
   const box = document.getElementById('likesList');
   const arr = getLikes();
   if (!arr.length) {
-    box.innerHTML = '<div class="likes-empty">Нажми ♥, когда зацепит пьеса — сохранится точное время эфира, чтобы потом быстро найти её в плейлисте.</div>';
+    box.innerHTML = '<div class="likes-empty">Нажми ♥, когда зацепит композиция — она сохранится здесь.</div>';
     return;
   }
   box.innerHTML = arr.map((x, i) => {
     const safe = x.title.replace(/&/g,'&amp;').replace(/</g,'&lt;');
     return `<div class="like-item">
-      <a href="${PLAYLIST_URL}" target="_blank" rel="noopener">${safe}</a>
+      <a href="${x.url}" target="_blank" rel="noopener">${safe}</a>
       <button class="like-del" onclick="deleteLike(${i})" aria-label="Удалить">×</button>
     </div>`;
   }).join('');
