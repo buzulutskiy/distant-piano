@@ -15,35 +15,36 @@
 <style>
   :root {
     --bg: #080c11;
-    --card: rgba(15, 22, 31, 0.90);
+    --card: rgba(14, 21, 30, 0.92);
     --line: rgba(255, 255, 255, 0.08);
     --accent: #74d3f2;
-    --accent-border: rgba(116, 211, 242, 0.28);
+    --accent-glow: rgba(116, 211, 242, 0.45);
+    --accent-border: rgba(116, 211, 242, 0.26);
     --rose: #f27b90;
     --text: #e8f1f6;
-    --muted: #7e95a6;
+    --muted: #7b93a4;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
   body {
     min-height: 100dvh;
-    background: radial-gradient(circle at 22% 14%, #162331 0%, var(--bg) 64%);
+    background: radial-gradient(circle at 22% 14%, #152230 0%, var(--bg) 64%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-             max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+             max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   }
   .app {
     width: 100%;
     max-width: 420px;
     background: var(--card);
     border: 1px solid var(--accent-border);
-    border-radius: 22px;
-    padding: 24px 20px 20px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,255,255,0.05);
+    border-radius: 24px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
   }
@@ -51,7 +52,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .brand {
     font-size: 11px;
@@ -72,18 +73,23 @@
     height: 8px;
     border-radius: 50%;
     background: #384958;
-    transition: 0.35s ease;
+    transition: 0.3s ease;
   }
   .dot.on {
     background: var(--accent);
     box-shadow: 0 0 12px var(--accent);
   }
+  .dot.tuning {
+    background: #f2be54;
+    box-shadow: 0 0 12px #f2be54;
+  }
 
+  /* Animated radio scale */
   .dial {
-    background: rgba(0, 0, 0, 0.36);
+    background: rgba(0, 0, 0, 0.40);
     border: 1px solid var(--line);
     border-radius: 16px;
-    padding: 18px 16px 16px;
+    padding: 16px 16px 14px;
     margin-bottom: 16px;
   }
   .dial-head {
@@ -91,12 +97,12 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .freq {
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 500;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     font-variant-numeric: tabular-nums;
     color: #fff;
     white-space: nowrap;
@@ -107,10 +113,7 @@
     margin-left: 4px;
     font-weight: 500;
   }
-  .wave-meta {
-    text-align: right;
-    min-width: 0;
-  }
+  .wave-meta { text-align: right; min-width: 0; }
   .wave-name {
     font-size: 13px;
     color: var(--text);
@@ -123,25 +126,47 @@
     font-size: 11px;
     color: var(--muted);
     margin-top: 2px;
+    font-variant-numeric: tabular-nums;
   }
 
+  .scale-wrap {
+    position: relative;
+    height: 26px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-end;
+    cursor: pointer;
+    user-select: none;
+  }
   .ticks {
+    width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     height: 18px;
-    margin-bottom: 14px;
-    opacity: 0.55;
+    opacity: 0.48;
   }
   .tick {
     width: 1px;
     background: var(--muted);
     height: 6px;
     border-radius: 1px;
-    transition: height 0.25s, background 0.25s;
   }
-  .tick.tall { height: 12px; }
-  .tick.active { height: 18px; width: 2px; background: var(--accent); opacity: 1; }
+  .tick.tall { height: 12px; background: #9db4c4; }
+  .needle {
+    position: absolute;
+    bottom: 0;
+    left: 4%;
+    width: 2px;
+    height: 24px;
+    background: var(--accent);
+    border-radius: 2px;
+    box-shadow: 0 0 12px var(--accent-glow), 0 0 4px #fff;
+    transform: translateX(-50%);
+    transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .needle.dragging { transition: none; }
 
   .track-row {
     display: flex;
@@ -165,29 +190,18 @@
     color: #fff;
     line-height: 1.35;
     word-wrap: break-word;
+    transition: opacity 0.2s;
   }
-  .playlist-link {
-    display: inline-block;
-    margin-top: 5px;
-    font-size: 11px;
-    color: var(--accent);
-    text-decoration: none;
-    opacity: 0.85;
-  }
-  .playlist-link:hover { opacity: 1; text-decoration: underline; }
+  .track-title.dim { opacity: 0.45; }
 
-  .icon-actions {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-  }
+  .icon-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .act-btn {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--line);
     color: var(--muted);
     border-radius: 12px;
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     font-size: 15px;
     cursor: pointer;
     display: inline-flex;
@@ -195,7 +209,7 @@
     justify-content: center;
     transition: transform 0.12s, background 0.16s, color 0.16s, border-color 0.16s;
   }
-  .act-btn:active { transform: scale(0.94); }
+  .act-btn:active { transform: scale(0.93); }
   .act-btn.like {
     background: rgba(242, 123, 144, 0.10);
     border-color: rgba(242, 123, 144, 0.34);
@@ -212,58 +226,163 @@
     color: #ff9c9c;
   }
 
-  .controls {
-    display: grid;
-    grid-template-columns: 46px 1fr 46px;
+  /* Tactile Rotary Tuner Deck */
+  .tuner-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 6px 14px;
+  }
+  .knob-zone {
+    display: flex;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 14px;
+  }
+  .step-mini {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.15s;
+  }
+  .step-mini:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .step-mini:active { transform: scale(0.92); }
+
+  .knob-shell {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .knob-shell:active { cursor: grabbing; }
+  .knob-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(116, 211, 242, 0.22) 0deg 2deg,
+      transparent 2deg 15deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent 78%, #000 79%);
+    mask: radial-gradient(farthest-side, transparent 78%, #000 79%);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .knob {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 26%, #2c3b4a 0%, #151e28 52%, #0c1219 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow:
+      0 12px 26px rgba(0,0,0,0.65),
+      inset 0 2px 3px rgba(255,255,255,0.12),
+      inset 0 -4px 8px rgba(0,0,0,0.65);
+    transform: rotate(0deg);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+  }
+  .knob.dragging {
+    transition: none;
+    box-shadow:
+      0 12px 30px rgba(0,0,0,0.72),
+      0 0 18px rgba(116, 211, 242, 0.22),
+      inset 0 2px 3px rgba(255,255,255,0.16),
+      inset 0 -4px 8px rgba(0,0,0,0.65);
+  }
+  .knob-grooves {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.08);
+    pointer-events: none;
+  }
+  .knob-indicator {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 15px;
+    border-radius: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .knob-cap {
+    position: absolute;
+    inset: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #1d2935 0%, #0e151d 100%);
+    border: 1px solid rgba(255,255,255,0.05);
+    pointer-events: none;
+  }
+  .knob-hint {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4px;
+    opacity: 0.75;
+  }
+
+  .play-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .btn-play {
-    height: 50px;
+    height: 52px;
     border: none;
-    border-radius: 14px;
+    border-radius: 15px;
     background: var(--accent);
     color: #05131c;
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.12s;
+    transition: transform 0.12s, box-shadow 0.2s;
   }
-  .btn-play:active { transform: scale(0.98); }
-  .btn-step {
-    height: 50px;
-    border-radius: 14px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid var(--line);
-    color: var(--text);
-    font-size: 16px;
-    cursor: pointer;
-  }
-  .btn-step:active { transform: scale(0.95); }
+  .btn-play:active { transform: scale(0.97); }
 
   .vol-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: rgba(255,255,255,0.03);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 16px;
+    padding: 8px 12px;
   }
-  .vol-row span { font-size: 12px; color: var(--muted); }
-  .vol-row input { flex: 1; accent-color: var(--accent); height: 24px; }
+  .vol-row input { flex: 1; accent-color: var(--accent); height: 20px; min-width: 0; }
   .vol-val {
-    width: 36px;
+    width: 34px;
     text-align: right;
-    color: var(--accent) !important;
+    font-size: 12px;
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
     font-weight: 500;
   }
 
+  /* Likes */
   .likes-box {
     border-top: 1px solid var(--line);
-    padding-top: 14px;
+    padding-top: 13px;
   }
   .likes-head {
     display: flex;
@@ -289,7 +408,7 @@
   }
   .link-btn.dim { color: var(--muted); }
   .likes-list {
-    max-height: 155px;
+    max-height: 145px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -352,9 +471,12 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  @media (max-width: 380px) {
+  @media (max-width: 390px) {
     .app { padding: 18px 14px 16px; border-radius: 18px; }
-    .freq { font-size: 23px; }
+    .freq { font-size: 24px; }
+    .tuner-deck { gap: 10px; }
+    .knob-shell { width: 96px; height: 96px; }
+    .knob { width: 76px; height: 76px; }
   }
 </style>
 </head>
@@ -373,31 +495,49 @@
         <div id="waveCount" class="wave-count">1 / 12</div>
       </div>
     </div>
-    <div id="ticks" class="ticks" aria-hidden="true"></div>
+
+    <div id="scaleWrap" class="scale-wrap" title="Кликни по шкале, чтобы перестроить частоту">
+      <div id="ticks" class="ticks" aria-hidden="true"></div>
+      <div id="needle" class="needle"></div>
+    </div>
+
     <div class="track-row">
       <div class="track-info">
         <div class="track-lbl">В эфире</div>
         <div id="trackTitle" class="track-title">Нажми «Слушать»</div>
-        <a id="playlistLink" class="playlist-link" href="#" target="_blank" rel="noopener" style="display:none">Плейлист эфира ↗</a>
       </div>
       <div class="icon-actions">
         <button id="likeBtn" class="act-btn like" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</button>
-        <button id="dislikeBtn" class="act-btn dislike" onclick="dislikeStation()" title="Не нравится — убрать эту радиостанцию" aria-label="Скрыть станцию">✕</button>
+        <button id="dislikeBtn" class="act-btn dislike" onclick="dislikeStation()" title="Не нравится — убрать станцию" aria-label="Скрыть станцию">✕</button>
       </div>
     </div>
   </section>
 
-  <div class="controls">
-    <button class="btn-step" onclick="stepWave(-1)" aria-label="Предыдущая станция">‹</button>
-    <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ Слушать</button>
-    <button class="btn-step" onclick="stepWave(1)" aria-label="Следующая станция">›</button>
-  </div>
+  <section class="tuner-deck">
+    <div>
+      <div class="knob-zone">
+        <button class="step-mini" onclick="stepWave(-1)" aria-label="Предыдущая">‹</button>
+        <div id="knobShell" class="knob-shell" title="Покрути ручку или колёсико мыши">
+          <div class="knob-ring"></div>
+          <div id="knob" class="knob">
+            <div class="knob-grooves"></div>
+            <div class="knob-indicator"></div>
+            <div class="knob-cap"></div>
+          </div>
+        </div>
+        <button class="step-mini" onclick="stepWave(1)" aria-label="Следующая">›</button>
+      </div>
+      <div class="knob-hint">Тюнер · крути</div>
+    </div>
 
-  <div class="vol-row">
-    <span>Громкость</span>
-    <input id="vol" type="range" min="10" max="100" value="65" oninput="setBaseVol(this.value)"/>
-    <span id="volVal" class="vol-val">65%</span>
-  </div>
+    <div class="play-col">
+      <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ Слушать</button>
+      <div class="vol-row">
+        <input id="vol" type="range" min="10" max="100" value="65" oninput="setBaseVol(this.value)" aria-label="Громкость"/>
+        <span id="volVal" class="vol-val">65%</span>
+      </div>
+    </div>
+  </section>
 
   <section class="likes-box">
     <div class="likes-head">
@@ -417,109 +557,23 @@
 
 <script>
 const ALL_STATIONS = [
-  {
-    id: 'peaceful_piano',
-    freq: '88.4',
-    name: 'Peaceful Piano',
-    sub: 'Минималистичное пианино',
-    url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
-    orb: 'us.peacefulpiano'
-  },
-  {
-    id: 'classic_piano',
-    freq: '90.1',
-    name: 'Classic Piano',
-    sub: 'Классическое фортепиано',
-    url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',
-    orb: 'fr.allzicclassicpiano'
-  },
-  {
-    id: 'solo_piano',
-    freq: '91.7',
-    name: 'Solo Piano',
-    sub: 'Сольное фортепиано',
-    url: 'https://pianosolo.streamguys1.com/live',
-    orb: 'us.solopiano'
-  },
-  {
-    id: 'klassik_piano',
-    freq: '93.2',
-    name: 'Klassik Piano',
-    sub: 'Классика на пианино',
-    url: 'https://stream.klassikradio.de/piano/mp3-192',
-    orb: 'de.klassikpiano'
-  },
-  {
-    id: 'yc_relax',
-    freq: '94.6',
-    name: 'YourClassical Relax',
-    sub: 'Спокойная классика',
-    url: 'https://relax.stream.publicradio.org/relax.mp3',
-    orb: 'us.relax'
-  },
-  {
-    id: 'pure_bach',
-    freq: '96.0',
-    name: 'Pure Bach',
-    sub: 'Иоганн Себастьян Бах',
-    url: 'https://stream.klassikradio.de/purebach/mp3-192',
-    orb: 'de.klassikpurebach'
-  },
-  {
-    id: 'ottos_baroque',
-    freq: '97.5',
-    name: "Otto's Baroque",
-    sub: 'Барокко',
-    url: 'https://strm112.1.fm/baroque_mobile_mp3',
-    orb: 'ch.1fmottosbaroquemusicradio'
-  },
-  {
-    id: 'klassik_barock',
-    freq: '99.1',
-    name: 'Klassik Barock',
-    sub: 'Камерное барокко',
-    url: 'https://stream.klassikradio.de/barock/mp3-192',
-    orb: 'de.klassikbarock'
-  },
-  {
-    id: 'swiss_classic',
-    freq: '100.8',
-    name: 'Radio Swiss Classic',
-    sub: 'Классика без рекламы',
-    url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',
-    orb: 'ch.radioswissclassic'
-  },
-  {
-    id: 'ambient_pill',
-    freq: '102.4',
-    name: 'Ambient Sleeping Pill',
-    sub: 'Минималистичный эмбиент',
-    url: 'https://radio.stereoscenic.com/asp-h',
-    orb: 'us.ambientsleepingpill'
-  },
-  {
-    id: 'somafm_drone',
-    freq: '104.2',
-    name: 'Drone Zone',
-    sub: 'Атмосферный эмбиент',
-    url: 'https://ice1.somafm.com/dronezone-128-mp3',
-    fallbackUrl: 'https://ice4.somafm.com/dronezone-128-mp3',
-    somaJson: 'https://somafm.com/songs/dronezone.json'
-  },
-  {
-    id: 'somafm_deepspace',
-    freq: '106.0',
-    name: 'Deep Space One',
-    sub: 'Космический эмбиент',
-    url: 'https://ice1.somafm.com/deepspaceone-128-mp3',
-    fallbackUrl: 'https://ice4.somafm.com/deepspaceone-128-mp3',
-    somaJson: 'https://somafm.com/songs/deepspaceone.json'
-  }
+  { id: 'peaceful_piano',  freq: 88.4,  name: 'Peaceful Piano',        sub: 'Минималистичное пианино', url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3', orb: 'us.peacefulpiano' },
+  { id: 'classic_piano',   freq: 90.1,  name: 'Classic Piano',         sub: 'Классическое фортепиано', url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',                 orb: 'fr.allzicclassicpiano' },
+  { id: 'solo_piano',      freq: 91.7,  name: 'Solo Piano',            sub: 'Сольное фортепиано',      url: 'https://pianosolo.streamguys1.com/live',                          orb: 'us.solopiano' },
+  { id: 'klassik_piano',   freq: 93.2,  name: 'Klassik Piano',         sub: 'Классика на пианино',     url: 'https://stream.klassikradio.de/piano/mp3-192',                    orb: 'de.klassikpiano' },
+  { id: 'yc_relax',        freq: 94.6,  name: 'YourClassical Relax',   sub: 'Спокойная классика',      url: 'https://relax.stream.publicradio.org/relax.mp3',                  orb: 'us.relax' },
+  { id: 'pure_bach',       freq: 96.0,  name: 'Pure Bach',             sub: 'Иоганн Себастьян Бах',    url: 'https://stream.klassikradio.de/purebach/mp3-192',                 orb: 'de.klassikpurebach' },
+  { id: 'ottos_baroque',   freq: 97.5,  name: "Otto's Baroque",        sub: 'Барокко',                 url: 'https://strm112.1.fm/baroque_mobile_mp3',                         orb: 'ch.1fmottosbaroquemusicradio' },
+  { id: 'klassik_barock',  freq: 99.1,  name: 'Klassik Barock',        sub: 'Камерное барокко',        url: 'https://stream.klassikradio.de/barock/mp3-192',                   orb: 'de.klassikbarock' },
+  { id: 'swiss_classic',   freq: 100.8, name: 'Radio Swiss Classic',   sub: 'Классика без рекламы',    url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',                      orb: 'ch.radioswissclassic' },
+  { id: 'ambient_pill',    freq: 102.4, name: 'Ambient Sleeping Pill', sub: 'Минималистичный эмбиент', url: 'https://radio.stereoscenic.com/asp-h',                            orb: 'us.ambientsleepingpill' },
+  { id: 'somafm_drone',    freq: 104.2, name: 'Drone Zone',            sub: 'Атмосферный эмбиент',     url: 'https://ice1.somafm.com/dronezone-128-mp3',                       fallbackUrl: 'https://ice4.somafm.com/dronezone-128-mp3',    somaJson: 'https://somafm.com/songs/dronezone.json' },
+  { id: 'somafm_deepspace',freq: 106.0, name: 'Deep Space One',        sub: 'Космический эмбиент',     url: 'https://ice1.somafm.com/deepspaceone-128-mp3',                    fallbackUrl: 'https://ice4.somafm.com/deepspaceone-128-mp3', somaJson: 'https://somafm.com/songs/deepspaceone.json' }
 ];
 
-const LS_LIKES   = 'distant_radio_likes_v2';
-const LS_HIDDEN  = 'distant_radio_hidden_v2';
-const LS_STATE   = 'distant_radio_state_v2';
+const LS_LIKES  = 'distant_radio_likes_v2';
+const LS_HIDDEN = 'distant_radio_hidden_v2';
+const LS_STATE  = 'distant_radio_state_v2';
 
 let hiddenIds = [];
 let activeIdx = 0;
@@ -534,11 +588,24 @@ let audioEl = null;
 let directAudioEl = null;
 let usingDirectEl = false;
 let playGen = 0;
+
+// Web Audio DSP + Real-time Radio Tuning Synthesizer
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
-let noiseGain = null, noiseStarted = false;
+let tuneNoiseGain = null, tuneNoiseFilter = null, tuneOsc = null, tuneOscGain = null, synthReady = false;
+
 let silenceCheckTimer = null;
 let metaTimer = null;
 let toastTimer = null;
+
+// Rotary knob state
+let knobAngle = 0;
+let displayedFreq = 88.4;
+let freqAnimRaf = null;
+let isDraggingKnob = false;
+let dragStartAngle = 0;
+let dragStartX = 0;
+let dragAccum = 0;
+let dragTempIdx = 0;
 
 try {
   hiddenIds = JSON.parse(localStorage.getItem(LS_HIDDEN) || '[]');
@@ -579,32 +646,51 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-function renderDial() {
-  const list = getActiveStations();
-  const s = getCurrentStation();
-  document.getElementById('freqVal').innerHTML = `${s.freq}<span>MHz</span>`;
-  document.getElementById('waveName').textContent = s.name;
-  document.getElementById('waveCount').textContent = `${activeIdx + 1} / ${list.length}`;
-
+// Build static ruler ticks once
+(function initTicks() {
   const ticks = document.getElementById('ticks');
-  const ratio = list.length > 1 ? activeIdx / (list.length - 1) : 0.35;
-  const activeTick = Math.round(2 + ratio * 28);
   let html = '';
-  for (let i = 0; i < 33; i++) {
-    const cls = i === activeTick ? 'tick active' : (i % 4 === 0 ? 'tick tall' : 'tick');
-    html += `<div class="${cls}"></div>`;
+  for (let i = 0; i < 37; i++) {
+    html += `<div class="${i % 4 === 0 ? 'tick tall' : 'tick'}"></div>`;
   }
   ticks.innerHTML = html;
+})();
 
-  const pl = document.getElementById('playlistLink');
-  if (s.playlistUrl) {
-    pl.href = s.playlistUrl;
-    pl.style.display = 'inline-block';
-  } else {
-    pl.style.display = 'none';
+function freqToPercent(f) {
+  const minF = 87.8, maxF = 106.8;
+  return Math.max(3, Math.min(97, ((f - minF) / (maxF - minF)) * 94 + 3));
+}
+
+function animateFreqTo(targetFreq) {
+  if (freqAnimRaf) cancelAnimationFrame(freqAnimRaf);
+  const startF = displayedFreq;
+  const startT = performance.now();
+  const dur = 360;
+  function tick(now) {
+    const p = Math.min(1, (now - startT) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    displayedFreq = startF + (targetFreq - startF) * ease;
+    document.getElementById('freqVal').innerHTML = `${displayedFreq.toFixed(1)}<span>MHz</span>`;
+    if (p < 1) freqAnimRaf = requestAnimationFrame(tick);
   }
+  freqAnimRaf = requestAnimationFrame(tick);
+}
 
-  if (!playing) {
+function renderDial(animate) {
+  const list = getActiveStations();
+  const s = getCurrentStation();
+  if (animate) {
+    animateFreqTo(s.freq);
+  } else {
+    displayedFreq = s.freq;
+    document.getElementById('freqVal').innerHTML = `${s.freq.toFixed(1)}<span>MHz</span>`;
+  }
+  document.getElementById('waveName').textContent = s.name;
+  document.getElementById('waveCount').textContent = `${activeIdx + 1} / ${list.length}`;
+  document.getElementById('needle').style.left = freqToPercent(s.freq) + '%';
+  document.getElementById('knob').style.transform = `rotate(${knobAngle}deg)`;
+
+  if (!playing && !curTrackTitle) {
     document.getElementById('trackTitle').textContent = s.sub;
   }
 
@@ -620,54 +706,124 @@ function renderDial() {
   }
 }
 
-// Distant Transmitter DSP (always on by default, clean warm curve without annoying hiss)
+// ---- Web Audio: Distant Transmitter DSP + Authentic Radio Tuning Sound ----
 function ensureAudioContext() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  if (!noiseStarted) {
-    noiseStarted = true;
+  if (!synthReady) {
+    synthReady = true;
+    // Continuous pink/white static buffer for tuning sweeps
     const bufSize = ctx.sampleRate * 2;
     const nBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
     const data = nBuf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0;
     for (let i = 0; i < bufSize; i++) {
       const w = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + w * 0.029;
-      b1 = 0.985 * b1 + w * 0.032;
-      b2 = 0.950 * b2 + w * 0.048;
-      data[i] = (b0 + b1 + b2) * 0.35;
+      b0 = 0.996 * b0 + w * 0.035;
+      b1 = 0.980 * b1 + w * 0.045;
+      b2 = 0.930 * b2 + w * 0.080;
+      data[i] = (b0 + b1 + b2 + w * 0.14) * 0.42;
     }
     const nSrc = ctx.createBufferSource();
     nSrc.buffer = nBuf;
     nSrc.loop = true;
 
-    const nFilt = ctx.createBiquadFilter();
-    nFilt.type = 'bandpass';
-    nFilt.frequency.value = 1500;
-    nFilt.Q.value = 0.8;
+    tuneNoiseFilter = ctx.createBiquadFilter();
+    tuneNoiseFilter.type = 'bandpass';
+    tuneNoiseFilter.frequency.value = 1600;
+    tuneNoiseFilter.Q.value = 1.4;
 
-    noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.0;
+    tuneNoiseGain = ctx.createGain();
+    tuneNoiseGain.gain.value = 0.0;
 
-    nSrc.connect(nFilt);
-    nFilt.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
+    nSrc.connect(tuneNoiseFilter);
+    tuneNoiseFilter.connect(tuneNoiseGain);
+    tuneNoiseGain.connect(ctx.destination);
     nSrc.start();
+
+    // Subtle analog heterodyne carrier whistle during tuning sweep
+    tuneOsc = ctx.createOscillator();
+    tuneOsc.type = 'sine';
+    tuneOsc.frequency.value = 1100;
+
+    tuneOscGain = ctx.createGain();
+    tuneOscGain.gain.value = 0.0;
+
+    tuneOsc.connect(tuneOscGain);
+    tuneOscGain.connect(ctx.destination);
+    tuneOsc.start();
   }
 }
 
-// Brief gentle radio retune breath on station switch (zero constant hiss)
-function playTuningBurst() {
-  if (!ctx || !noiseGain) return;
+// Short tactile mechanical detent click + micro static tick while turning the knob
+function playDetentTick(pitchShift) {
+  ensureAudioContext();
+  if (!ctx) return;
   const now = ctx.currentTime;
-  const peak = 0.032 * baseVol;
-  noiseGain.gain.cancelScheduledValues(now);
-  noiseGain.gain.setValueAtTime(Math.max(0.0001, peak), now);
-  noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-  noiseGain.gain.setValueAtTime(0.0, now + 0.46);
+  const vol = Math.max(0.25, baseVol);
+
+  // Tiny click pulse
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(520 + (pitchShift || 0) * 18, now);
+  osc.frequency.exponentialRampToValueAtTime(140, now + 0.028);
+  g.gain.setValueAtTime(0.065 * vol, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.036);
+
+  // Brief radio static whisper between notches
+  if (tuneNoiseGain && tuneNoiseFilter) {
+    tuneNoiseFilter.frequency.setValueAtTime(1100 + Math.random() * 1400, now);
+    tuneNoiseGain.gain.cancelScheduledValues(now);
+    tuneNoiseGain.gain.setValueAtTime(0.075 * vol, now);
+    tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+  }
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+}
+
+// Full radio station search sound (sweeping static + subtle heterodyne whistle -> lock-in click)
+function playStationSearchSweep(dir) {
+  ensureAudioContext();
+  if (!ctx || !tuneNoiseGain || !tuneNoiseFilter || !tuneOsc || !tuneOscGain) return;
+  const now = ctx.currentTime;
+  const vol = Math.max(0.3, baseVol);
+  const dur = 0.56;
+
+  // Sweeping bandpass static
+  const fStart = dir >= 0 ? 900 : 2800;
+  const fEnd   = dir >= 0 ? 2700 : 950;
+  tuneNoiseFilter.frequency.cancelScheduledValues(now);
+  tuneNoiseFilter.frequency.setValueAtTime(fStart, now);
+  tuneNoiseFilter.frequency.exponentialRampToValueAtTime(fEnd, now + dur * 0.78);
+  tuneNoiseFilter.frequency.exponentialRampToValueAtTime(1400, now + dur);
+
+  tuneNoiseGain.gain.cancelScheduledValues(now);
+  tuneNoiseGain.gain.setValueAtTime(0.001, now);
+  tuneNoiseGain.gain.linearRampToValueAtTime(0.11 * vol, now + 0.08);
+  tuneNoiseGain.gain.linearRampToValueAtTime(0.085 * vol, now + dur * 0.65);
+  tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  tuneNoiseGain.gain.setValueAtTime(0.0, now + dur + 0.02);
+
+  // Subtle shortwave heterodyne "whistle" passing the carrier
+  const oStart = dir >= 0 ? 1950 : 620;
+  const oMid   = dir >= 0 ? 680  : 1850;
+  tuneOsc.frequency.cancelScheduledValues(now);
+  tuneOsc.frequency.setValueAtTime(oStart, now);
+  tuneOsc.frequency.exponentialRampToValueAtTime(oMid, now + dur * 0.55);
+  tuneOsc.frequency.exponentialRampToValueAtTime(1050, now + dur * 0.85);
+
+  tuneOscGain.gain.cancelScheduledValues(now);
+  tuneOscGain.gain.setValueAtTime(0.0001, now);
+  tuneOscGain.gain.linearRampToValueAtTime(0.016 * vol, now + 0.14);
+  tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.82);
+  tuneOscGain.gain.setValueAtTime(0.0, now + dur);
 }
 
 function stopAudioElements() {
@@ -688,25 +844,14 @@ function getCorsAudioEl() {
     audioEl.crossOrigin = 'anonymous';
     audioEl.volume = 1.0;
     ensureAudioContext();
-    hpNode = ctx.createBiquadFilter();
-    hpNode.type = 'highpass';
-    hpNode.frequency.value = 320;
 
-    lpNode = ctx.createBiquadFilter();
-    lpNode.type = 'lowpass';
-    lpNode.frequency.value = 2400;
+    hpNode = ctx.createBiquadFilter(); hpNode.type = 'highpass'; hpNode.frequency.value = 320;
+    lpNode = ctx.createBiquadFilter(); lpNode.type = 'lowpass';  lpNode.frequency.value = 2400;
+    midNode = ctx.createBiquadFilter(); midNode.type = 'peaking';
+    midNode.frequency.value = 1200; midNode.Q.value = 1.0; midNode.gain.value = 4.5;
 
-    midNode = ctx.createBiquadFilter();
-    midNode.type = 'peaking';
-    midNode.frequency.value = 1200;
-    midNode.Q.value = 1.0;
-    midNode.gain.value = 4.5;
-
-    sigGain = ctx.createGain();
-    sigGain.gain.value = 0.0;
-
-    analyser = ctx.createAnalyser();
-    analyser.fftSize = 256;
+    sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 256;
 
     srcNode = ctx.createMediaElementSource(audioEl);
     srcNode.connect(hpNode);
@@ -728,7 +873,7 @@ function getDirectAudioEl() {
   return directAudioEl;
 }
 
-function startStream(forceDirect, useFallbackUrl) {
+function startStream(forceDirect, useFallbackUrl, sweepDir) {
   const gen = ++playGen;
   stopAudioElements();
   ensureAudioContext();
@@ -738,13 +883,16 @@ function startStream(forceDirect, useFallbackUrl) {
   const s = getCurrentStation();
   const targetUrl = (useFallbackUrl && s.fallbackUrl) ? s.fallbackUrl : s.url;
   saveState();
-  renderDial();
+  renderDial(!useFallbackUrl);
+
   document.getElementById('playBtn').textContent = '⏸ Пауза';
-  document.getElementById('dot').className = 'dot on';
-  document.getElementById('sigText').textContent = 'Настройка...';
+  document.getElementById('dot').className = 'dot tuning';
+  document.getElementById('sigText').textContent = 'Поиск волны...';
+  const tt = document.getElementById('trackTitle');
   if (!useFallbackUrl) {
     curTrackTitle = '';
-    document.getElementById('trackTitle').textContent = s.sub;
+    tt.textContent = s.sub;
+    tt.classList.add('dim');
   }
 
   const useDirect = Boolean(forceDirect || fallbackDirectMode);
@@ -752,15 +900,18 @@ function startStream(forceDirect, useFallbackUrl) {
   const el = useDirect ? getDirectAudioEl() : getCorsAudioEl();
   el.volume = useDirect ? 0.0 : 1.0;
 
-  if (!useFallbackUrl) playTuningBurst();
+  if (!useFallbackUrl && sweepDir !== 0) {
+    playStationSearchSweep(sweepDir || 1);
+  }
 
   el.onerror = () => {
     if (gen !== playGen || !playing) return;
     if (!useDirect) {
-      startStream(true, useFallbackUrl);
+      startStream(true, useFallbackUrl, 0);
     } else if (!useFallbackUrl && s.fallbackUrl) {
-      startStream(true, true);
+      startStream(true, true, 0);
     } else {
+      document.getElementById('dot').className = 'dot';
       document.getElementById('sigText').textContent = 'Станция недоступна';
     }
   };
@@ -768,7 +919,9 @@ function startStream(forceDirect, useFallbackUrl) {
   el.src = targetUrl;
   el.play().then(() => {
     if (gen !== playGen || !playing) return;
+    document.getElementById('dot').className = 'dot on';
     document.getElementById('sigText').textContent = 'В эфире';
+    tt.classList.remove('dim');
     updateMediaSession();
     if (!useDirect && analyser) {
       silenceCheckTimer = setTimeout(() => {
@@ -782,7 +935,7 @@ function startStream(forceDirect, useFallbackUrl) {
         }
         if (peak < 1) {
           fallbackDirectMode = true;
-          startStream(true, useFallbackUrl);
+          startStream(true, useFallbackUrl, 0);
         }
       }, 2600);
     }
@@ -790,9 +943,9 @@ function startStream(forceDirect, useFallbackUrl) {
     if (gen !== playGen || !playing) return;
     if (err && err.name === 'AbortError') return;
     if (!useDirect) {
-      startStream(true, useFallbackUrl);
+      startStream(true, useFallbackUrl, 0);
     } else if (!useFallbackUrl && s.fallbackUrl) {
-      startStream(true, true);
+      startStream(true, true, 0);
     } else {
       document.getElementById('sigText').textContent = 'Нажми ▶ Слушать';
     }
@@ -803,10 +956,10 @@ function startStream(forceDirect, useFallbackUrl) {
   metaTimer = setInterval(fetchLiveTrackTitle, 12000);
 }
 
-// Smooth volume fade + gentle distant transmitter signal drift
+// Smooth volume fade + subtle distant transmitter drift
 setInterval(() => {
-  const target = playing ? baseVol : 0.0;
-  const step = 0.022;
+  const target = (playing && !isDraggingKnob) ? baseVol : (playing && isDraggingKnob ? baseVol * 0.12 : 0.0);
+  const step = 0.025;
   if (Math.abs(currentFade - target) <= step) currentFade = target;
   else currentFade += (currentFade < target ? step : -step);
 
@@ -823,11 +976,142 @@ setInterval(() => {
   }
 }, 35);
 
+// ---- Interactive Rotary Tuning Knob (Touch drag + Mouse drag + Wheel + Scale click) ----
+const knobShell = document.getElementById('knobShell');
+const knobEl = document.getElementById('knob');
+const needleEl = document.getElementById('needle');
+
+function pointerAngle(e) {
+  const rect = knobShell.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - cx;
+  const y = (e.touches ? e.touches[0].clientY : e.clientY) - cy;
+  return Math.atan2(y, x) * (180 / Math.PI);
+}
+
+function beginKnobDrag(e) {
+  e.preventDefault();
+  ensureAudioContext();
+  isDraggingKnob = true;
+  dragStartAngle = pointerAngle(e);
+  dragStartX = e.touches ? e.touches[0].clientX : e.clientX;
+  dragAccum = 0;
+  dragTempIdx = activeIdx;
+  knobEl.classList.add('dragging');
+  needleEl.classList.add('dragging');
+  document.getElementById('dot').className = 'dot tuning';
+  document.getElementById('sigText').textContent = 'Настройка...';
+}
+
+function moveKnobDrag(e) {
+  if (!isDraggingKnob) return;
+  e.preventDefault();
+  const ang = pointerAngle(e);
+  let delta = ang - dragStartAngle;
+  if (delta > 180) delta -= 360;
+  if (delta < -180) delta += 360;
+  dragStartAngle = ang;
+
+  // Also allow natural horizontal swipe if finger is near center
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const dx = cx - dragStartX;
+  dragStartX = cx;
+  if (Math.abs(delta) < 0.5 && Math.abs(dx) > 0.5) delta = dx * 1.4;
+
+  knobAngle += delta;
+  dragAccum += delta;
+  knobEl.style.transform = `rotate(${knobAngle}deg)`;
+
+  const stepDeg = 32; // Every 32 degrees = 1 station detent
+  const list = getActiveStations();
+  while (dragAccum >= stepDeg) {
+    dragAccum -= stepDeg;
+    dragTempIdx = (dragTempIdx + 1) % list.length;
+    playDetentTick(dragTempIdx);
+  }
+  while (dragAccum <= -stepDeg) {
+    dragAccum += stepDeg;
+    dragTempIdx = (dragTempIdx - 1 + list.length) % list.length;
+    playDetentTick(dragTempIdx);
+  }
+
+  const previewS = list[dragTempIdx];
+  displayedFreq = previewS.freq + (dragAccum / stepDeg) * 0.7;
+  document.getElementById('freqVal').innerHTML = `${displayedFreq.toFixed(1)}<span>MHz</span>`;
+  document.getElementById('waveName').textContent = previewS.name;
+  document.getElementById('waveCount').textContent = `${dragTempIdx + 1} / ${list.length}`;
+  needleEl.style.left = freqToPercent(displayedFreq) + '%';
+}
+
+function endKnobDrag() {
+  if (!isDraggingKnob) return;
+  isDraggingKnob = false;
+  knobEl.classList.remove('dragging');
+  needleEl.classList.remove('dragging');
+  const changed = dragTempIdx !== activeIdx;
+  const dir = dragTempIdx >= activeIdx ? 1 : -1;
+  activeIdx = dragTempIdx;
+  if (changed) {
+    curTrackTitle = '';
+    saveState();
+    renderDial(true);
+    if (playing) startStream(false, false, dir);
+    else {
+      playStationSearchSweep(dir);
+      fetchLiveTrackTitle();
+      document.getElementById('dot').className = 'dot';
+      document.getElementById('sigText').textContent = 'Выключено';
+    }
+  } else {
+    renderDial(true);
+    document.getElementById('dot').className = playing ? 'dot on' : 'dot';
+    document.getElementById('sigText').textContent = playing ? 'В эфире' : 'Выключено';
+  }
+}
+
+knobShell.addEventListener('mousedown', beginKnobDrag);
+window.addEventListener('mousemove', moveKnobDrag);
+window.addEventListener('mouseup', endKnobDrag);
+knobShell.addEventListener('touchstart', beginKnobDrag, { passive: false });
+window.addEventListener('touchmove', moveKnobDrag, { passive: false });
+window.addEventListener('touchend', endKnobDrag);
+
+// Smooth mouse wheel / trackpad tuning on the knob
+let wheelCooldown = 0;
+knobShell.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const now = Date.now();
+  if (now - wheelCooldown < 240) return;
+  wheelCooldown = now;
+  stepWave(e.deltaY > 0 ? 1 : -1);
+}, { passive: false });
+
+// Click directly on frequency scale to jump to nearest station
+document.getElementById('scaleWrap').addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = ((e.clientX - rect.left) / rect.width) * 100;
+  const list = getActiveStations();
+  let bestI = 0, bestDist = 999;
+  list.forEach((s, i) => {
+    const d = Math.abs(freqToPercent(s.freq) - pct);
+    if (d < bestDist) { bestDist = d; bestI = i; }
+  });
+  if (bestI !== activeIdx) {
+    const dir = bestI > activeIdx ? 1 : -1;
+    knobAngle += (bestI - activeIdx) * 32;
+    activeIdx = bestI;
+    curTrackTitle = '';
+    saveState();
+    renderDial(true);
+    if (playing) startStream(false, false, dir);
+    else { playStationSearchSweep(dir); fetchLiveTrackTitle(); }
+  }
+});
+
 async function fetchLiveTrackTitle() {
   const s = getCurrentStation();
   const expectedId = s.id;
-
-  // 1) SomaFM official public JSON API
   if (s.somaJson) {
     try {
       const r = await fetch(s.somaJson, { cache: 'no-store' });
@@ -838,14 +1122,13 @@ async function fetchLiveTrackTitle() {
         if (t && t !== curTrackTitle) {
           curTrackTitle = t;
           document.getElementById('trackTitle').textContent = t;
+          document.getElementById('trackTitle').classList.remove('dim');
           updateMediaSession();
         }
       }
     } catch (e) {}
     return;
   }
-
-  // 2) OnlineRadioBox live CORS scraper (works for all 10 classical/piano/ambient stations!)
   if (s.orb) {
     try {
       const r = await fetch(`https://scraper2.onlineradiobox.com/${s.orb}`, { cache: 'no-store' });
@@ -856,6 +1139,7 @@ async function fetchLiveTrackTitle() {
         if (cleaned && cleaned !== curTrackTitle) {
           curTrackTitle = cleaned;
           document.getElementById('trackTitle').textContent = cleaned;
+          document.getElementById('trackTitle').classList.remove('dim');
           updateMediaSession();
         }
       }
@@ -868,9 +1152,9 @@ function updateMediaSession() {
   const s = getCurrentStation();
   navigator.mediaSession.metadata = new MediaMetadata({
     title: curTrackTitle || s.name,
-    artist: `${s.freq} MHz · Distant Radio`
+    artist: `${s.freq.toFixed(1)} MHz · Distant Radio`
   });
-  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false); });
+  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, 1); });
   navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
   navigator.mediaSession.setActionHandler('nexttrack', () => stepWave(1));
   navigator.mediaSession.setActionHandler('previoustrack', () => stepWave(-1));
@@ -878,7 +1162,7 @@ function updateMediaSession() {
 
 function togglePlay() {
   if (!playing) {
-    startStream(false);
+    startStream(false, false, 1);
   } else {
     playing = false;
     if (metaTimer) { clearInterval(metaTimer); metaTimer = null; }
@@ -892,11 +1176,16 @@ function togglePlay() {
 function stepWave(delta) {
   const list = getActiveStations();
   activeIdx = (activeIdx + delta + list.length) % list.length;
+  knobAngle += delta * 32;
   curTrackTitle = '';
   saveState();
-  renderDial();
-  if (playing) startStream(false);
-  else fetchLiveTrackTitle();
+  renderDial(true);
+  if (playing) {
+    startStream(false, false, delta);
+  } else {
+    playStationSearchSweep(delta);
+    fetchLiveTrackTitle();
+  }
 }
 
 function dislikeStation() {
@@ -908,16 +1197,19 @@ function dislikeStation() {
   const s = getCurrentStation();
   if (!hiddenIds.includes(s.id)) hiddenIds.push(s.id);
   if (activeIdx >= list.length - 1) activeIdx = 0;
+  knobAngle += 32;
+  curTrackTitle = '';
   saveState();
-  renderDial();
+  renderDial(true);
   showToast(`Станция «${s.name}» скрыта`);
-  if (playing) startStream(false);
+  if (playing) startStream(false, false, 1);
+  else fetchLiveTrackTitle();
 }
 
 function restoreHidden() {
   hiddenIds = [];
   saveState();
-  renderDial();
+  renderDial(false);
   showToast('Все станции возвращены');
 }
 
@@ -927,7 +1219,6 @@ function setBaseVol(v) {
   saveState();
 }
 
-// Likes storage
 function getLikes() {
   try { return JSON.parse(localStorage.getItem(LS_LIKES) || '[]'); } catch (e) { return []; }
 }
@@ -941,9 +1232,7 @@ function likeCurrent() {
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
   const title = curTrackTitle || `${s.name} · ${dateStr} в ${timeStr}`;
-  const url = curTrackTitle
-    ? `https://www.youtube.com/results?search_query=${encodeURIComponent(curTrackTitle)}`
-    : (s.playlistUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(s.name)}`);
+  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTrackTitle || s.name)}`;
 
   const arr = getLikes();
   if (!arr.some(x => x.title === title)) {
@@ -994,7 +1283,8 @@ function renderLikes() {
   }).join('');
 }
 
-renderDial();
+knobAngle = activeIdx * 32;
+renderDial(false);
 renderLikes();
 fetchLiveTrackTitle();
 </script>
