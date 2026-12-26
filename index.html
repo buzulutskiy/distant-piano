@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#080c11"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -501,7 +502,8 @@ const ALL_STATIONS = [
     freq: '104.2',
     name: 'Drone Zone',
     sub: 'Атмосферный эмбиент',
-    url: 'https://ice6.somafm.com/dronezone-128-mp3',
+    url: 'https://ice1.somafm.com/dronezone-128-mp3',
+    fallbackUrl: 'https://ice4.somafm.com/dronezone-128-mp3',
     somaJson: 'https://somafm.com/songs/dronezone.json'
   },
   {
@@ -509,7 +511,8 @@ const ALL_STATIONS = [
     freq: '106.0',
     name: 'Deep Space One',
     sub: 'Космический эмбиент',
-    url: 'https://ice6.somafm.com/deepspaceone-128-mp3',
+    url: 'https://ice1.somafm.com/deepspaceone-128-mp3',
+    fallbackUrl: 'https://ice4.somafm.com/deepspaceone-128-mp3',
     somaJson: 'https://somafm.com/songs/deepspaceone.json'
   }
 ];
@@ -528,6 +531,9 @@ let curTrackTitle = '';
 let fallbackDirectMode = false;
 
 let audioEl = null;
+let directAudioEl = null;
+let usingDirectEl = false;
+let playGen = 0;
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
 let noiseGain = null, noiseStarted = false;
 let silenceCheckTimer = null;
@@ -664,21 +670,24 @@ function playTuningBurst() {
   noiseGain.gain.setValueAtTime(0.0, now + 0.46);
 }
 
-function destroyAudioElement() {
+function stopAudioElements() {
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
-  if (audioEl) {
-    try { audioEl.pause(); audioEl.src = ''; audioEl.load(); } catch (e) {}
-    audioEl = null;
-  }
-  if (srcNode) {
-    try { srcNode.disconnect(); } catch (e) {}
-    srcNode = null;
+  for (const el of [audioEl, directAudioEl]) {
+    if (el) {
+      el.onerror = null;
+      try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {}
+    }
   }
 }
 
-function attachAudioGraph(el) {
-  ensureAudioContext();
-  if (!hpNode) {
+function getCorsAudioEl() {
+  if (!audioEl) {
+    audioEl = new Audio();
+    audioEl.preload = 'none';
+    audioEl.playsInline = true;
+    audioEl.crossOrigin = 'anonymous';
+    audioEl.volume = 1.0;
+    ensureAudioContext();
     hpNode = ctx.createBiquadFilter();
     hpNode.type = 'highpass';
     hpNode.frequency.value = 320;
@@ -699,51 +708,71 @@ function attachAudioGraph(el) {
     analyser = ctx.createAnalyser();
     analyser.fftSize = 256;
 
+    srcNode = ctx.createMediaElementSource(audioEl);
+    srcNode.connect(hpNode);
     hpNode.connect(lpNode);
     lpNode.connect(midNode);
     midNode.connect(sigGain);
     sigGain.connect(analyser);
     analyser.connect(ctx.destination);
   }
-  srcNode = ctx.createMediaElementSource(el);
-  srcNode.connect(hpNode);
+  return audioEl;
 }
 
-function startStream(forceDirect) {
-  destroyAudioElement();
+function getDirectAudioEl() {
+  if (!directAudioEl) {
+    directAudioEl = new Audio();
+    directAudioEl.preload = 'none';
+    directAudioEl.playsInline = true;
+  }
+  return directAudioEl;
+}
+
+function startStream(forceDirect, useFallbackUrl) {
+  const gen = ++playGen;
+  stopAudioElements();
   ensureAudioContext();
   playing = true;
   currentFade = 0.0;
 
   const s = getCurrentStation();
+  const targetUrl = (useFallbackUrl && s.fallbackUrl) ? s.fallbackUrl : s.url;
   saveState();
   renderDial();
   document.getElementById('playBtn').textContent = '⏸ Пауза';
   document.getElementById('dot').className = 'dot on';
   document.getElementById('sigText').textContent = 'Настройка...';
-  curTrackTitle = '';
-  document.getElementById('trackTitle').textContent = s.sub;
-
-  const useDirect = forceDirect || fallbackDirectMode;
-  audioEl = new Audio();
-  audioEl.preload = 'none';
-  audioEl.playsInline = true;
-  if (!useDirect) {
-    audioEl.crossOrigin = 'anonymous';
-    attachAudioGraph(audioEl);
-    audioEl.volume = 1.0;
-  } else {
-    audioEl.volume = 0.0;
+  if (!useFallbackUrl) {
+    curTrackTitle = '';
+    document.getElementById('trackTitle').textContent = s.sub;
   }
 
-  playTuningBurst();
-  audioEl.src = s.url + (s.url.includes('?') ? '&' : '?') + 't=' + Date.now();
-  audioEl.play().then(() => {
+  const useDirect = Boolean(forceDirect || fallbackDirectMode);
+  usingDirectEl = useDirect;
+  const el = useDirect ? getDirectAudioEl() : getCorsAudioEl();
+  el.volume = useDirect ? 0.0 : 1.0;
+
+  if (!useFallbackUrl) playTuningBurst();
+
+  el.onerror = () => {
+    if (gen !== playGen || !playing) return;
+    if (!useDirect) {
+      startStream(true, useFallbackUrl);
+    } else if (!useFallbackUrl && s.fallbackUrl) {
+      startStream(true, true);
+    } else {
+      document.getElementById('sigText').textContent = 'Станция недоступна';
+    }
+  };
+
+  el.src = targetUrl;
+  el.play().then(() => {
+    if (gen !== playGen || !playing) return;
     document.getElementById('sigText').textContent = 'В эфире';
     updateMediaSession();
     if (!useDirect && analyser) {
       silenceCheckTimer = setTimeout(() => {
-        if (!playing || !analyser) return;
+        if (gen !== playGen || !playing || !analyser) return;
         const buf = new Uint8Array(analyser.fftSize);
         analyser.getByteTimeDomainData(buf);
         let peak = 0;
@@ -753,12 +782,20 @@ function startStream(forceDirect) {
         }
         if (peak < 1) {
           fallbackDirectMode = true;
-          startStream(true);
+          startStream(true, useFallbackUrl);
         }
-      }, 2400);
+      }, 2600);
     }
-  }).catch(() => {
-    document.getElementById('sigText').textContent = 'Нажми ▶ Слушать';
+  }).catch((err) => {
+    if (gen !== playGen || !playing) return;
+    if (err && err.name === 'AbortError') return;
+    if (!useDirect) {
+      startStream(true, useFallbackUrl);
+    } else if (!useFallbackUrl && s.fallbackUrl) {
+      startStream(true, true);
+    } else {
+      document.getElementById('sigText').textContent = 'Нажми ▶ Слушать';
+    }
   });
 
   fetchLiveTrackTitle();
@@ -779,10 +816,10 @@ setInterval(() => {
     : 1.0;
 
   const g = Math.max(0, Math.min(1, currentFade * drift));
-  if (!fallbackDirectMode && sigGain && ctx) {
+  if (!usingDirectEl && sigGain && ctx) {
     sigGain.gain.setTargetAtTime(g, ctx.currentTime, 0.04);
-  } else if (audioEl) {
-    audioEl.volume = g;
+  } else if (usingDirectEl && directAudioEl) {
+    directAudioEl.volume = g;
   }
 }, 35);
 
@@ -848,7 +885,7 @@ function togglePlay() {
     document.getElementById('playBtn').textContent = '▶ Слушать';
     document.getElementById('dot').className = 'dot';
     document.getElementById('sigText').textContent = 'Выключено';
-    setTimeout(() => { if (!playing) destroyAudioElement(); }, 850);
+    setTimeout(() => { if (!playing) stopAudioElements(); }, 850);
   }
 }
 
