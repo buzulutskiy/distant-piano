@@ -41,6 +41,19 @@
              max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
+  /* Native invisible iOS switch (kept full native switch size in viewport for Taptic Engine) */
+  .haptic-switch {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 51px;
+    height: 31px;
+    opacity: 0.0001;
+    pointer-events: none;
+    z-index: -1;
+    margin: 0;
+  }
+
   .radio {
     position: relative;
     width: 100%;
@@ -116,6 +129,8 @@
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
     transition: border-color 0.18s, color 0.18s, background 0.18s;
   }
   .saved-pill:hover {
@@ -185,7 +200,7 @@
     align-items: flex-end;
     cursor: pointer;
     user-select: none;
-    touch-action: none;
+    -webkit-user-select: none;
   }
   .ticks {
     width: 100%;
@@ -194,6 +209,7 @@
     align-items: flex-end;
     height: 18px;
     opacity: 0.45;
+    pointer-events: none;
   }
   .tick {
     width: 1px;
@@ -268,6 +284,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
     transition: transform 0.12s, background 0.16s, color 0.16s, border-color 0.16s;
   }
   .act-btn:active { transform: scale(0.92); }
@@ -572,14 +590,18 @@
 </style>
 </head>
 <body>
+<!-- Native iOS switch wired directly to all interactive labels for genuine hardware Taptic Engine haptics -->
+<input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
+<label id="hapticFallbackLabel" for="hapticSwitch" class="haptic-switch" aria-hidden="true"></label>
+
 <main class="radio">
   <header class="top">
     <div class="brand">Distant Radio</div>
     <div class="top-right">
       <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Поиск...</span></div>
-      <button id="savedPill" class="saved-pill" onclick="openSheet()" aria-label="Сохранённые треки">
+      <label id="savedPill" for="hapticSwitch" class="saved-pill" role="button" tabindex="0" onclick="openSheet()" aria-label="Сохранённые треки">
         <span>♥</span><span id="savedCount"></span>
-      </button>
+      </label>
     </div>
   </header>
 
@@ -592,10 +614,10 @@
       </div>
     </div>
 
-    <div id="scaleWrap" class="scale-wrap" title="Кликни по шкале">
+    <label id="scaleWrap" for="hapticSwitch" class="scale-wrap" title="Кликни по шкале">
       <div id="ticks" class="ticks" aria-hidden="true"></div>
       <div id="needle" class="needle"></div>
-    </div>
+    </label>
 
     <div class="track-row">
       <div class="track-info">
@@ -603,14 +625,15 @@
         <div id="trackTitle" class="track-title">Минималистичное пианино</div>
       </div>
       <div class="icon-actions">
-        <button id="likeBtn" class="act-btn like" onclick="likeCurrent()" title="Сохранить трек" aria-label="Нравится">♥</button>
-        <button id="dislikeBtn" class="act-btn dislike" onclick="dislikeStation()" title="Скрыть эту станцию" aria-label="Скрыть станцию">✕</button>
+        <label id="likeBtn" for="hapticSwitch" class="act-btn like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить трек" aria-label="Нравится">♥</label>
+        <label id="dislikeBtn" for="hapticSwitch" class="act-btn dislike" role="button" tabindex="0" onclick="dislikeStation()" title="Скрыть эту станцию" aria-label="Скрыть станцию">✕</label>
       </div>
     </div>
   </section>
 
   <section class="deck">
-    <div id="knobShell" class="knob-shell" role="button" tabindex="0" aria-label="Тюнер: нажми для эфира, крути для выбора волны">
+    <!-- Direct <label for="hapticSwitch"> ensures genuine iOS Taptic Engine response on physical taps -->
+    <label id="knobShell" for="hapticSwitch" class="knob-shell" role="button" tabindex="0" aria-label="Тюнер: нажми для эфира, крути для выбора волны">
       <div class="knob-ticks"></div>
       <div id="knobRotor" class="knob-rotor">
         <div class="knob-knurl"></div>
@@ -621,7 +644,7 @@
           <path d="M8 5.14v14l11-7-11-7z"/>
         </svg>
       </div>
-    </div>
+    </label>
   </section>
 
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
@@ -640,9 +663,6 @@
 </main>
 
 <div id="toast" class="toast"></div>
-<!-- Native iOS Safari 17.4+ Taptic Engine haptic trigger -->
-<input id="hapticSwitch" type="checkbox" switch aria-hidden="true" tabindex="-1" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1"/>
-<label id="hapticLabel" for="hapticSwitch" aria-hidden="true" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1"></label>
 
 <script>
 const ALL_STATIONS = [
@@ -663,14 +683,12 @@ const ALL_STATIONS = [
 const LS_LIKES  = 'distant_radio_likes_v2';
 const LS_HIDDEN = 'distant_radio_hidden_v2';
 
-// On iOS/iPadOS Safari, WebKit silences live CORS streams inside createMediaElementSource.
-// Using direct <audio> immediately on iOS avoids the 2.6s silence -> setTimeout -> NotAllowedError reset!
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const BASE_VOL = 0.85;
 let hiddenIds = [];
-let activeIdx = 0; // Always open directly on station #1 (Peaceful Piano 88.4 MHz)
+let activeIdx = 0; // Always starts on Peaceful Piano (88.4 MHz)
 let playing = false;
 let awaitingAutoplayTap = false;
 let currentFade = 0.0;
@@ -683,9 +701,8 @@ let directAudioEl = null;
 let usingDirectEl = IS_IOS;
 let playGen = 0;
 
-// Web Audio DSP (desktop) + Real-time Radio Tuning Synth (all devices)
+// Desktop-only Distant Transmitter EQ (zero click/static sound effects anywhere!)
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
-let tuneNoiseGain = null, tuneNoiseFilter = null, tuneOsc = null, tuneOscGain = null, synthReady = false;
 
 let silenceCheckTimer = null;
 let metaTimer = null;
@@ -730,6 +747,21 @@ function showToast(msg) {
   el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ---- Hardware Vibration Only (Zero Audio Effects!) ----
+// 1) All tappable elements are real <label for="hapticSwitch"> so iOS fires native Taptic Engine on taps.
+// 2) For rotary detent ticks during drag / wheel: uses switch toggle on iOS 17.4-18.x + Vibration API on Android.
+function pulseHaptic(ms) {
+  if (navigator.vibrate) {
+    try { navigator.vibrate(ms || 10); } catch (e) {}
+  }
+  if (IS_IOS) {
+    try {
+      const lbl = document.getElementById('hapticFallbackLabel');
+      if (lbl) lbl.click();
+    } catch (e) {}
+  }
 }
 
 function renderScaleMarkers() {
@@ -815,167 +847,13 @@ function renderDial(animate) {
   updateKnobVisualState();
 }
 
-// ---- Haptics (Safe on iOS Safari 17.4+ Taptic Engine + Android) ----
-function triggerHaptic(ms) {
-  // Never fire label.click() while actively dragging a finger on iOS (can cancel touch gesture)
-  if (!isDraggingKnob) {
-    try {
-      const lbl = document.getElementById('hapticLabel');
-      if (lbl) lbl.click();
-    } catch (e) {}
-  }
-  if (navigator.vibrate) {
-    try { navigator.vibrate(ms || 12); } catch (e) {}
-  }
-}
-
-// ---- Web Audio: Distant Transmitter DSP + Dynamic Analog Tuning Sound ----
-function ensureAudioContext() {
-  try {
-    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
-      navigator.audioSession.type = 'playback';
-    }
-  } catch (e) {}
-
+function ensureDesktopAudioContext() {
+  if (IS_IOS) return;
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  if (!synthReady) {
-    synthReady = true;
-    const bufSize = ctx.sampleRate * 2;
-    const nBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-    const data = nBuf.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < bufSize; i++) {
-      const w = Math.random() * 2 - 1;
-      b0 = 0.996 * b0 + w * 0.035;
-      b1 = 0.980 * b1 + w * 0.045;
-      b2 = 0.930 * b2 + w * 0.080;
-      data[i] = (b0 + b1 + b2 + w * 0.14) * 0.45;
-    }
-    const nSrc = ctx.createBufferSource();
-    nSrc.buffer = nBuf;
-    nSrc.loop = true;
-
-    tuneNoiseFilter = ctx.createBiquadFilter();
-    tuneNoiseFilter.type = 'bandpass';
-    tuneNoiseFilter.frequency.value = 1500;
-    tuneNoiseFilter.Q.value = 1.3;
-
-    tuneNoiseGain = ctx.createGain();
-    tuneNoiseGain.gain.value = 0.0;
-
-    nSrc.connect(tuneNoiseFilter);
-    tuneNoiseFilter.connect(tuneNoiseGain);
-    tuneNoiseGain.connect(ctx.destination);
-    nSrc.start();
-
-    tuneOsc = ctx.createOscillator();
-    tuneOsc.type = 'sine';
-    tuneOsc.frequency.value = 1100;
-
-    tuneOscGain = ctx.createGain();
-    tuneOscGain.gain.value = 0.0;
-
-    tuneOsc.connect(tuneOscGain);
-    tuneOscGain.connect(ctx.destination);
-    tuneOsc.start();
-  }
-}
-
-function playPowerClick(on) {
-  ensureAudioContext();
-  triggerHaptic(16);
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(on ? 320 : 250, now);
-  osc.frequency.exponentialRampToValueAtTime(on ? 580 : 120, now + 0.04);
-  g.gain.setValueAtTime(0.14, now);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
-  osc.connect(g);
-  g.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.052);
-}
-
-function playDetentTick(stationIdx, totalCount) {
-  ensureAudioContext();
-  if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const norm = totalCount > 1 ? (stationIdx / (totalCount - 1)) : 0.5;
-
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(360 + norm * 320, now);
-  osc.frequency.exponentialRampToValueAtTime(125 + norm * 60, now + 0.032);
-  g.gain.setValueAtTime(0.15, now);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
-  osc.connect(g);
-  g.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.042);
-
-  if (tuneNoiseGain && tuneNoiseFilter) {
-    const centerFreq = 750 + norm * 1900;
-    tuneNoiseFilter.frequency.cancelScheduledValues(now);
-    tuneNoiseFilter.frequency.setValueAtTime(centerFreq * 0.85, now);
-    tuneNoiseFilter.frequency.exponentialRampToValueAtTime(centerFreq * 1.18, now + 0.14);
-
-    tuneNoiseGain.gain.cancelScheduledValues(now);
-    tuneNoiseGain.gain.setValueAtTime(0.16, now);
-    tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
-  }
-
-  if (tuneOsc && tuneOscGain) {
-    tuneOsc.frequency.cancelScheduledValues(now);
-    tuneOsc.frequency.setValueAtTime(600 + norm * 900, now);
-    tuneOsc.frequency.exponentialRampToValueAtTime(950 + norm * 650, now + 0.12);
-    tuneOscGain.gain.cancelScheduledValues(now);
-    tuneOscGain.gain.setValueAtTime(0.022, now);
-    tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-  }
-}
-
-function playStationSearchSweep(dir, stationFreq) {
-  ensureAudioContext();
-  if (!ctx || !tuneNoiseGain || !tuneNoiseFilter || !tuneOsc || !tuneOscGain) return;
-  const now = ctx.currentTime;
-  const dur = 0.56;
-  const norm = Math.max(0, Math.min(1, ((stationFreq || 96) - 88) / 18));
-
-  const fStart = dir >= 0 ? (750 + norm * 600) : (2600 - (1 - norm) * 500);
-  const fEnd   = 900 + norm * 1700;
-  tuneNoiseFilter.frequency.cancelScheduledValues(now);
-  tuneNoiseFilter.frequency.setValueAtTime(fStart, now);
-  tuneNoiseFilter.frequency.exponentialRampToValueAtTime(fEnd, now + dur * 0.78);
-  tuneNoiseFilter.frequency.exponentialRampToValueAtTime(1400, now + dur);
-
-  tuneNoiseGain.gain.cancelScheduledValues(now);
-  tuneNoiseGain.gain.setValueAtTime(0.001, now);
-  tuneNoiseGain.gain.linearRampToValueAtTime(0.18, now + 0.07);
-  tuneNoiseGain.gain.linearRampToValueAtTime(0.13, now + dur * 0.62);
-  tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  tuneNoiseGain.gain.setValueAtTime(0.0, now + dur + 0.02);
-
-  const oStart = dir >= 0 ? 1850 : 620;
-  const oMid   = 650 + norm * 950;
-  tuneOsc.frequency.cancelScheduledValues(now);
-  tuneOsc.frequency.setValueAtTime(oStart, now);
-  tuneOsc.frequency.exponentialRampToValueAtTime(oMid, now + dur * 0.58);
-  tuneOsc.frequency.exponentialRampToValueAtTime(1020, now + dur * 0.85);
-
-  tuneOscGain.gain.cancelScheduledValues(now);
-  tuneOscGain.gain.setValueAtTime(0.0001, now);
-  tuneOscGain.gain.linearRampToValueAtTime(0.024, now + 0.12);
-  tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.84);
-  tuneOscGain.gain.setValueAtTime(0.0, now + dur);
 }
 
 function getCorsAudioEl() {
@@ -985,7 +863,7 @@ function getCorsAudioEl() {
     audioEl.playsInline = true;
     audioEl.crossOrigin = 'anonymous';
     audioEl.volume = 1.0;
-    ensureAudioContext();
+    ensureDesktopAudioContext();
 
     hpNode = ctx.createBiquadFilter(); hpNode.type = 'highpass'; hpNode.frequency.value = 320;
     lpNode = ctx.createBiquadFilter(); lpNode.type = 'lowpass';  lpNode.frequency.value = 2400;
@@ -1025,10 +903,10 @@ function pauseAllAudio() {
   }
 }
 
-function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
+function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
   const gen = ++playGen;
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
-  ensureAudioContext();
+  ensureDesktopAudioContext();
   playing = true;
   awaitingAutoplayTap = false;
   currentFade = IS_IOS ? BASE_VOL : 0.0;
@@ -1038,7 +916,7 @@ function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
   renderDial(!useFallbackUrl && !isAutoAttempt);
 
   document.getElementById('dot').className = 'dot tuning';
-  document.getElementById('sigText').textContent = 'Поиск...';
+  document.getElementById('sigText').textContent = 'Подключение...';
   const tt = document.getElementById('trackTitle');
   if (!useFallbackUrl && !isAutoAttempt) {
     curTrackTitle = '';
@@ -1049,24 +927,19 @@ function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
   const useDirect = Boolean(forceDirect || fallbackDirectMode);
   usingDirectEl = useDirect;
 
-  // Pause the inactive element only, never call removeAttribute('src')/load() on the active iOS element!
   const otherEl = useDirect ? audioEl : directAudioEl;
   if (otherEl) { otherEl.onerror = null; try { otherEl.pause(); } catch (e) {} }
 
   const el = useDirect ? getDirectAudioEl() : getCorsAudioEl();
   if (!IS_IOS) el.volume = useDirect ? 0.0 : 1.0;
 
-  if (!useFallbackUrl && !isAutoAttempt && sweepDir !== 0) {
-    playStationSearchSweep(sweepDir || 1, s.freq);
-  }
-
   el.onerror = () => {
     if (gen !== playGen || !playing) return;
     if (!useDirect) {
       fallbackDirectMode = true;
-      startStream(true, useFallbackUrl, 0, false);
+      startStream(true, useFallbackUrl, false);
     } else if (!useFallbackUrl && s.fallbackUrl) {
-      startStream(true, true, 0, false);
+      startStream(true, true, false);
     } else {
       document.getElementById('dot').className = 'dot';
       document.getElementById('sigText').textContent = 'Нет сигнала';
@@ -1085,7 +958,6 @@ function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
       tt.classList.remove('dim');
       updateMediaSession();
 
-      // Desktop-only silence detector (never needed on iOS since iOS uses directAudioEl cleanly)
       if (!IS_IOS && !useDirect && analyser) {
         silenceCheckTimer = setTimeout(() => {
           if (gen !== playGen || !playing || !analyser) return;
@@ -1098,7 +970,7 @@ function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
           }
           if (peak < 1) {
             fallbackDirectMode = true;
-            startStream(true, useFallbackUrl, 0, false);
+            startStream(true, useFallbackUrl, false);
           }
         }, 2600);
       }
@@ -1106,7 +978,6 @@ function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
       if (gen !== playGen || !playing) return;
       if (err && err.name === 'AbortError') return;
       if (err && err.name === 'NotAllowedError') {
-        // Browser autoplay policy blocked initial load: wait for any single tap anywhere
         playing = false;
         awaitingAutoplayTap = true;
         updateKnobVisualState();
@@ -1117,9 +988,9 @@ function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
       }
       if (!useDirect) {
         fallbackDirectMode = true;
-        startStream(true, useFallbackUrl, 0, false);
+        startStream(true, useFallbackUrl, false);
       } else if (!useFallbackUrl && s.fallbackUrl) {
-        startStream(true, true, 0, false);
+        startStream(true, true, false);
       } else {
         document.getElementById('dot').className = 'dot';
         document.getElementById('sigText').textContent = 'Нет сигнала';
@@ -1132,21 +1003,18 @@ function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
   metaTimer = setInterval(fetchLiveTrackTitle, 12000);
 }
 
-// If iOS blocks unmuted autoplay on cold open, start Peaceful Piano on the very first touch anywhere
 let firstTapArmed = false;
 function armFirstTapAutoStart() {
   if (firstTapArmed) return;
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    // Don't hijack the saved sheet or dislike button
     if (e.target && e.target.closest && e.target.closest('.saved-pill, .sheet, .act-btn, #knobShell, #scaleWrap')) {
       cleanup();
       return;
     }
     cleanup();
-    playPowerClick(true);
-    startStream(false, false, 1, false);
+    startStream(false, false, false);
   };
   const cleanup = () => {
     firstTapArmed = false;
@@ -1157,10 +1025,10 @@ function armFirstTapAutoStart() {
   document.addEventListener('click', wake, true);
 }
 
-// Smooth desktop volume fade + dynamic muffle while turning + subtle distant transmitter drift
+// Smooth desktop volume fade + subtle distant transmitter drift
 setInterval(() => {
-  if (IS_IOS) return; // On iOS, <audio>.volume is read-only and directAudioEl stays clean
-  const target = (playing && !isDraggingKnob) ? BASE_VOL : (playing && isDraggingKnob ? BASE_VOL * 0.14 : 0.0);
+  if (IS_IOS) return;
+  const target = (playing && !isDraggingKnob) ? BASE_VOL : (playing && isDraggingKnob ? BASE_VOL * 0.2 : 0.0);
   const step = 0.032;
   if (Math.abs(currentFade - target) <= step) currentFade = target;
   else currentFade += (currentFade < target ? step : -step);
@@ -1173,15 +1041,12 @@ setInterval(() => {
   const g = Math.max(0, Math.min(1, currentFade * drift));
   if (!usingDirectEl && sigGain && ctx) {
     sigGain.gain.setTargetAtTime(g, ctx.currentTime, 0.04);
-    if (lpNode) {
-      lpNode.frequency.setTargetAtTime(isDraggingKnob ? 680 : 2400, ctx.currentTime, 0.06);
-    }
   } else if (usingDirectEl && directAudioEl) {
     directAudioEl.volume = g;
   }
 }, 35);
 
-// ---- Unified Rotary Push-Encoder (Tap = Play/Pause, Drag/Wheel = Magnetic Snap Tune) ----
+// ---- Unified Rotary Push-Encoder (Tap = Play/Pause + Native iOS Haptic, Drag = Magnetic Snap) ----
 const knobShell = document.getElementById('knobShell');
 const knobRotor = document.getElementById('knobRotor');
 const needleEl  = document.getElementById('needle');
@@ -1196,10 +1061,9 @@ function getAngleFromKnob(x, y) {
   return Math.atan2(y - (rect.top + rect.height / 2), x - (rect.left + rect.width / 2)) * (180 / Math.PI);
 }
 
+// Note: we do NOT call e.preventDefault() on touchstart so iOS natively triggers <label for="hapticSwitch"> Taptic Engine on tap!
 function onKnobDown(e) {
   if (e.type === 'mousedown' && e.button !== 0) return;
-  e.preventDefault();
-  ensureAudioContext();
   const pt = getClientXY(e);
   pointerActive = true;
   isDraggingKnob = false;
@@ -1214,7 +1078,6 @@ function onKnobDown(e) {
 
 function onKnobMove(e) {
   if (!pointerActive) return;
-  e.preventDefault();
   const pt = getClientXY(e);
   const dist = Math.hypot(pt.x - downClientX, pt.y - downClientY);
 
@@ -1230,6 +1093,7 @@ function onKnobMove(e) {
     return;
   }
 
+  e.preventDefault();
   const ang = getAngleFromKnob(pt.x, pt.y);
   let delta = ang - lastAngle;
   if (delta > 180) delta -= 360;
@@ -1252,14 +1116,14 @@ function onKnobMove(e) {
     dragAccum -= snapThreshold;
     dragTempIdx = (dragTempIdx + 1) % list.length;
     knobAngle += detentAngle;
-    playDetentTick(dragTempIdx, list.length);
+    pulseHaptic(10);
     snapped = true;
   }
   while (dragAccum <= -snapThreshold) {
     dragAccum += snapThreshold;
     dragTempIdx = (dragTempIdx - 1 + list.length) % list.length;
     knobAngle -= detentAngle;
-    playDetentTick(dragTempIdx, list.length);
+    pulseHaptic(10);
     snapped = true;
   }
 
@@ -1275,12 +1139,15 @@ function onKnobMove(e) {
   }
 }
 
-function onKnobUp() {
+let ignoreNextKnobClick = false;
+function onKnobUp(e) {
   if (!pointerActive) return;
   pointerActive = false;
   knobShell.classList.remove('is-pressed');
 
   if (!isDraggingKnob) {
+    // Let native <label for="hapticSwitch"> fire iOS Taptic Engine on tap!
+    if (e.type === 'touchend') ignoreNextKnobClick = true;
     togglePlay();
     return;
   }
@@ -1288,16 +1155,14 @@ function onKnobUp() {
   isDraggingKnob = false;
   knobRotor.classList.remove('dragging');
   knobRotor.style.transform = `rotate(${knobAngle}deg)`;
-  triggerHaptic(14); // Crisp iOS Taptic lock-in on release!
+  pulseHaptic(14);
 
   const changed = dragTempIdx !== activeIdx;
-  const dir = dragTempIdx >= activeIdx ? 1 : -1;
   activeIdx = dragTempIdx;
   if (changed) {
     curTrackTitle = '';
     renderDial(true);
-    // Turning the knob on a cold/paused radio also tunes straight into the selected station!
-    startStream(false, false, dir, false);
+    startStream(false, false, false);
   } else {
     renderDial(true);
     document.getElementById('dot').className = playing ? 'dot on' : 'dot';
@@ -1308,10 +1173,13 @@ function onKnobUp() {
 knobShell.addEventListener('mousedown', onKnobDown);
 window.addEventListener('mousemove', onKnobMove);
 window.addEventListener('mouseup', onKnobUp);
-knobShell.addEventListener('touchstart', onKnobDown, { passive: false });
+knobShell.addEventListener('touchstart', onKnobDown, { passive: true });
 window.addEventListener('touchmove', onKnobMove, { passive: false });
 window.addEventListener('touchend', onKnobUp);
 window.addEventListener('touchcancel', onKnobUp);
+knobShell.addEventListener('click', () => {
+  if (ignoreNextKnobClick) { ignoreNextKnobClick = false; return; }
+});
 
 let wheelCooldown = 0;
 knobShell.addEventListener('wheel', (e) => {
@@ -1328,7 +1196,7 @@ knobShell.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowLeft')  { e.preventDefault(); stepWave(-1); }
 });
 
-// Click directly on frequency scale to snap to nearest station
+// Tap directly on frequency scale -> native <label for="hapticSwitch"> fires iOS Taptic Engine + snaps station
 document.getElementById('scaleWrap').addEventListener('click', (e) => {
   const rect = e.currentTarget.getBoundingClientRect();
   const pct = ((e.clientX - rect.left) / rect.width) * 100;
@@ -1339,13 +1207,12 @@ document.getElementById('scaleWrap').addEventListener('click', (e) => {
     if (d < bestDist) { bestDist = d; bestI = i; }
   });
   if (bestI !== activeIdx || !playing) {
-    const dir = bestI >= activeIdx ? 1 : -1;
     knobAngle += (bestI - activeIdx) * 30;
     activeIdx = bestI;
     curTrackTitle = '';
     renderDial(true);
-    triggerHaptic(12);
-    startStream(false, false, dir, false);
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (ex) {}
+    startStream(false, false, false);
   }
 });
 
@@ -1394,18 +1261,17 @@ function updateMediaSession() {
     title: curTrackTitle || s.name,
     artist: `${s.freq.toFixed(1)} MHz · Distant Radio`
   });
-  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, 1, false); });
+  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, false); });
   navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
   navigator.mediaSession.setActionHandler('nexttrack', () => stepWave(1));
   navigator.mediaSession.setActionHandler('previoustrack', () => stepWave(-1));
 }
 
 function togglePlay() {
+  if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
   if (!playing) {
-    playPowerClick(true);
-    startStream(false, false, 1, false);
+    startStream(false, false, false);
   } else {
-    playPowerClick(false);
     playing = false;
     awaitingAutoplayTap = false;
     if (metaTimer) { clearInterval(metaTimer); metaTimer = null; }
@@ -1426,9 +1292,8 @@ function stepWave(delta) {
   knobAngle += delta * 30;
   curTrackTitle = '';
   renderDial(true);
-  playDetentTick(activeIdx, list.length);
-  triggerHaptic(12);
-  startStream(false, false, delta, false);
+  pulseHaptic(12);
+  startStream(false, false, false);
 }
 
 function dislikeStation() {
@@ -1444,9 +1309,9 @@ function dislikeStation() {
   curTrackTitle = '';
   saveHidden();
   renderDial(true);
-  triggerHaptic(14);
+  if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
   showToast(`Станция «${s.name}» скрыта`);
-  if (playing) startStream(false, false, 1, false);
+  if (playing) startStream(false, false, false);
   else fetchLiveTrackTitle();
 }
 
@@ -1492,7 +1357,7 @@ function likeCurrent() {
   }
   const btn = document.getElementById('likeBtn');
   btn.classList.add('saved');
-  triggerHaptic(14);
+  if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
   renderLikes();
   showToast('Сохранено в ♥');
   setTimeout(() => btn.classList.remove('saved'), 1200);
@@ -1554,7 +1419,7 @@ activeIdx = 0;
 knobAngle = 0;
 renderDial(false);
 renderLikes();
-startStream(false, false, 0, true);
+startStream(false, false, true);
 </script>
 </body>
 </html>
