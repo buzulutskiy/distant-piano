@@ -594,6 +594,11 @@ let playGen = 0;
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
 
 let silenceCheckTimer = null;
+let reconnectTimer = null;
+let reconnectAttempts = 0;
+let lastAudioTime = -1;
+let stuckTicks = 0;
+let userPaused = false;
 let toastTimer = null;
 
 try {
@@ -776,20 +781,65 @@ function getDirectAudioEl() {
 
 function pauseAllAudio() {
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   for (const el of [audioEl, directAudioEl]) {
     if (el) {
       el.onerror = null;
+      el.onended = null;
+      el.onstalled = null;
+      el.onpause = null;
       try { el.pause(); } catch (e) {}
     }
   }
 }
 
-function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
+function getActiveAudioEl() {
+  return usingDirectEl ? directAudioEl : audioEl;
+}
+
+function scheduleReconnect(gen, reason) {
+  if (gen !== playGen || !playing || userPaused) return;
+  if (reconnectTimer) return;
+  reconnectAttempts++;
+  const s = getCurrentStation();
+  document.getElementById('dot').className = 'dot tuning';
+  document.getElementById('sigText').textContent = 'Переподключение...';
+
+  const delay = reconnectAttempts === 1 ? 350 : Math.min(4000, reconnectAttempts * 1000);
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (gen !== playGen || !playing || userPaused) return;
+    // After 3 failed reconnects on the same stream, try fallbackUrl or next station in the same mood
+    if (reconnectAttempts === 2 && s.fallbackUrl) {
+      startStream(usingDirectEl, true, false, true);
+    } else if (reconnectAttempts >= 4) {
+      const mood = getCurrentMood();
+      const list = getMoodStations(mood);
+      if (list.length > 1) {
+        moodStationIdx[mood.id] = ((moodStationIdx[mood.id] || 0) + 1) % list.length;
+        reconnectAttempts = 0;
+        startStream(usingDirectEl, false, false, true);
+      } else {
+        reconnectAttempts = 0;
+        startStream(usingDirectEl, false, false, true);
+      }
+    } else {
+      startStream(usingDirectEl, false, false, true);
+    }
+  }, delay);
+}
+
+function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
   const gen = ++playGen;
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (!isReconnect) reconnectAttempts = 0;
   ensureDesktopAudioContext();
   playing = true;
+  userPaused = false;
   awaitingAutoplayTap = false;
+  lastAudioTime = -1;
+  stuckTicks = 0;
   currentFade = IS_IOS ? BASE_VOL : 0.0;
 
   const s = getCurrentStation();
@@ -797,28 +847,66 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
   renderUI();
 
   document.getElementById('dot').className = 'dot tuning';
-  document.getElementById('sigText').textContent = 'Подключение...';
+  document.getElementById('sigText').textContent = isReconnect ? 'Переподключение...' : 'Подключение...';
 
   const useDirect = Boolean(forceDirect || fallbackDirectMode);
   usingDirectEl = useDirect;
 
   const otherEl = useDirect ? audioEl : directAudioEl;
-  if (otherEl) { otherEl.onerror = null; try { otherEl.pause(); } catch (e) {} }
+  if (otherEl) {
+    otherEl.onerror = null;
+    otherEl.onended = null;
+    otherEl.onstalled = null;
+    otherEl.onpause = null;
+    try { otherEl.pause(); } catch (e) {}
+  }
 
   const el = useDirect ? getDirectAudioEl() : getCorsAudioEl();
   if (!IS_IOS) el.volume = useDirect ? 0.0 : 1.0;
 
   el.onerror = () => {
-    if (gen !== playGen || !playing) return;
+    if (gen !== playGen || !playing || userPaused) return;
     if (!useDirect) {
       fallbackDirectMode = true;
-      startStream(true, useFallbackUrl, false);
-    } else if (!useFallbackUrl && s.fallbackUrl) {
-      startStream(true, true, false);
+      startStream(true, useFallbackUrl, false, true);
     } else {
-      document.getElementById('dot').className = 'dot';
-      document.getElementById('sigText').textContent = 'Нет сигнала';
+      scheduleReconnect(gen, 'error');
     }
+  };
+
+  // Critical for AIS / PublicRadio streams (Peaceful Piano): reconnect seamlessly when track boundary triggers 'ended'
+  el.onended = () => {
+    if (gen !== playGen || !playing || userPaused) return;
+    scheduleReconnect(gen, 'ended');
+  };
+
+  el.onstalled = () => {
+    if (gen !== playGen || !playing || userPaused) return;
+    // Give buffer 5s to recover before reconnecting
+    setTimeout(() => {
+      if (gen !== playGen || !playing || userPaused) return;
+      if (el.ended || el.readyState < 3 || el.paused) {
+        scheduleReconnect(gen, 'stalled');
+      }
+    }, 5000);
+  };
+
+  // Detect unexpected browser pause on stream drop vs genuine external pause (e.g. phone call / AirPods)
+  el.onpause = () => {
+    if (gen !== playGen || !playing || userPaused) return;
+    setTimeout(() => {
+      if (gen !== playGen || !playing || userPaused) return;
+      if (el.ended || el.readyState < 3 || el.networkState === 3) {
+        scheduleReconnect(gen, 'drop-pause');
+      } else if (el.paused) {
+        // Genuine system/Control Center pause: try gentle resume only if stream wasn't explicitly paused via mediaSession
+        // Sync UI cleanly if it remains paused
+        playing = false;
+        document.getElementById('dot').className = 'dot';
+        document.getElementById('sigText').textContent = 'Пауза';
+        renderUI();
+      }
+    }, 450);
   };
 
   el.src = targetUrl;
@@ -827,6 +915,7 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
     playPromise.then(() => {
       if (gen !== playGen || !playing) return;
       awaitingAutoplayTap = false;
+      reconnectAttempts = 0;
       document.getElementById('dot').className = 'dot on';
       document.getElementById('sigText').textContent = 'В эфире';
       renderUI();
@@ -844,7 +933,7 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
           }
           if (peak < 1) {
             fallbackDirectMode = true;
-            startStream(true, useFallbackUrl, false);
+            startStream(true, useFallbackUrl, false, true);
           }
         }, 2600);
       }
@@ -862,12 +951,9 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
       }
       if (!useDirect) {
         fallbackDirectMode = true;
-        startStream(true, useFallbackUrl, false);
-      } else if (!useFallbackUrl && s.fallbackUrl) {
-        startStream(true, true, false);
+        startStream(true, useFallbackUrl, false, true);
       } else {
-        document.getElementById('dot').className = 'dot';
-        document.getElementById('sigText').textContent = 'Нет сигнала';
+        scheduleReconnect(gen, 'catch');
       }
     });
   }
@@ -877,6 +963,35 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
     if (playing) updateMediaSession();
   });
 }
+
+// Continuous playback watchdog: catches frozen/silent stream drops between tracks
+setInterval(() => {
+  if (!playing || userPaused || reconnectTimer) return;
+  const el = getActiveAudioEl();
+  if (!el) return;
+  if (el.ended) {
+    scheduleReconnect(playGen, 'watchdog-ended');
+    return;
+  }
+  const t = el.currentTime;
+  if (t === lastAudioTime && !el.paused) {
+    stuckTicks++;
+    if (stuckTicks >= 3) { // ~7.5s frozen
+      stuckTicks = 0;
+      scheduleReconnect(playGen, 'watchdog-frozen');
+    }
+  } else {
+    lastAudioTime = t;
+    stuckTicks = 0;
+  }
+}, 2500);
+
+window.addEventListener('online', () => {
+  if (playing && !userPaused) {
+    const el = getActiveAudioEl();
+    if (!el || el.paused || el.ended) scheduleReconnect(playGen, 'online');
+  }
+});
 
 let firstTapArmed = false;
 function armFirstTapAutoStart() {
@@ -926,6 +1041,7 @@ function selectMood(moodId) {
   androidVibrate(12);
   if (activeMoodId === moodId && playing) {
     // Tapping the active playing mood pauses it cleanly
+    userPaused = true;
     playing = false;
     awaitingAutoplayTap = false;
     document.getElementById('dot').className = 'dot';
@@ -936,7 +1052,7 @@ function selectMood(moodId) {
     return;
   }
   activeMoodId = moodId;
-  startStream(false, false, false);
+  startStream(false, false, false, false);
 }
 
 function nextInMood() {
