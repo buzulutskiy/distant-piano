@@ -14,24 +14,25 @@
 <title>Distant Radio</title>
 <style>
   :root {
-    --bg: #070b10;
-    --card: rgba(14, 20, 28, 0.94);
-    --screen: rgba(5, 8, 12, 0.72);
+    --bg: #060a0f;
+    --chassis: rgba(15, 21, 29, 0.96);
+    --glass: rgba(4, 8, 13, 0.82);
     --line: rgba(255, 255, 255, 0.08);
     --line-soft: rgba(255, 255, 255, 0.05);
     --accent: #74d3f2;
+    --accent-glow: rgba(116, 211, 242, 0.48);
     --accent-soft: rgba(116, 211, 242, 0.13);
-    --accent-border: rgba(116, 211, 242, 0.32);
+    --accent-border: rgba(116, 211, 242, 0.30);
     --amber: #f2be54;
     --rose: #f27b90;
     --text: #eaf2f7;
-    --muted: #7890a1;
+    --muted: #768e9f;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; overscroll-behavior: none; }
   body {
     min-height: 100dvh;
-    background: radial-gradient(circle at 50% 18%, #14212e 0%, var(--bg) 68%);
+    background: radial-gradient(circle at 50% 16%, #13202d 0%, var(--bg) 68%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex;
@@ -53,17 +54,19 @@
     margin: 0;
   }
 
+  /* Anodized Hardware Radio Chassis */
   .radio {
     position: relative;
     width: 100%;
-    max-width: 390px;
-    background: var(--card);
+    max-width: 400px;
+    background: linear-gradient(180deg, rgba(19, 27, 37, 0.96) 0%, rgba(11, 16, 23, 0.98) 100%);
     border: 1px solid rgba(116, 211, 242, 0.22);
     border-radius: 28px;
-    padding: 20px 20px 22px;
+    padding: 20px 18px 20px;
     box-shadow:
-      0 32px 84px rgba(0, 0, 0, 0.72),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      0 34px 86px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     display: flex;
@@ -71,12 +74,34 @@
     overflow: hidden;
   }
 
+  /* Top Hardware Strip */
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
+    padding: 0 2px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #324352;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .led.on {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent), 0 0 3px #fff;
+  }
+  .led.tuning {
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
   }
   .brand {
     font-size: 11px;
@@ -91,22 +116,38 @@
     align-items: center;
     gap: 10px;
   }
-  .signal {
+
+  /* Hardware Signal Strength Meter (5 LED bars) */
+  .sig-meter {
     display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--muted);
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 12px;
   }
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #364756;
+  .sig-meter i {
+    display: block;
+    width: 2.5px;
+    border-radius: 1.5px;
+    background: rgba(255, 255, 255, 0.12);
     transition: background 0.25s, box-shadow 0.25s;
   }
-  .dot.on { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-  .dot.tuning { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .sig-meter i:nth-child(1) { height: 4px; }
+  .sig-meter i:nth-child(2) { height: 6px; }
+  .sig-meter i:nth-child(3) { height: 8px; }
+  .sig-meter i:nth-child(4) { height: 10px; }
+  .sig-meter i:nth-child(5) { height: 12px; }
+  .sig-meter.s1 i:nth-child(1),
+  .sig-meter.s2 i:nth-child(-n+2),
+  .sig-meter.s3 i:nth-child(-n+3),
+  .sig-meter.s4 i:nth-child(-n+4),
+  .sig-meter.s5 i:nth-child(-n+5) {
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent-glow);
+  }
+  .sig-meter.tuning i:nth-child(-n+2) {
+    background: var(--amber);
+    box-shadow: 0 0 6px rgba(242, 190, 84, 0.5);
+  }
 
   .saved-pill {
     display: inline-flex;
@@ -132,166 +173,241 @@
     background: rgba(242, 123, 144, 0.08);
   }
 
-  /* 3 Pure Radio Channels */
-  .channels {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    padding: 4px;
-    background: rgba(0, 0, 0, 0.34);
-    border: 1px solid var(--line);
-    border-radius: 15px;
-    margin-bottom: 14px;
-  }
-  .ch-btn {
-    height: 38px;
-    border-radius: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--muted);
-    cursor: pointer;
+  /* Illuminated Backlit Radio Glass Window */
+  .glass-dial {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(116, 211, 242, 0.08) 0%, transparent 65%),
+      var(--glass);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 18px 16px 16px;
+    margin-bottom: 16px;
+    box-shadow:
+      inset 0 3px 18px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
-    transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
   }
-  .ch-btn:active { transform: scale(0.96); }
-  .ch-btn.active {
-    background: var(--accent-soft);
-    color: #fff;
-    box-shadow: inset 0 0 0 1px var(--accent-border);
-  }
-
-  /* Recessed OLED Display */
-  .screen {
-    background: var(--screen);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 20px 18px 18px;
-    margin-bottom: 16px;
-    box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.58);
-  }
-  .screen-head {
+  .dial-top {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 13px;
+    gap: 10px;
+    margin-bottom: 16px;
   }
-  .station-badge {
-    font-size: 11px;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--accent);
-    opacity: 0.88;
+  .freq-readout {
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
     font-variant-numeric: tabular-nums;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 0 18px rgba(116, 211, 242, 0.22);
+  }
+  .freq-readout span {
+    font-size: 12px;
+    color: var(--accent);
+    margin-left: 5px;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+  .band-tag {
+    text-align: right;
+  }
+  .band-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .band-status {
+    margin-top: 2px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  .eq {
-    display: inline-flex;
+  /* Analog Frequency Scale + Glowing Needle + 3 Station Beacons */
+  .scale-box {
+    position: relative;
+    padding-top: 6px;
+    padding-bottom: 24px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .scale-ruler {
+    position: relative;
+    height: 30px;
+    display: flex;
     align-items: flex-end;
-    gap: 3px;
-    height: 14px;
-    opacity: 0.25;
-    transition: opacity 0.3s;
+    cursor: pointer;
   }
-  .eq.live { opacity: 1; }
-  .eq i {
-    display: block;
-    width: 2px;
-    border-radius: 2px;
+  .ticks {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 18px;
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .tick {
+    width: 1px;
+    height: 6px;
+    background: var(--muted);
+    border-radius: 1px;
+  }
+  .tick.med { height: 10px; background: #8da5b7; }
+  .tick.tall { height: 15px; background: #b4cad9; }
+
+  /* Glowing Station Markers positioned accurately on the FM dial */
+  .beacon {
+    position: absolute;
+    bottom: -24px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 18px 8px 2px;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .beacon-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(116, 211, 242, 0.30);
+    border: 1px solid rgba(116, 211, 242, 0.45);
+    transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+  }
+  .beacon.active .beacon-pip {
     background: var(--accent);
-    height: 4px;
+    box-shadow: 0 0 10px var(--accent);
+    transform: scale(1.25);
   }
-  .eq.live i { animation: eqWave 1.4s ease-in-out infinite; }
-  .eq.live i:nth-child(1) { height: 6px; animation-delay: 0s; }
-  .eq.live i:nth-child(2) { height: 13px; animation-delay: 0.25s; }
-  .eq.live i:nth-child(3) { height: 9px; animation-delay: 0.5s; }
-  .eq.live i:nth-child(4) { height: 11px; animation-delay: 0.75s; }
-  @keyframes eqWave {
-    0%, 100% { transform: scaleY(0.35); }
-    50%      { transform: scaleY(1); }
+  .beacon-lbl {
+    font-size: 10.5px;
+    letter-spacing: 0.3px;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+  .beacon.active .beacon-lbl {
+    color: #fff;
+    font-weight: 500;
   }
 
+  /* Luminous Sliding Radio Needle */
+  .needle {
+    position: absolute;
+    bottom: 0;
+    left: 16%;
+    width: 2.5px;
+    height: 30px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--accent) 45%, rgba(116, 211, 242, 0.4) 100%);
+    box-shadow: 0 0 14px var(--accent-glow), 0 0 5px #fff;
+    transform: translateX(-50%);
+    transition: left 0.52s cubic-bezier(0.22, 1.08, 0.36, 1);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .needle.tuning {
+    background: linear-gradient(180deg, #fff5d6 0%, var(--amber) 55%, rgba(242, 190, 84, 0.35) 100%);
+    box-shadow: 0 0 14px rgba(242, 190, 84, 0.65), 0 0 4px #fff;
+  }
+
+  /* Now Playing Inside Glass Window */
+  .now-block {
+    min-height: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
   .now-title {
-    font-size: 18.5px;
+    font-size: 16.5px;
     font-weight: 500;
     color: #fff;
     line-height: 1.38;
-    min-height: 52px;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    transition: opacity 0.25s;
+    transition: opacity 0.25s, filter 0.25s;
   }
-  .now-title.dim { opacity: 0.48; }
+  .now-title.dim { opacity: 0.42; }
+  .now-title.static-blur { opacity: 0.32; filter: blur(0.6px); }
   .now-sub {
-    margin-top: 11px;
-    font-size: 12px;
+    margin-top: 6px;
+    font-size: 11.5px;
     color: var(--muted);
-    line-height: 1.4;
+    line-height: 1.35;
   }
 
-  /* Pure Radio Controls: ONLY Play/Pause + Like (no skip!) */
-  .controls {
+  /* Tactile Hardware Control Deck: ‹  [ ▶/⏸ ]  ›  ♥ */
+  .deck {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
-  .btn-play {
-    flex: 1;
-    height: 54px;
-    border-radius: 16px;
-    background: var(--accent);
-    color: #05131c;
-    font-size: 15px;
-    font-weight: 600;
+  .hw-btn {
+    height: 52px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    color: var(--text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    transition: transform 0.11s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
   }
-  .btn-play:active { transform: scale(0.97); }
-  .btn-play.playing {
-    background: rgba(116, 211, 242, 0.14);
-    border: 1px solid var(--accent-border);
+  .hw-btn:active { transform: scale(0.93); }
+  .hw-step {
+    width: 46px;
+    font-size: 20px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .hw-step:hover { color: #fff; border-color: rgba(255, 255, 255, 0.18); }
+
+  .hw-play {
+    flex: 1;
+    background: var(--accent);
+    border-color: transparent;
+    color: #05131c;
+    font-size: 14.5px;
+    font-weight: 600;
+    gap: 8px;
+  }
+  .hw-play.playing {
+    background: rgba(116, 211, 242, 0.13);
+    border-color: var(--accent-border);
     color: var(--accent);
   }
-  .btn-play.awaiting {
-    box-shadow: 0 0 24px rgba(116, 211, 242, 0.35);
+  .hw-play.awaiting {
     animation: pulsePlay 2.2s ease-in-out infinite;
   }
   @keyframes pulsePlay {
     0%, 100% { box-shadow: 0 0 10px rgba(116,211,242,0.22); }
-    50%      { box-shadow: 0 0 28px rgba(116,211,242,0.52); }
+    50%      { box-shadow: 0 0 26px rgba(116,211,242,0.52); }
   }
-  .btn-play svg { width: 15px; height: 15px; fill: currentColor; }
+  .hw-play svg { width: 14px; height: 14px; fill: currentColor; }
 
-  .btn-like {
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
-    background: rgba(242, 123, 144, 0.10);
-    border: 1px solid rgba(242, 123, 144, 0.32);
-    color: var(--rose);
-    font-size: 19px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  .hw-like {
+    width: 52px;
     flex-shrink: 0;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    transition: transform 0.12s, background 0.18s, color 0.18s, border-color 0.18s;
+    font-size: 18px;
+    background: rgba(242, 123, 144, 0.09);
+    border-color: rgba(242, 123, 144, 0.30);
+    color: var(--rose);
   }
-  .btn-like:active { transform: scale(0.92); }
-  .btn-like.saved {
+  .hw-like.saved {
     background: rgba(242, 123, 144, 0.34);
     border-color: var(--rose);
     color: #fff;
@@ -498,36 +614,57 @@
 
 <main class="radio">
   <header class="top">
-    <div class="brand">Distant Radio</div>
+    <div class="brand-wrap">
+      <span id="led" class="led"></span>
+      <div class="brand">Distant Radio</div>
+    </div>
     <div class="top-right">
-      <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Подключение...</span></div>
+      <div id="sigMeter" class="sig-meter" title="Уровень сигнала"><i></i><i></i><i></i><i></i><i></i></div>
       <label id="savedPill" for="hapticSwitch" class="saved-pill" role="button" tabindex="0" onclick="openSheet()" aria-label="Сохранённые треки">
         <span>♥</span><span id="savedCount"></span>
       </label>
     </div>
   </header>
 
-  <nav class="channels" role="tablist">
-    <label id="chPiano" for="hapticSwitch" class="ch-btn active" role="tab" onclick="selectChannel('piano')">Пианино</label>
-    <label id="chMinor" for="hapticSwitch" class="ch-btn" role="tab" onclick="selectChannel('minor')">Минор</label>
-    <label id="chAtmo"  for="hapticSwitch" class="ch-btn" role="tab" onclick="selectChannel('atmosphere')">Атмосфера</label>
-  </nav>
-
-  <section class="screen">
-    <div class="screen-head">
-      <div id="stationBadge" class="station-badge">88.4 MHz · Тихое пианино</div>
-      <div id="eqBars" class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <section id="glassDial" class="glass-dial">
+    <div class="dial-top">
+      <div id="freqVal" class="freq-readout">88.4<span>MHz</span></div>
+      <div class="band-tag">
+        <div id="bandName" class="band-name">Тихое пианино</div>
+        <div id="bandStatus" class="band-status">Поиск волны</div>
+      </div>
     </div>
-    <div id="nowTitle" class="now-title dim">Peaceful Piano</div>
-    <div id="nowSub" class="now-sub">Только спокойное сольное фортепиано · без слов и оркестров</div>
+
+    <div class="scale-box">
+      <div id="scaleRuler" class="scale-ruler">
+        <div id="ticks" class="ticks" aria-hidden="true"></div>
+        <div id="needle" class="needle"></div>
+        <label id="b0" for="hapticSwitch" class="beacon active" style="left:16%" onclick="tuneTo(0)">
+          <span class="beacon-pip"></span><span class="beacon-lbl">Пианино</span>
+        </label>
+        <label id="b1" for="hapticSwitch" class="beacon" style="left:50%" onclick="tuneTo(1)">
+          <span class="beacon-pip"></span><span class="beacon-lbl">Минор</span>
+        </label>
+        <label id="b2" for="hapticSwitch" class="beacon" style="left:84%" onclick="tuneTo(2)">
+          <span class="beacon-pip"></span><span class="beacon-lbl">Атмосфера</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="now-block">
+      <div id="nowTitle" class="now-title dim">Peaceful Piano</div>
+      <div id="nowSub" class="now-sub">Только спокойное сольное фортепиано · без оркестров</div>
+    </div>
   </section>
 
-  <section class="controls">
-    <label id="playBtn" for="hapticSwitch" class="btn-play" role="button" tabindex="0" onclick="togglePlay()">
+  <section class="deck">
+    <label for="hapticSwitch" class="hw-btn hw-step" role="button" tabindex="0" onclick="stepWave(-1)" aria-label="Предыдущая волна">‹</label>
+    <label id="playBtn" for="hapticSwitch" class="hw-btn hw-play" role="button" tabindex="0" onclick="togglePlay()">
       <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
       <span id="playText">Слушать</span>
     </label>
-    <label id="likeBtn" for="hapticSwitch" class="btn-like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</label>
+    <label for="hapticSwitch" class="hw-btn hw-step" role="button" tabindex="0" onclick="stepWave(1)" aria-label="Следующая волна">›</label>
+    <label id="likeBtn" for="hapticSwitch" class="hw-btn hw-like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</label>
   </section>
 
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
@@ -564,38 +701,44 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const CHANNELS = {
-  piano: {
+const WAVES = [
+  {
     id: 'piano',
+    freq: 88.4,
+    posPct: 16,
+    name: 'Тихое пианино',
     type: 'stream',
-    badge: '88.4 MHz · Тихое пианино',
     fallbackTitle: 'Peaceful Piano',
     desc: 'Только спокойное сольное фортепиано · без слов и оркестров',
     url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
     orb: 'us.peacefulpiano'
   },
-  minor: {
+  {
     id: 'minor',
+    freq: 94.2,
+    posPct: 50,
+    name: 'Минорный эфир',
     type: 'collection',
-    badge: '94.2 MHz · Минорный сборник',
     fallbackTitle: 'Минорный Бах и Ноктюрны',
-    desc: 'Непрерывный поток: минорный Бах, ноктюрны Шопена и Сати на рояле'
+    desc: 'Далёкая волна: минорный Бах, ноктюрны Шопена и Сати на рояле'
   },
-  atmosphere: {
+  {
     id: 'atmosphere',
+    freq: 101.6,
+    posPct: 84,
+    name: 'Атмосфера',
     type: 'stream',
-    badge: '101.6 MHz · Атмосфера',
     fallbackTitle: 'Klassik Dreams',
-    desc: 'Тёплая кинематографичная атмосфера для чтения и прогулок · без слов',
+    desc: 'Тёплый кинематографичный эфир для чтения и прогулок · без слов',
     url: 'https://stream.klassikradio.de/dreams/mp3-192',
     orb: 'de.klassikdreams'
   }
-};
+];
 
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_CHANNEL = 'distant_radio_channel_v1';
+const LS_WAVE    = 'distant_radio_wave_idx_v1';
 const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
@@ -614,19 +757,21 @@ const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
   } catch (e) {}
 })();
 
-const BASE_VOL = 0.85;
-let activeChId = 'piano';
+const BASE_VOL = 0.86;
+let waveIdx = 0;
 try {
-  const saved = localStorage.getItem(LS_CHANNEL);
-  if (saved && CHANNELS[saved]) activeChId = saved;
+  const savedIdx = parseInt(localStorage.getItem(LS_WAVE) || '0', 10);
+  if (savedIdx >= 0 && savedIdx < WAVES.length) waveIdx = savedIdx;
 } catch (e) {}
 
 const liveTitles = {};
 let collectionTracks = [];
 let shuffledOrder = [];
 let colPos = 0;
+let minorNeedsLiveOffset = true;
 
 let playing = false;
+let isTuning = false;
 let awaitingAutoplayTap = false;
 let userPaused = false;
 let currentFade = 0.0;
@@ -638,13 +783,30 @@ let directAudioEl = null;
 let usingDirectEl = IS_IOS;
 let playGen = 0;
 
-let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
+// Realistic Distant Receiver DSP + Warm Ionospheric Ether Bed
+let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, satNode = null;
+let monoSplitter = null, monoMerger = null, sigGain = null, analyser = null;
+let etherGain = null, etherFilter = null, etherReady = false;
+
+let displayedFreq = WAVES[waveIdx].freq;
+let freqAnimRaf = null;
 let silenceCheckTimer = null;
 let reconnectTimer = null;
 let reconnectAttempts = 0;
 let lastAudioTime = -1;
 let stuckTicks = 0;
 let toastTimer = null;
+
+// Build millimeter radio scale ticks
+(function initScaleTicks() {
+  const box = document.getElementById('ticks');
+  let html = '';
+  for (let i = 0; i <= 40; i++) {
+    const cls = i % 10 === 0 ? 'tick tall' : (i % 5 === 0 ? 'tick med' : 'tick');
+    html += `<div class="${cls}"></div>`;
+  }
+  box.innerHTML = html;
+})();
 
 function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -660,18 +822,25 @@ function androidVibrate(ms) {
   if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) {}
 }
 
-function buildShuffleOrder() {
+// Deterministic daily broadcast order so "Минор" feels like a real 24/7 radio station
+function buildDailyBroadcastOrder() {
+  const daySeed = Math.floor(Date.now() / 86400000);
+  let s = (daySeed * 2654435761) >>> 0;
+  const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   shuffledOrder = collectionTracks.map((_, i) => i);
   for (let i = shuffledOrder.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [shuffledOrder[i], shuffledOrder[j]] = [shuffledOrder[j], shuffledOrder[i]];
   }
-  colPos = 0;
+  // Pick the station slot corresponding to the current 4-minute broadcast window
+  const slot = Math.floor(Date.now() / 240000) % shuffledOrder.length;
+  colPos = slot;
+  minorNeedsLiveOffset = true;
 }
 
 function getCurrentCollectionTrack() {
   if (!collectionTracks.length) return null;
-  if (!shuffledOrder.length) buildShuffleOrder();
+  if (!shuffledOrder.length) buildDailyBroadcastOrder();
   return collectionTracks[shuffledOrder[colPos % shuffledOrder.length]];
 }
 
@@ -681,42 +850,87 @@ async function loadCollectionManifest() {
     const arr = await r.json();
     if (Array.isArray(arr) && arr.length) {
       collectionTracks = arr;
-      buildShuffleOrder();
-      renderPlayerUI();
+      buildDailyBroadcastOrder();
+      renderDialUI(false);
     }
   } catch (e) {}
 }
 
-function getActiveChannel() {
-  return CHANNELS[activeChId] || CHANNELS.piano;
-}
+function getWave() { return WAVES[waveIdx] || WAVES[0]; }
 
 function getActiveDisplayTitle() {
-  const ch = getActiveChannel();
-  if (ch.type === 'collection') {
+  const w = getWave();
+  if (w.type === 'collection') {
     const tr = getCurrentCollectionTrack();
-    return tr ? tr.title : ch.fallbackTitle;
+    return tr ? tr.title : w.fallbackTitle;
   }
-  return liveTitles[ch.id] || ch.fallbackTitle;
+  return liveTitles[w.id] || w.fallbackTitle;
 }
 
-function renderPlayerUI() {
-  const ch = getActiveChannel();
-  document.getElementById('chPiano').classList.toggle('active', activeChId === 'piano');
-  document.getElementById('chMinor').classList.toggle('active', activeChId === 'minor');
-  document.getElementById('chAtmo').classList.toggle('active', activeChId === 'atmosphere');
+function animateFreqTo(targetFreq) {
+  if (freqAnimRaf) cancelAnimationFrame(freqAnimRaf);
+  const startF = displayedFreq;
+  const startT = performance.now();
+  const dur = 500;
+  function step(now) {
+    const p = Math.min(1, (now - startT) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    displayedFreq = startF + (targetFreq - startF) * ease;
+    document.getElementById('freqVal').innerHTML = `${displayedFreq.toFixed(1)}<span>MHz</span>`;
+    if (p < 1) freqAnimRaf = requestAnimationFrame(step);
+  }
+  freqAnimRaf = requestAnimationFrame(step);
+}
+
+function setSignalVisual(state) {
+  // state: 'off' | 'tuning' | 'on'
+  const led = document.getElementById('led');
+  const meter = document.getElementById('sigMeter');
+  const needle = document.getElementById('needle');
+  const st = document.getElementById('bandStatus');
+  const nt = document.getElementById('nowTitle');
+
+  if (state === 'tuning') {
+    led.className = 'led tuning';
+    meter.className = 'sig-meter tuning';
+    needle.classList.add('tuning');
+    st.textContent = 'Настройка...';
+    nt.classList.add('static-blur');
+  } else if (state === 'on') {
+    led.className = 'led on';
+    meter.className = 'sig-meter s4';
+    needle.classList.remove('tuning');
+    st.textContent = 'В эфире';
+    nt.classList.remove('static-blur');
+  } else {
+    led.className = 'led';
+    meter.className = 'sig-meter';
+    needle.classList.remove('tuning');
+    st.textContent = awaitingAutoplayTap ? 'Нажми ▶' : 'Выкл';
+    nt.classList.remove('static-blur');
+  }
+}
+
+function renderDialUI(animate) {
+  const w = getWave();
+  if (animate) animateFreqTo(w.freq);
+  else {
+    displayedFreq = w.freq;
+    document.getElementById('freqVal').innerHTML = `${w.freq.toFixed(1)}<span>MHz</span>`;
+  }
+
+  document.getElementById('bandName').textContent = w.name;
+  document.getElementById('needle').style.left = w.posPct + '%';
+  WAVES.forEach((_, i) => {
+    const el = document.getElementById('b' + i);
+    if (el) el.classList.toggle('active', i === waveIdx);
+  });
 
   const btn = document.getElementById('playBtn');
   const icon = document.getElementById('playIcon');
   const txt = document.getElementById('playText');
-  const eq = document.getElementById('eqBars');
-  const nt = document.getElementById('nowTitle');
-  const sub = document.getElementById('nowSub');
-  const badge = document.getElementById('stationBadge');
-
   btn.classList.toggle('playing', playing);
   btn.classList.toggle('awaiting', awaitingAutoplayTap && !playing);
-  eq.classList.toggle('live', playing);
 
   if (playing) {
     icon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
@@ -726,29 +940,30 @@ function renderPlayerUI() {
     txt.textContent = 'Слушать';
   }
 
-  badge.textContent = ch.badge;
+  const nt = document.getElementById('nowTitle');
+  const sub = document.getElementById('nowSub');
   const title = getActiveDisplayTitle();
   nt.textContent = title;
-  nt.classList.toggle('dim', !playing && title === ch.fallbackTitle);
-  if (ch.type === 'collection') {
+  nt.classList.toggle('dim', !playing && title === w.fallbackTitle);
+  if (w.type === 'collection') {
     const tr = getCurrentCollectionTrack();
-    sub.textContent = tr ? tr.sub : ch.desc;
+    sub.textContent = tr ? tr.sub : w.desc;
   } else {
-    sub.textContent = ch.desc;
+    sub.textContent = w.desc;
   }
 }
 
-async function fetchStreamTitle(ch) {
-  if (!ch || ch.type !== 'stream' || !ch.orb) return;
+async function fetchStreamTitle(w) {
+  if (!w || w.type !== 'stream' || !w.orb) return;
   try {
-    const r = await fetch(`https://scraper2.onlineradiobox.com/${ch.orb}`, { cache: 'no-store' });
+    const r = await fetch(`https://scraper2.onlineradiobox.com/${w.orb}`, { cache: 'no-store' });
     const d = await r.json();
     if (d && d.title) {
       const cleaned = String(d.title).trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
-      if (cleaned && cleaned !== liveTitles[ch.id] && !/advert|commercial/i.test(cleaned)) {
-        liveTitles[ch.id] = cleaned;
-        if (activeChId === ch.id) {
-          renderPlayerUI();
+      if (cleaned && cleaned !== liveTitles[w.id] && !/advert|commercial/i.test(cleaned)) {
+        liveTitles[w.id] = cleaned;
+        if (getWave().id === w.id) {
+          renderDialUI(false);
           if (playing) updateMediaSession();
         }
       }
@@ -756,14 +971,82 @@ async function fetchStreamTitle(ch) {
   } catch (e) {}
 }
 
-// ---- Audio Engine ----
-function ensureDesktopAudioContext() {
-  if (IS_IOS) return;
+// ---- Realistic Distant Radio Receiver DSP + Warm Atmospheric Ether Bed ----
+function makeWarmSaturationCurve() {
+  const n = 512, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = Math.tanh(x * 1.35) / Math.tanh(1.35);
+  }
+  return curve;
+}
+
+function ensureAudioContext() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch (e) {}
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+  // Realistic soft distant radio ether bed (pink noise + delicate ionospheric dust)
+  if (!etherReady) {
+    etherReady = true;
+    const sr = ctx.sampleRate;
+    const len = sr * 4;
+    const buf = ctx.createBuffer(1, len, sr);
+    const ch = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.036;
+      b2 = 0.950 * b2 + w * 0.048;
+      b3 = 0.860 * b3 + w * 0.062;
+      // Very rare micro atmospheric dust crackle
+      const dust = (Math.random() > 0.99975) ? ((Math.random() * 2 - 1) * 0.35) : 0;
+      ch[i] = (b0 + b1 + b2 + b3) * 0.42 + dust;
+    }
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = buf;
+    nSrc.loop = true;
+
+    etherFilter = ctx.createBiquadFilter();
+    etherFilter.type = 'bandpass';
+    etherFilter.frequency.value = 1350;
+    etherFilter.Q.value = 0.72;
+
+    etherGain = ctx.createGain();
+    etherGain.gain.value = 0.0;
+
+    nSrc.connect(etherFilter);
+    etherFilter.connect(etherGain);
+    etherGain.connect(ctx.destination);
+    nSrc.start();
+  }
+}
+
+// Gentle analog ether swell while gliding from one frequency to the next (no synthetic beeps!)
+function pulseTuningEther(fromFreq, toFreq) {
+  ensureAudioContext();
+  if (!ctx || !etherGain || !etherFilter) return;
+  const now = ctx.currentTime;
+  const fStart = fromFreq < toFreq ? 950 : 2100;
+  const fEnd   = fromFreq < toFreq ? 2000 : 1000;
+  etherFilter.frequency.cancelScheduledValues(now);
+  etherFilter.frequency.setValueAtTime(fStart, now);
+  etherFilter.frequency.exponentialRampToValueAtTime(fEnd, now + 0.44);
+  etherFilter.frequency.exponentialRampToValueAtTime(1350, now + 0.75);
+
+  etherGain.gain.cancelScheduledValues(now);
+  etherGain.gain.setValueAtTime(Math.max(0.02, etherGain.gain.value), now);
+  etherGain.gain.linearRampToValueAtTime(0.088, now + 0.14);
+  etherGain.gain.linearRampToValueAtTime(0.068, now + 0.42);
+  etherGain.gain.linearRampToValueAtTime(0.026, now + 0.85);
 }
 
 function getCorsAudioEl() {
@@ -773,12 +1056,25 @@ function getCorsAudioEl() {
     audioEl.playsInline = true;
     audioEl.crossOrigin = 'anonymous';
     audioEl.volume = 1.0;
-    ensureDesktopAudioContext();
+    ensureAudioContext();
 
-    hpNode = ctx.createBiquadFilter(); hpNode.type = 'highpass'; hpNode.frequency.value = 320;
-    lpNode = ctx.createBiquadFilter(); lpNode.type = 'lowpass';  lpNode.frequency.value = 2400;
+    // Distant Receiver Chain: HP 340Hz -> LP 2150Hz -> Mid Resonance 1150Hz -> Warm Tube -> Narrow Stereo -> Gain
+    hpNode = ctx.createBiquadFilter(); hpNode.type = 'highpass'; hpNode.frequency.value = 340; hpNode.Q.value = 0.85;
+    lpNode = ctx.createBiquadFilter(); lpNode.type = 'lowpass';  lpNode.frequency.value = 2150; lpNode.Q.value = 0.75;
     midNode = ctx.createBiquadFilter(); midNode.type = 'peaking';
-    midNode.frequency.value = 1200; midNode.Q.value = 1.0; midNode.gain.value = 4.5;
+    midNode.frequency.value = 1150; midNode.Q.value = 1.15; midNode.gain.value = 4.5;
+
+    satNode = ctx.createWaveShaper();
+    satNode.curve = makeWarmSaturationCurve();
+    satNode.oversample = '2x';
+
+    // Subtle stereo-to-mono narrowing (65% direct + 35% crossfeed) makes sound feel physically farther away
+    monoSplitter = ctx.createChannelSplitter(2);
+    monoMerger   = ctx.createChannelMerger(2);
+    const lDirect = ctx.createGain(); lDirect.gain.value = 0.65;
+    const lCross  = ctx.createGain(); lCross.gain.value  = 0.35;
+    const rDirect = ctx.createGain(); rDirect.gain.value = 0.65;
+    const rCross  = ctx.createGain(); rCross.gain.value  = 0.35;
 
     sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
     analyser = ctx.createAnalyser(); analyser.fftSize = 256;
@@ -787,7 +1083,15 @@ function getCorsAudioEl() {
     srcNode.connect(hpNode);
     hpNode.connect(lpNode);
     lpNode.connect(midNode);
-    midNode.connect(sigGain);
+    midNode.connect(satNode);
+    satNode.connect(monoSplitter);
+
+    monoSplitter.connect(lDirect, 0); lDirect.connect(monoMerger, 0, 0);
+    monoSplitter.connect(lCross,  0); lCross.connect(monoMerger,  0, 1);
+    monoSplitter.connect(rDirect, 1); rDirect.connect(monoMerger, 0, 1);
+    monoSplitter.connect(rCross,  1); rCross.connect(monoMerger,  0, 0);
+
+    monoMerger.connect(sigGain);
     sigGain.connect(analyser);
     analyser.connect(ctx.destination);
   }
@@ -803,40 +1107,42 @@ function getDirectAudioEl() {
   return directAudioEl;
 }
 
-function getActiveAudioEl() {
-  return usingDirectEl ? directAudioEl : audioEl;
-}
+function getActiveAudioEl() { return usingDirectEl ? directAudioEl : audioEl; }
 
 function pauseAllAudio() {
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   for (const el of [audioEl, directAudioEl]) {
     if (el) {
-      el.onerror = null; el.onended = null; el.onstalled = null; el.onpause = null;
+      el.onerror = null; el.onended = null; el.onstalled = null; el.onpause = null; el.onloadedmetadata = null;
       try { el.pause(); } catch (e) {}
     }
   }
 }
 
-function advanceMinorAutomatically() {
+function advanceMinorBroadcast() {
   if (!collectionTracks.length) return;
   colPos++;
-  if (colPos >= shuffledOrder.length) buildShuffleOrder();
-  renderPlayerUI();
-  startStream(false, false, false);
+  if (colPos >= shuffledOrder.length) buildDailyBroadcastOrder();
+  minorNeedsLiveOffset = false; // Next piece plays cleanly from the start after a brief radio air gap
+  renderDialUI(false);
+  setTimeout(() => {
+    if (playing && !userPaused && getWave().type === 'collection') {
+      startStream(false, false, false);
+    }
+  }, 1100);
 }
 
 function scheduleReconnect(gen) {
   if (gen !== playGen || !playing || userPaused || reconnectTimer) return;
   reconnectAttempts++;
-  document.getElementById('dot').className = 'dot tuning';
-  document.getElementById('sigText').textContent = 'Переподключение...';
+  setSignalVisual('tuning');
   const delay = reconnectAttempts === 1 ? 350 : Math.min(4000, reconnectAttempts * 1000);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     if (gen !== playGen || !playing || userPaused) return;
-    if (getActiveChannel().type === 'collection' && reconnectAttempts >= 2) {
-      advanceMinorAutomatically();
+    if (getWave().type === 'collection' && reconnectAttempts >= 2) {
+      advanceMinorBroadcast();
     } else {
       startStream(usingDirectEl, false, true);
     }
@@ -844,8 +1150,8 @@ function scheduleReconnect(gen) {
 }
 
 function startStream(forceDirect, isAutoAttempt, isReconnect) {
-  const ch = getActiveChannel();
-  if (ch.type === 'collection' && !collectionTracks.length) {
+  const w = getWave();
+  if (w.type === 'collection' && !collectionTracks.length) {
     loadCollectionManifest().then(() => { if (collectionTracks.length) startStream(forceDirect, isAutoAttempt, isReconnect); });
     return;
   }
@@ -855,30 +1161,41 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   if (!isReconnect) reconnectAttempts = 0;
 
-  ensureDesktopAudioContext();
+  ensureAudioContext();
   playing = true;
+  isTuning = true;
   userPaused = false;
   awaitingAutoplayTap = false;
   lastAudioTime = -1;
   stuckTicks = 0;
   currentFade = IS_IOS ? BASE_VOL : 0.0;
-  renderPlayerUI();
+  renderDialUI(!isAutoAttempt && !isReconnect);
+  setSignalVisual('tuning');
 
-  const targetUrl = ch.type === 'collection' ? getCurrentCollectionTrack().url : ch.url;
-  document.getElementById('dot').className = 'dot tuning';
-  document.getElementById('sigText').textContent = isReconnect ? 'Переподключение...' : 'Подключение...';
-
+  const targetUrl = w.type === 'collection' ? getCurrentCollectionTrack().url : w.url;
   const useDirect = Boolean(forceDirect || fallbackDirectMode);
   usingDirectEl = useDirect;
 
   const otherEl = useDirect ? audioEl : directAudioEl;
   if (otherEl) {
-    otherEl.onerror = null; otherEl.onended = null; otherEl.onstalled = null; otherEl.onpause = null;
+    otherEl.onerror = null; otherEl.onended = null; otherEl.onstalled = null; otherEl.onpause = null; otherEl.onloadedmetadata = null;
     try { otherEl.pause(); } catch (e) {}
   }
 
   const el = useDirect ? getDirectAudioEl() : getCorsAudioEl();
   if (!IS_IOS) el.volume = useDirect ? 0.0 : 1.0;
+
+  // When tuning freshly into the Minor collection wave, join "mid-broadcast" like real radio!
+  el.onloadedmetadata = () => {
+    if (gen !== playGen) return;
+    if (w.type === 'collection' && minorNeedsLiveOffset && isFinite(el.duration) && el.duration > 70) {
+      minorNeedsLiveOffset = false;
+      const liveSec = (Math.floor(Date.now() / 1000) % Math.floor(el.duration - 45));
+      if (liveSec > 8) {
+        try { el.currentTime = liveSec; } catch (e) {}
+      }
+    }
+  };
 
   el.onerror = () => {
     if (gen !== playGen || !playing || userPaused) return;
@@ -887,7 +1204,7 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
   };
   el.onended = () => {
     if (gen !== playGen || !playing || userPaused) return;
-    if (getActiveChannel().type === 'collection') advanceMinorAutomatically();
+    if (getWave().type === 'collection') advanceMinorBroadcast();
     else scheduleReconnect(gen);
   };
   el.onstalled = () => {
@@ -902,15 +1219,15 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
     setTimeout(() => {
       if (gen !== playGen || !playing || userPaused) return;
       if (el.ended) {
-        if (getActiveChannel().type === 'collection') advanceMinorAutomatically();
+        if (getWave().type === 'collection') advanceMinorBroadcast();
         else scheduleReconnect(gen);
       } else if (el.readyState < 3 || el.networkState === 3) {
         scheduleReconnect(gen);
       } else if (el.paused) {
         playing = false;
-        document.getElementById('dot').className = 'dot';
-        document.getElementById('sigText').textContent = 'Пауза';
-        renderPlayerUI();
+        isTuning = false;
+        setSignalVisual('off');
+        renderDialUI(false);
       }
     }, 450);
   };
@@ -921,10 +1238,10 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
     p.then(() => {
       if (gen !== playGen || !playing) return;
       awaitingAutoplayTap = false;
+      isTuning = false;
       reconnectAttempts = 0;
-      document.getElementById('dot').className = 'dot on';
-      document.getElementById('sigText').textContent = 'В эфире';
-      renderPlayerUI();
+      setSignalVisual('on');
+      renderDialUI(false);
       updateMediaSession();
 
       if (!IS_IOS && !useDirect && analyser) {
@@ -948,10 +1265,10 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
       if (err && err.name === 'AbortError') return;
       if (err && err.name === 'NotAllowedError') {
         playing = false;
+        isTuning = false;
         awaitingAutoplayTap = true;
-        document.getElementById('dot').className = 'dot';
-        document.getElementById('sigText').textContent = 'Нажми ▶';
-        renderPlayerUI();
+        setSignalVisual('off');
+        renderDialUI(false);
         armFirstTapAutoStart();
         return;
       }
@@ -960,17 +1277,27 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
     });
   }
 
-  if (ch.type === 'stream') fetchStreamTitle(ch);
+  if (w.type === 'stream') fetchStreamTitle(w);
 }
 
-function selectChannel(chId) {
-  androidVibrate(12);
-  if (!CHANNELS[chId]) return;
-  if (activeChId === chId && playing) return;
-  activeChId = chId;
-  try { localStorage.setItem(LS_CHANNEL, activeChId); } catch (e) {}
-  renderPlayerUI();
+function tuneTo(idx) {
+  androidVibrate(14);
+  if (idx < 0 || idx >= WAVES.length) return;
+  if (idx === waveIdx && playing) return;
+  const oldFreq = getWave().freq;
+  waveIdx = idx;
+  try { localStorage.setItem(LS_WAVE, String(waveIdx)); } catch (e) {}
+  if (getWave().type === 'collection') {
+    buildDailyBroadcastOrder(); // Re-sync to live broadcast clock on tune-in!
+  }
+  pulseTuningEther(oldFreq, getWave().freq);
+  renderDialUI(true);
   startStream(false, false, false);
+}
+
+function stepWave(delta) {
+  const next = (waveIdx + delta + WAVES.length) % WAVES.length;
+  tuneTo(next);
 }
 
 function togglePlay() {
@@ -978,35 +1305,91 @@ function togglePlay() {
   if (playing) {
     userPaused = true;
     playing = false;
+    isTuning = false;
     awaitingAutoplayTap = false;
-    document.getElementById('dot').className = 'dot';
-    document.getElementById('sigText').textContent = 'Пауза';
-    renderPlayerUI();
+    setSignalVisual('off');
+    renderDialUI(false);
     if (IS_IOS) pauseAllAudio();
     else setTimeout(() => { if (!playing) pauseAllAudio(); }, 650);
   } else {
-    const el = getActiveAudioEl();
-    if (getActiveChannel().type === 'collection' && el && el.src && !el.ended && el.readyState >= 2) {
-      playing = true;
-      userPaused = false;
-      currentFade = IS_IOS ? BASE_VOL : 0.0;
-      el.play().then(() => {
-        document.getElementById('dot').className = 'dot on';
-        document.getElementById('sigText').textContent = 'В эфире';
-        renderPlayerUI();
-      }).catch(() => startStream(false, false, false));
-    } else {
-      startStream(false, false, false);
-    }
+    if (getWave().type === 'collection') buildDailyBroadcastOrder();
+    startStream(false, false, false);
   }
 }
 
+// Swipe left/right directly on the glass dial to switch radio waves!
+(function wireDialSwipe() {
+  const dial = document.getElementById('glassDial');
+  let sx = 0, sy = 0, tracking = false;
+  dial.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+  dial.addEventListener('touchend', (e) => {
+    if (!tracking || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      stepWave(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
+
+// Continuous Ionospheric Drift + AGC Ether Bed + Signal Meter Breathing
+setInterval(() => {
+  driftPhase += 0.018;
+  // Two slow non-harmonic waves simulate distant ionospheric fading
+  const iono = 0.5 + 0.5 * Math.sin(driftPhase * 0.7) * Math.cos(driftPhase * 0.29);
+  const fadeLevel = 0.84 + 0.16 * iono;
+
+  // Update signal meter LED gently between 3 and 5 bars while on air
+  if (playing && !isTuning) {
+    const bars = iono > 0.65 ? 's5' : (iono > 0.28 ? 's4' : 's3');
+    const m = document.getElementById('sigMeter');
+    if (m.className !== 'sig-meter ' + bars) m.className = 'sig-meter ' + bars;
+  }
+
+  // Warm atmospheric ether bed (subtle background air on both Mac and iPhone when playing)
+  if (etherGain && ctx) {
+    if (!playing) {
+      etherGain.gain.setTargetAtTime(0.0, ctx.currentTime, 0.08);
+    } else if (!isTuning) {
+      // Real FM AGC behavior: when signal dips slightly, warm ether hiss rises delicately
+      const baseAir = IS_IOS ? 0.014 : 0.024;
+      const agcAir = baseAir + (1.0 - iono) * 0.012;
+      etherGain.gain.setTargetAtTime(agcAir, ctx.currentTime, 0.18);
+    }
+  }
+
+  if (IS_IOS) return;
+
+  const target = playing ? BASE_VOL : 0.0;
+  const step = 0.028;
+  if (Math.abs(currentFade - target) <= step) currentFade = target;
+  else currentFade += (currentFade < target ? step : -step);
+
+  const g = Math.max(0, Math.min(1, currentFade * fadeLevel));
+  if (!usingDirectEl && sigGain && ctx) {
+    sigGain.gain.setTargetAtTime(g, ctx.currentTime, 0.05);
+    if (lpNode) {
+      // Gently breathe high-frequency distance with the ionosphere (1850 Hz <-> 2450 Hz)
+      lpNode.frequency.setTargetAtTime(1850 + iono * 600, ctx.currentTime, 0.25);
+    }
+  } else if (usingDirectEl && directAudioEl) {
+    directAudioEl.volume = g;
+  }
+}, 40);
+
+// Playback watchdog
 setInterval(() => {
   if (!playing || userPaused || reconnectTimer) return;
   const el = getActiveAudioEl();
   if (!el) return;
   if (el.ended) {
-    if (getActiveChannel().type === 'collection') advanceMinorAutomatically();
+    if (getWave().type === 'collection') advanceMinorBroadcast();
     else scheduleReconnect(playGen);
     return;
   }
@@ -1033,7 +1416,7 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('#playBtn, #likeBtn, .ch-btn, .saved-pill, .sheet')) {
+    if (e.target && e.target.closest && e.target.closest('.hw-btn, .beacon, .saved-pill, .sheet')) {
       cleanup(); return;
     }
     cleanup();
@@ -1048,37 +1431,17 @@ function armFirstTapAutoStart() {
   document.addEventListener('click', wake, true);
 }
 
-setInterval(() => {
-  if (IS_IOS) return;
-  const target = playing ? BASE_VOL : 0.0;
-  const step = 0.032;
-  if (Math.abs(currentFade - target) <= step) currentFade = target;
-  else currentFade += (currentFade < target ? step : -step);
-
-  driftPhase += 0.015;
-  const drift = playing
-    ? (0.86 + 0.14 * (0.5 + 0.5 * Math.sin(driftPhase) * Math.cos(driftPhase * 0.41)))
-    : 1.0;
-
-  const g = Math.max(0, Math.min(1, currentFade * drift));
-  if (!usingDirectEl && sigGain && ctx) {
-    sigGain.gain.setTargetAtTime(g, ctx.currentTime, 0.04);
-  } else if (usingDirectEl && directAudioEl) {
-    directAudioEl.volume = g;
-  }
-}, 35);
-
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
-  const ch = getActiveChannel();
+  const w = getWave();
   navigator.mediaSession.metadata = new MediaMetadata({
     title: getActiveDisplayTitle(),
-    artist: `${ch.badge} · Distant Radio`
+    artist: `${w.freq.toFixed(1)} MHz · ${w.name}`
   });
   navigator.mediaSession.setActionHandler('play', () => { if (!playing) togglePlay(); });
   navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
-  navigator.mediaSession.setActionHandler('nexttrack', null);
-  navigator.mediaSession.setActionHandler('previoustrack', null);
+  navigator.mediaSession.setActionHandler('nexttrack', () => stepWave(1));
+  navigator.mediaSession.setActionHandler('previoustrack', () => stepWave(-1));
 }
 
 // ---- Likes + Cross-Platform Cloud Sync (iPhone / Mac / PS4) ----
@@ -1253,7 +1616,7 @@ function likeCurrent() {
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
   const curTitle = getActiveDisplayTitle();
-  const title = curTitle || `${getActiveChannel().fallbackTitle} · ${dateStr} в ${timeStr}`;
+  const title = curTitle || `${getWave().fallbackTitle} · ${dateStr} в ${timeStr}`;
   const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
 
   saveDeleted(getDeleted().filter(t => t !== title));
@@ -1328,26 +1691,28 @@ function renderLikes() {
 
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
-  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-  if (e.code === 'Escape') closeSheet();
+  if (e.code === 'Space')      { e.preventDefault(); togglePlay(); }
+  if (e.code === 'ArrowRight') { e.preventDefault(); stepWave(1); }
+  if (e.code === 'ArrowLeft')  { e.preventDefault(); stepWave(-1); }
+  if (e.code === 'Escape')     closeSheet();
 });
 
-renderPlayerUI();
+renderDialUI(false);
 renderLikes();
 updateSyncUI();
-fetchStreamTitle(CHANNELS.piano);
-fetchStreamTitle(CHANNELS.atmosphere);
+fetchStreamTitle(WAVES[0]);
+fetchStreamTitle(WAVES[2]);
 pullAndMergeCloudSync(false);
 loadCollectionManifest().then(() => startStream(false, true, false));
 setInterval(() => {
-  const ch = getActiveChannel();
-  if (ch.type === 'stream') fetchStreamTitle(ch);
+  const w = getWave();
+  if (w.type === 'stream') fetchStreamTitle(w);
 }, 12000);
 setInterval(() => pullAndMergeCloudSync(false), 45000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
-    const ch = getActiveChannel();
-    if (ch.type === 'stream') fetchStreamTitle(ch);
+    const w = getWave();
+    if (w.type === 'stream') fetchStreamTitle(w);
     pullAndMergeCloudSync(false);
   }
 });
