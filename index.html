@@ -645,6 +645,9 @@
 </main>
 
 <div id="toast" class="toast"></div>
+<!-- Native iOS Safari 17.4+ Taptic Engine haptic trigger -->
+<input id="hapticSwitch" type="checkbox" switch aria-hidden="true" tabindex="-1" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1"/>
+<label id="hapticLabel" for="hapticSwitch" aria-hidden="true" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1"></label>
 
 <script>
 const ALL_STATIONS = [
@@ -822,8 +825,26 @@ function renderDial(animate) {
   updateKnobVisualState();
 }
 
-// ---- Web Audio: Distant Transmitter DSP + Analog Tuning Sound ----
+// ---- Haptics (iOS Safari Taptic Engine + Android Vibration) ----
+function triggerHaptic(ms) {
+  try {
+    const lbl = document.getElementById('hapticLabel');
+    if (lbl) lbl.click();
+  } catch (e) {}
+  if (navigator.vibrate) {
+    try { navigator.vibrate(ms || 12); } catch (e) {}
+  }
+}
+
+// ---- Web Audio: Distant Transmitter DSP + Dynamic Analog Tuning Sound ----
 function ensureAudioContext() {
+  // Ensure iOS plays Web Audio feedback even when Silent Mode switch is on
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch (e) {}
+
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
@@ -840,7 +861,7 @@ function ensureAudioContext() {
       b0 = 0.996 * b0 + w * 0.035;
       b1 = 0.980 * b1 + w * 0.045;
       b2 = 0.930 * b2 + w * 0.080;
-      data[i] = (b0 + b1 + b2 + w * 0.14) * 0.42;
+      data[i] = (b0 + b1 + b2 + w * 0.14) * 0.45;
     }
     const nSrc = ctx.createBufferSource();
     nSrc.buffer = nBuf;
@@ -848,8 +869,8 @@ function ensureAudioContext() {
 
     tuneNoiseFilter = ctx.createBiquadFilter();
     tuneNoiseFilter.type = 'bandpass';
-    tuneNoiseFilter.frequency.value = 1600;
-    tuneNoiseFilter.Q.value = 1.4;
+    tuneNoiseFilter.frequency.value = 1500;
+    tuneNoiseFilter.Q.value = 1.3;
 
     tuneNoiseGain = ctx.createGain();
     tuneNoiseGain.gain.value = 0.0;
@@ -874,55 +895,76 @@ function ensureAudioContext() {
 
 function playPowerClick(on) {
   ensureAudioContext();
+  triggerHaptic(16);
   if (!ctx) return;
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.type = 'triangle';
-  osc.frequency.setValueAtTime(on ? 320 : 240, now);
-  osc.frequency.exponentialRampToValueAtTime(on ? 540 : 120, now + 0.035);
-  g.gain.setValueAtTime(0.06, now);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+  osc.frequency.setValueAtTime(on ? 320 : 250, now);
+  osc.frequency.exponentialRampToValueAtTime(on ? 580 : 120, now + 0.04);
+  g.gain.setValueAtTime(0.14, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
   osc.connect(g);
   g.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + 0.045);
-  if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+  osc.stop(now + 0.052);
 }
 
-function playDetentTick(pitchShift) {
+// Frequency-reactive detent click + radio static shift (warmer at 88 MHz -> brighter at 106 MHz)
+function playDetentTick(stationIdx, totalCount) {
   ensureAudioContext();
+  triggerHaptic(10);
   if (!ctx) return;
   const now = ctx.currentTime;
+  const norm = totalCount > 1 ? (stationIdx / (totalCount - 1)) : 0.5; // 0..1 across dial
+
+  // Tactile mechanical notch click pitched by dial position
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.type = 'triangle';
-  osc.frequency.setValueAtTime(500 + (pitchShift || 0) * 18, now);
-  osc.frequency.exponentialRampToValueAtTime(140, now + 0.026);
-  g.gain.setValueAtTime(0.06, now);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.030);
+  const startHz = 360 + norm * 320;
+  osc.frequency.setValueAtTime(startHz, now);
+  osc.frequency.exponentialRampToValueAtTime(125 + norm * 60, now + 0.032);
+  g.gain.setValueAtTime(0.14, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
   osc.connect(g);
   g.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + 0.035);
+  osc.stop(now + 0.042);
 
+  // Dynamic radio static burst whose resonance moves with the frequency dial
   if (tuneNoiseGain && tuneNoiseFilter) {
-    tuneNoiseFilter.frequency.setValueAtTime(1100 + Math.random() * 1400, now);
+    const centerFreq = 750 + norm * 1900;
+    tuneNoiseFilter.frequency.cancelScheduledValues(now);
+    tuneNoiseFilter.frequency.setValueAtTime(centerFreq * 0.85, now);
+    tuneNoiseFilter.frequency.exponentialRampToValueAtTime(centerFreq * 1.18, now + 0.14);
+
     tuneNoiseGain.gain.cancelScheduledValues(now);
-    tuneNoiseGain.gain.setValueAtTime(0.075, now);
-    tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    tuneNoiseGain.gain.setValueAtTime(0.16, now);
+    tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
   }
-  if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+
+  // Subtle shortwave carrier chirp crossing the notch
+  if (tuneOsc && tuneOscGain) {
+    tuneOsc.frequency.cancelScheduledValues(now);
+    tuneOsc.frequency.setValueAtTime(600 + norm * 900, now);
+    tuneOsc.frequency.exponentialRampToValueAtTime(950 + norm * 650, now + 0.12);
+    tuneOscGain.gain.cancelScheduledValues(now);
+    tuneOscGain.gain.setValueAtTime(0.022, now);
+    tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+  }
 }
 
-function playStationSearchSweep(dir) {
+function playStationSearchSweep(dir, stationFreq) {
   ensureAudioContext();
   if (!ctx || !tuneNoiseGain || !tuneNoiseFilter || !tuneOsc || !tuneOscGain) return;
   const now = ctx.currentTime;
-  const dur = 0.54;
+  const dur = 0.58;
+  const norm = Math.max(0, Math.min(1, ((stationFreq || 96) - 88) / 18));
 
-  const fStart = dir >= 0 ? 900 : 2800;
-  const fEnd   = dir >= 0 ? 2700 : 950;
+  const fStart = dir >= 0 ? (750 + norm * 600) : (2600 - (1 - norm) * 500);
+  const fEnd   = 900 + norm * 1700;
   tuneNoiseFilter.frequency.cancelScheduledValues(now);
   tuneNoiseFilter.frequency.setValueAtTime(fStart, now);
   tuneNoiseFilter.frequency.exponentialRampToValueAtTime(fEnd, now + dur * 0.78);
@@ -930,22 +972,22 @@ function playStationSearchSweep(dir) {
 
   tuneNoiseGain.gain.cancelScheduledValues(now);
   tuneNoiseGain.gain.setValueAtTime(0.001, now);
-  tuneNoiseGain.gain.linearRampToValueAtTime(0.105, now + 0.08);
-  tuneNoiseGain.gain.linearRampToValueAtTime(0.08, now + dur * 0.65);
+  tuneNoiseGain.gain.linearRampToValueAtTime(0.18, now + 0.07);
+  tuneNoiseGain.gain.linearRampToValueAtTime(0.13, now + dur * 0.62);
   tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   tuneNoiseGain.gain.setValueAtTime(0.0, now + dur + 0.02);
 
-  const oStart = dir >= 0 ? 1950 : 620;
-  const oMid   = dir >= 0 ? 680  : 1850;
+  const oStart = dir >= 0 ? 1850 : 620;
+  const oMid   = 650 + norm * 950;
   tuneOsc.frequency.cancelScheduledValues(now);
   tuneOsc.frequency.setValueAtTime(oStart, now);
-  tuneOsc.frequency.exponentialRampToValueAtTime(oMid, now + dur * 0.55);
-  tuneOsc.frequency.exponentialRampToValueAtTime(1050, now + dur * 0.85);
+  tuneOsc.frequency.exponentialRampToValueAtTime(oMid, now + dur * 0.58);
+  tuneOsc.frequency.exponentialRampToValueAtTime(1020, now + dur * 0.85);
 
   tuneOscGain.gain.cancelScheduledValues(now);
   tuneOscGain.gain.setValueAtTime(0.0001, now);
-  tuneOscGain.gain.linearRampToValueAtTime(0.015, now + 0.14);
-  tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.82);
+  tuneOscGain.gain.linearRampToValueAtTime(0.026, now + 0.12);
+  tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.84);
   tuneOscGain.gain.setValueAtTime(0.0, now + dur);
 }
 
@@ -1023,7 +1065,7 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
   el.volume = useDirect ? 0.0 : 1.0;
 
   if (!useFallbackUrl && sweepDir !== 0) {
-    playStationSearchSweep(sweepDir || 1);
+    playStationSearchSweep(sweepDir || 1, s.freq);
   }
 
   el.onerror = () => {
@@ -1081,10 +1123,10 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
   metaTimer = setInterval(fetchLiveTrackTitle, 12000);
 }
 
-// Smooth volume fade + subtle distant transmitter drift
+// Smooth volume fade + dynamic muffle while turning + subtle distant transmitter drift
 setInterval(() => {
-  const target = (playing && !isDraggingKnob) ? BASE_VOL : (playing && isDraggingKnob ? BASE_VOL * 0.12 : 0.0);
-  const step = 0.028;
+  const target = (playing && !isDraggingKnob) ? BASE_VOL : (playing && isDraggingKnob ? BASE_VOL * 0.14 : 0.0);
+  const step = 0.032;
   if (Math.abs(currentFade - target) <= step) currentFade = target;
   else currentFade += (currentFade < target ? step : -step);
 
@@ -1096,6 +1138,10 @@ setInterval(() => {
   const g = Math.max(0, Math.min(1, currentFade * drift));
   if (!usingDirectEl && sigGain && ctx) {
     sigGain.gain.setTargetAtTime(g, ctx.currentTime, 0.04);
+    if (lpNode) {
+      // Muffle music like going off-station while turning, open back up when locked on
+      lpNode.frequency.setTargetAtTime(isDraggingKnob ? 680 : 2400, ctx.currentTime, 0.06);
+    }
   } else if (usingDirectEl && directAudioEl) {
     directAudioEl.volume = g;
   }
@@ -1173,14 +1219,14 @@ function onKnobMove(e) {
     dragAccum -= snapThreshold;
     dragTempIdx = (dragTempIdx + 1) % list.length;
     knobAngle += detentAngle;
-    playDetentTick(dragTempIdx);
+    playDetentTick(dragTempIdx, list.length);
     snapped = true;
   }
   while (dragAccum <= -snapThreshold) {
     dragAccum += snapThreshold;
     dragTempIdx = (dragTempIdx - 1 + list.length) % list.length;
     knobAngle -= detentAngle;
-    playDetentTick(dragTempIdx);
+    playDetentTick(dragTempIdx, list.length);
     snapped = true;
   }
 
@@ -1221,7 +1267,7 @@ function onKnobUp() {
     if (playing) {
       startStream(false, false, dir);
     } else {
-      playStationSearchSweep(dir);
+      playStationSearchSweep(dir, getCurrentStation().freq);
       fetchLiveTrackTitle();
       document.getElementById('dot').className = 'dot';
       document.getElementById('sigText').textContent = 'Выкл';
@@ -1273,8 +1319,9 @@ document.getElementById('scaleWrap').addEventListener('click', (e) => {
     curTrackTitle = '';
     saveState();
     renderDial(true);
+    triggerHaptic(12);
     if (playing) startStream(false, false, dir);
-    else { playStationSearchSweep(dir); fetchLiveTrackTitle(); }
+    else { playStationSearchSweep(dir, getCurrentStation().freq); fetchLiveTrackTitle(); }
   }
 });
 
@@ -1351,10 +1398,11 @@ function stepWave(delta) {
   curTrackTitle = '';
   saveState();
   renderDial(true);
+  playDetentTick(activeIdx, list.length);
   if (playing) {
     startStream(false, false, delta);
   } else {
-    playStationSearchSweep(delta);
+    playStationSearchSweep(delta, getCurrentStation().freq);
     fetchLiveTrackTitle();
   }
 }
@@ -1419,6 +1467,7 @@ function likeCurrent() {
   }
   const btn = document.getElementById('likeBtn');
   btn.classList.add('saved');
+  triggerHaptic(14);
   renderLikes();
   showToast('Сохранено в ♥');
   setTimeout(() => btn.classList.remove('saved'), 1200);
