@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="referrer" content="no-referrer"/>
-<meta name="theme-color" content="#080c11"/>
+<meta name="theme-color" content="#070b10"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Distant Radio"/>
@@ -20,8 +20,8 @@
     --line: rgba(255, 255, 255, 0.08);
     --line-soft: rgba(255, 255, 255, 0.05);
     --accent: #74d3f2;
-    --accent-soft: rgba(116, 211, 242, 0.11);
-    --accent-border: rgba(116, 211, 242, 0.34);
+    --accent-soft: rgba(116, 211, 242, 0.12);
+    --accent-border: rgba(116, 211, 242, 0.30);
     --amber: #f2be54;
     --rose: #f27b90;
     --text: #eaf2f7;
@@ -30,19 +30,18 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; overscroll-behavior: none; }
   body {
-    height: 100dvh;
-    background: radial-gradient(circle at 50% 12%, #14212e 0%, var(--bg) 68%);
+    min-height: 100dvh;
+    background: radial-gradient(circle at 50% 18%, #14212e 0%, var(--bg) 68%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-             max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    overflow: hidden;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
-  /* Native invisible iOS switch kept at true native size for real Taptic Engine haptics */
+  /* Native invisible iOS switch for real hardware Taptic Engine haptics */
   .haptic-switch {
     position: fixed;
     top: 0;
@@ -58,12 +57,11 @@
   .radio {
     position: relative;
     width: 100%;
-    max-width: 410px;
-    height: min(100%, 760px);
+    max-width: 390px;
     background: var(--card);
     border: 1px solid rgba(116, 211, 242, 0.22);
-    border-radius: 26px;
-    padding: 18px 16px 12px;
+    border-radius: 28px;
+    padding: 22px 20px 22px;
     box-shadow:
       0 32px 84px rgba(0, 0, 0, 0.72),
       inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -74,19 +72,16 @@
     overflow: hidden;
   }
 
-  /* Pinned top status strip */
   .top {
-    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 14px;
-    padding: 0 2px;
+    margin-bottom: 18px;
   }
   .brand {
     font-size: 11px;
-    letter-spacing: 2.3px;
+    letter-spacing: 2.4px;
     text-transform: uppercase;
     color: var(--accent);
     font-weight: 600;
@@ -135,239 +130,153 @@
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    transition: border-color 0.18s, color 0.18s, background 0.18s;
+    transition: transform 0.12s, border-color 0.18s, color 0.18s, background 0.18s;
   }
-  .saved-pill:active { transform: scale(0.95); }
+  .saved-pill:active { transform: scale(0.94); }
   .saved-pill.has-items {
     color: var(--rose);
     border-color: rgba(242, 123, 144, 0.28);
     background: rgba(242, 123, 144, 0.08);
   }
 
-  /* Pinned Now Playing recessed OLED display */
-  .now-card {
-    flex-shrink: 0;
+  /* Recessed OLED Display */
+  .screen {
     background: var(--screen);
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 14px 14px 13px;
-    margin-bottom: 12px;
-    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
+    border-radius: 20px;
+    padding: 22px 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.58);
   }
-  .now-top {
+  .screen-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    margin-bottom: 14px;
   }
-  .now-info { min-width: 0; flex: 1; }
-  .now-lbl {
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .now-title {
-    margin-top: 5px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #fff;
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    transition: opacity 0.2s;
-  }
-  .now-title.dim { opacity: 0.52; }
-  .now-sub {
-    margin-top: 6px;
+  .station-badge {
     font-size: 11px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
     color: var(--accent);
     opacity: 0.85;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
-  .icon-actions {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .act-btn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    border-radius: 11px;
-    width: 36px;
-    height: 36px;
-    font-size: 14px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    -webkit-user-select: none;
-    transition: transform 0.12s, background 0.16s, color 0.16s, border-color 0.16s;
-  }
-  .act-btn:active { transform: scale(0.91); }
-  .act-btn.like {
-    background: rgba(242, 123, 144, 0.09);
-    border-color: rgba(242, 123, 144, 0.30);
-    color: var(--rose);
-  }
-  .act-btn.like.saved {
-    background: rgba(242, 123, 144, 0.32);
-    border-color: var(--rose);
-    color: #fff;
-  }
-  .act-btn.dislike:hover {
-    background: rgba(255, 110, 110, 0.13);
-    border-color: rgba(255, 110, 110, 0.32);
-    color: #ffa3a3;
-  }
-
-  /* Scrollable list of all 12 stations */
-  .stations-scroll {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 2px 2px 10px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.14) transparent;
-  }
-  .stations-scroll::-webkit-scrollbar { width: 4px; }
-  .stations-scroll::-webkit-scrollbar-track { background: transparent; }
-  .stations-scroll::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
-    border-radius: 4px;
-  }
-
-  .station-btn {
-    flex-shrink: 0;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 14px;
-    border-radius: 15px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--line);
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-  }
-  .station-btn:active { transform: scale(0.985); }
-  .station-btn.active {
-    background: var(--accent-soft);
-    border-color: var(--accent-border);
-    box-shadow: 0 0 22px rgba(116, 211, 242, 0.09);
-  }
-  .station-btn.awaiting {
-    border-color: rgba(116, 211, 242, 0.55);
-    animation: pulseCard 2.2s ease-in-out infinite;
-  }
-  @keyframes pulseCard {
-    0%, 100% { box-shadow: 0 0 0 rgba(116,211,242,0.0); }
-    50%      { box-shadow: 0 0 20px rgba(116,211,242,0.22); }
-  }
-
-  .st-left { min-width: 0; flex: 1; }
-  .st-head {
-    display: flex;
-    align-items: baseline;
-    gap: 7px;
-  }
-  .st-name {
-    font-size: 14.5px;
-    font-weight: 550;
-    color: var(--text);
-    line-height: 1.25;
-  }
-  .station-btn.active .st-name { color: #fff; }
-  .st-tag {
-    font-size: 10.5px;
-    color: var(--muted);
-    opacity: 0.72;
-    white-space: nowrap;
-  }
-  .st-desc {
-    margin-top: 3px;
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.35;
-  }
-  .st-live {
-    margin-top: 5px;
-    font-size: 11px;
-    color: rgba(116, 211, 242, 0.82);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .station-btn:not(.active) .st-live {
-    color: rgba(154, 178, 194, 0.62);
-  }
-
-  .st-state {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
-  .station-btn.active .st-state {
-    background: rgba(116, 211, 242, 0.16);
-    border-color: rgba(116, 211, 242, 0.42);
-    color: var(--accent);
-  }
-  .st-state svg {
-    width: 12px;
-    height: 12px;
-    fill: currentColor;
-  }
-  .st-state svg.icon-play { margin-left: 1px; }
-
+  /* Gentle breathing wave bars */
   .eq {
     display: inline-flex;
     align-items: flex-end;
-    gap: 2px;
-    height: 11px;
+    gap: 3px;
+    height: 14px;
+    opacity: 0.25;
+    transition: opacity 0.3s;
   }
+  .eq.live { opacity: 1; }
   .eq i {
     display: block;
     width: 2px;
     border-radius: 2px;
     background: var(--accent);
-    animation: eqBounce 1.1s ease-in-out infinite;
+    height: 4px;
   }
-  .eq i:nth-child(1) { height: 5px; animation-delay: 0s; }
-  .eq i:nth-child(2) { height: 11px; animation-delay: 0.22s; }
-  .eq i:nth-child(3) { height: 7px; animation-delay: 0.45s; }
-  @keyframes eqBounce {
-    0%, 100% { transform: scaleY(0.4); }
+  .eq.live i { animation: eqWave 1.4s ease-in-out infinite; }
+  .eq.live i:nth-child(1) { height: 6px; animation-delay: 0s; }
+  .eq.live i:nth-child(2) { height: 13px; animation-delay: 0.25s; }
+  .eq.live i:nth-child(3) { height: 9px; animation-delay: 0.5s; }
+  .eq.live i:nth-child(4) { height: 11px; animation-delay: 0.75s; }
+  @keyframes eqWave {
+    0%, 100% { transform: scaleY(0.35); }
     50%      { transform: scaleY(1); }
+  }
+
+  .now-title {
+    font-size: 19px;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1.38;
+    min-height: 52px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: opacity 0.25s;
+  }
+  .now-title.dim { opacity: 0.48; }
+  .now-sub {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Clean 2-control action row: Play/Pause + Like */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-play {
+    flex: 1;
+    height: 54px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #05131c;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  }
+  .btn-play:active { transform: scale(0.97); }
+  .btn-play.playing {
+    background: rgba(116, 211, 242, 0.14);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+  .btn-play.awaiting {
+    box-shadow: 0 0 24px rgba(116, 211, 242, 0.35);
+    animation: pulsePlay 2.2s ease-in-out infinite;
+  }
+  @keyframes pulsePlay {
+    0%, 100% { box-shadow: 0 0 10px rgba(116,211,242,0.22); }
+    50%      { box-shadow: 0 0 28px rgba(116,211,242,0.52); }
+  }
+  .btn-play svg { width: 15px; height: 15px; fill: currentColor; }
+
+  .btn-like {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: rgba(242, 123, 144, 0.10);
+    border: 1px solid rgba(242, 123, 144, 0.32);
+    color: var(--rose);
+    font-size: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.12s, background 0.18s, color 0.18s, border-color 0.18s;
+  }
+  .btn-like:active { transform: scale(0.92); }
+  .btn-like.saved {
+    background: rgba(242, 123, 144, 0.34);
+    border-color: var(--rose);
+    color: #fff;
   }
 
   /* Saved Drawer Sheet */
   .sheet-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(4, 7, 11, 0.62);
+    background: rgba(4, 7, 11, 0.65);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     opacity: 0;
@@ -381,11 +290,11 @@
     left: 0;
     right: 0;
     bottom: 0;
-    max-height: 82%;
+    max-height: 90%;
     background: rgba(13, 20, 29, 0.98);
     border-top: 1px solid var(--accent-border);
     border-radius: 22px 22px 0 0;
-    padding: 18px 18px 20px;
+    padding: 18px 18px 18px;
     display: flex;
     flex-direction: column;
     transform: translateY(104%);
@@ -458,6 +367,15 @@
     flex: 1;
   }
   .like-item a:hover { color: var(--accent); }
+  .like-src {
+    font-size: 10px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 5px;
+    flex-shrink: 0;
+  }
   .like-del {
     background: none;
     border: none;
@@ -470,25 +388,7 @@
     font-size: 13px;
     color: var(--muted);
     line-height: 1.5;
-    padding: 12px 2px;
-  }
-  .hidden-bar {
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid var(--line-soft);
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .like-src {
-    font-size: 10px;
-    color: var(--muted);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 2px 5px;
-    flex-shrink: 0;
+    padding: 10px 2px;
   }
 
   .sync-bar {
@@ -580,35 +480,35 @@
 </style>
 </head>
 <body>
-<!-- Native iOS switch wired directly to all station labels for genuine Taptic Engine feedback -->
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
 
 <main class="radio">
   <header class="top">
     <div class="brand">Distant Radio</div>
     <div class="top-right">
-      <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Поиск...</span></div>
+      <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Подключение...</span></div>
       <label id="savedPill" for="hapticSwitch" class="saved-pill" role="button" tabindex="0" onclick="openSheet()" aria-label="Сохранённые треки">
         <span>♥</span><span id="savedCount"></span>
       </label>
     </div>
   </header>
 
-  <section class="now-card">
-    <div class="now-top">
-      <div class="now-info">
-        <div class="now-lbl">В эфире</div>
-        <div id="nowTitle" class="now-title">Минималистичное медленное фортепиано</div>
-        <div id="nowSub" class="now-sub">Тихое пианино · Peaceful Piano</div>
-      </div>
-      <div class="icon-actions">
-        <label id="likeBtn" for="hapticSwitch" class="act-btn like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить трек" aria-label="Нравится">♥</label>
-        <label id="dislikeBtn" for="hapticSwitch" class="act-btn dislike" role="button" tabindex="0" onclick="dislikeStation()" title="Убрать эту станцию" aria-label="Скрыть станцию">✕</label>
-      </div>
+  <section class="screen">
+    <div class="screen-head">
+      <div class="station-badge">Тихое пианино</div>
+      <div id="eqBars" class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
+    <div id="nowTitle" class="now-title dim">Peaceful Piano</div>
+    <div class="now-sub">Только спокойное сольное фортепиано · без слов и оркестров</div>
   </section>
 
-  <section id="stationsList" class="stations-scroll"></section>
+  <section class="controls">
+    <label id="playBtn" for="hapticSwitch" class="btn-play" role="button" tabindex="0" onclick="togglePlay()">
+      <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      <span id="playText">Слушать</span>
+    </label>
+    <label id="likeBtn" for="hapticSwitch" class="btn-like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</label>
+  </section>
 
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
   <aside id="sheet" class="sheet" aria-hidden="true">
@@ -621,7 +521,6 @@
       </div>
     </div>
     <div id="likesList" class="likes-list"></div>
-    <div id="hiddenBar" class="hidden-bar" style="display:none"></div>
     <div class="sync-bar">
       <div class="sync-row">
         <span class="sync-status"><span id="syncDot" class="sync-dot"></span><span id="syncLabel">Синхронизация...</span></span>
@@ -645,106 +544,15 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const ALL_STATIONS = [
-  {
-    id: 'peaceful_piano',
-    title: 'Тихое пианино',
-    source: 'Peaceful Piano',
-    desc: 'Минималистичное медленное фортепиано без слов — мягкий фон для фокуса',
-    url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
-    orb: 'us.peacefulpiano'
-  },
-  {
-    id: 'piano_new_classics',
-    title: 'Минорная неоклассика',
-    source: 'Piano New Classics',
-    desc: 'Глубокое минорное фортепиано: Эйнауди, Макс Рихтер, Нильс Фрам, Арнальдс',
-    url: 'https://stream.klassikradio.de/pianonewclassics/mp3-192',
-    orb: 'de.klassiknewclassics'
-  },
-  {
-    id: 'allzic_chopin',
-    title: 'Чистый Шопен',
-    source: 'Allzic Chopin',
-    desc: 'Только Фредерик Шопен на рояле: ноктюрны, минорные сонаты и прелюдии',
-    url: 'https://allzicradiochopin.ice.infomaniak.ch/allzicradiochopin-128.mp3'
-  },
-  {
-    id: 'piano_zen',
-    title: 'Пианино Дзен',
-    source: 'France Musique',
-    desc: 'Созерцательное тихое фортепиано без рекламы: Бах, Сати, Дебюсси, Шопен',
-    url: 'https://icecast.radiofrance.fr/francemusiquepianozen-hifi.aac'
-  },
-  {
-    id: 'solo_piano',
-    title: 'Сольный рояль',
-    source: 'Solo Piano',
-    desc: 'Живые сольные пьесы, неоклассика и тёплые современные импровизации',
-    url: 'https://pianosolo.streamguys1.com/live',
-    orb: 'us.solopiano'
-  },
-  {
-    id: 'classic_piano',
-    title: 'Французское фортепиано',
-    source: 'Classic Piano',
-    desc: 'Романтики и импрессионизм: Шопен, Дебюсси, Сати и Равель на рояле',
-    url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',
-    orb: 'fr.allzicclassicpiano'
-  },
-  {
-    id: 'klassik_piano',
-    title: 'Классическое пианино',
-    source: 'Klassik Piano',
-    desc: 'Известные фортепианные произведения и спокойная киномузыка',
-    url: 'https://stream.klassikradio.de/piano/mp3-192',
-    orb: 'de.klassikpiano'
-  },
-  {
-    id: 'pure_bach',
-    title: 'Чистый Бах',
-    source: 'Pure Bach',
-    desc: 'Только И. С. Бах: клавир, партиты, виолончель и камерные сюиты',
-    url: 'https://stream.klassikradio.de/purebach/mp3-192',
-    orb: 'de.klassikpurebach'
-  },
-  {
-    id: 'wcrb_bach',
-    title: 'Бах (Бостон)',
-    source: 'WCRB Bach Channel',
-    desc: 'Американское публичное радио 100% без рекламы: клавир, фуги и камерный Бах',
-    url: 'https://audio.wgbh.org/Bach-8108',
-    orb: 'us.wcrbbach'
-  },
-  {
-    id: 'ottos_baroque',
-    title: 'Камерное барокко',
-    source: "Otto's Baroque",
-    desc: 'Вивальди, Гендель и клавесин — ровный, стройный ритм для работы',
-    url: 'https://strm112.1.fm/baroque_mobile_mp3',
-    orb: 'ch.1fmottosbaroquemusicradio'
-  },
-  {
-    id: 'yc_relax',
-    title: 'Вечерняя классика',
-    source: 'YourClassical Relax',
-    desc: 'Неспешная оркестровая и камерная музыка, снимающая напряжение',
-    url: 'https://relax.stream.publicradio.org/relax.mp3',
-    orb: 'us.relax'
-  },
-  {
-    id: 'swiss_classic',
-    title: 'Швейцарская классика',
-    source: 'Radio Swiss Classic',
-    desc: 'Академическая классика без рекламы, дикторов и резких перепадов',
-    url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',
-    orb: 'ch.radioswissclassic'
-  }
-];
+const STATION = {
+  id: 'peaceful_piano',
+  name: 'Peaceful Piano',
+  url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
+  orb: 'us.peacefulpiano'
+};
 
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
-const LS_HIDDEN  = 'distant_radio_hidden_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
 const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
@@ -753,27 +561,22 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
 
-// Capture 1-tap #sync=<token> setup link safely, save to localStorage, and wipe hash from URL immediately
 (function consumeSyncHash() {
   try {
     const h = window.location.hash || '';
     if (h.startsWith('#sync=')) {
       const tok = decodeURIComponent(h.slice(6)).trim();
-      if (tok.length > 10) {
-        localStorage.setItem(LS_TOKEN, tok);
-      }
+      if (tok.length > 10) localStorage.setItem(LS_TOKEN, tok);
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   } catch (e) {}
 })();
 
 const BASE_VOL = 0.85;
-let hiddenIds = [];
-let activeId = 'peaceful_piano';
-const liveTitles = {};
-
+let curTrackTitle = '';
 let playing = false;
 let awaitingAutoplayTap = false;
+let userPaused = false;
 let currentFade = 0.0;
 let driftPhase = 0.0;
 let fallbackDirectMode = IS_IOS;
@@ -783,7 +586,7 @@ let directAudioEl = null;
 let usingDirectEl = IS_IOS;
 let playGen = 0;
 
-// Desktop-only Distant Transmitter EQ (zero switching sounds!)
+// Desktop Distant Transmitter EQ
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
 
 let silenceCheckTimer = null;
@@ -791,29 +594,10 @@ let reconnectTimer = null;
 let reconnectAttempts = 0;
 let lastAudioTime = -1;
 let stuckTicks = 0;
-let userPaused = false;
 let toastTimer = null;
 
-try {
-  hiddenIds = JSON.parse(localStorage.getItem(LS_HIDDEN) || '[]');
-} catch (e) {}
-
-function getVisibleStations() {
-  const list = ALL_STATIONS.filter(s => !hiddenIds.includes(s.id));
-  return list.length ? list : [ALL_STATIONS[0]];
-}
-
-function getCurrentStation() {
-  const list = getVisibleStations();
-  const found = list.find(s => s.id === activeId);
-  if (found) return found;
-  activeId = list[0].id;
-  return list[0];
-}
-
-function saveHidden() {
-  try { localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds)); } catch (e) {}
-  pushCloudSync();
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function showToast(msg) {
@@ -825,100 +609,49 @@ function showToast(msg) {
 }
 
 function androidVibrate(ms) {
-  if (navigator.vibrate) {
-    try { navigator.vibrate(ms || 12); } catch (e) {}
-  }
+  if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) {}
 }
 
-// ---- Live Track Scanner for all visible stations ----
-async function fetchStationTitle(s) {
+function renderPlayerUI() {
+  const btn = document.getElementById('playBtn');
+  const icon = document.getElementById('playIcon');
+  const txt = document.getElementById('playText');
+  const eq = document.getElementById('eqBars');
+  const nt = document.getElementById('nowTitle');
+
+  btn.classList.toggle('playing', playing);
+  btn.classList.toggle('awaiting', awaitingAutoplayTap && !playing);
+  eq.classList.toggle('live', playing);
+
+  if (playing) {
+    icon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
+    txt.textContent = 'Пауза';
+  } else {
+    icon.innerHTML = '<path d="M8 5.14v14l11-7-11-7z"/>';
+    txt.textContent = 'Слушать';
+  }
+
+  nt.textContent = curTrackTitle || 'Peaceful Piano';
+  nt.classList.toggle('dim', !curTrackTitle && !playing);
+}
+
+// ---- Live Track Title Polling ----
+async function fetchLiveTitle() {
   try {
-    if (s.somaJson) {
-      const r = await fetch(s.somaJson, { cache: 'no-store' });
-      const d = await r.json();
-      if (d.songs && d.songs[0]) {
-        const t = `${d.songs[0].artist} — ${d.songs[0].title}`.trim();
-        if (t) { liveTitles[s.id] = t; return t; }
-      }
-      return '';
-    }
-    if (s.orb) {
-      const r = await fetch(`https://scraper2.onlineradiobox.com/${s.orb}`, { cache: 'no-store' });
-      const d = await r.json();
-      if (d && d.title) {
-        const cleaned = String(d.title).trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
-        if (cleaned && !/advert|commercial|mobile application/i.test(cleaned)) {
-          liveTitles[s.id] = cleaned;
-          return cleaned;
-        }
+    const r = await fetch(`https://scraper2.onlineradiobox.com/${STATION.orb}`, { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.title) {
+      const cleaned = String(d.title).trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
+      if (cleaned && cleaned !== curTrackTitle && !/advert|commercial/i.test(cleaned)) {
+        curTrackTitle = cleaned;
+        renderPlayerUI();
+        if (playing) updateMediaSession();
       }
     }
   } catch (e) {}
-  return '';
 }
 
-async function scanAllStations() {
-  const list = getVisibleStations();
-  await Promise.all(list.map(s => fetchStationTitle(s)));
-  renderUI();
-  if (playing) updateMediaSession();
-}
-
-// ---- Render UI ----
-function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function renderUI() {
-  const list = getVisibleStations();
-  const cur = getCurrentStation();
-  const title = liveTitles[cur.id];
-
-  const nt = document.getElementById('nowTitle');
-  nt.textContent = title || cur.desc;
-  nt.classList.toggle('dim', !title && !playing);
-  document.getElementById('nowSub').textContent = `${cur.title} · ${cur.source}`;
-
-  const scrollEl = document.getElementById('stationsList');
-  const prevScroll = scrollEl.scrollTop;
-
-  scrollEl.innerHTML = list.map(s => {
-    const isAct = s.id === cur.id;
-    const isPlay = isAct && playing;
-    const isWait = isAct && awaitingAutoplayTap && !playing;
-    const live = liveTitles[s.id];
-
-    const stateIcon = isPlay
-      ? `<span class="eq"><i></i><i></i><i></i></span>`
-      : `<svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
-
-    const liveHtml = live ? `<div class="st-live">♫ ${escapeHtml(live)}</div>` : '';
-
-    return `<label for="hapticSwitch" class="station-btn ${isAct ? 'active' : ''} ${isWait ? 'awaiting' : ''}" role="button" tabindex="0" onclick="selectStation('${s.id}')">
-      <div class="st-left">
-        <div class="st-head">
-          <div class="st-name">${escapeHtml(s.title)}</div>
-          <div class="st-tag">${escapeHtml(s.source)}</div>
-        </div>
-        <div class="st-desc">${escapeHtml(s.desc)}</div>
-        ${liveHtml}
-      </div>
-      <div class="st-state">${stateIcon}</div>
-    </label>`;
-  }).join('');
-
-  scrollEl.scrollTop = prevScroll;
-
-  const hb = document.getElementById('hiddenBar');
-  if (hiddenIds.length > 0) {
-    hb.style.display = 'block';
-    hb.innerHTML = `Скрыто станций: ${hiddenIds.length} · <button class="link-btn" onclick="restoreHidden()">вернуть все</button>`;
-  } else {
-    hb.style.display = 'none';
-  }
-}
-
-// ---- Audio Engine (Rock-solid single element on iOS + Auto-Reconnect Watchdog) ----
+// ---- Rock-Solid Audio Engine + Auto-Reconnect Watchdog ----
 function ensureDesktopAudioContext() {
   if (IS_IOS) return;
   if (!ctx) {
@@ -965,52 +698,40 @@ function getDirectAudioEl() {
   return directAudioEl;
 }
 
+function getActiveAudioEl() {
+  return usingDirectEl ? directAudioEl : audioEl;
+}
+
 function pauseAllAudio() {
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   for (const el of [audioEl, directAudioEl]) {
     if (el) {
-      el.onerror = null;
-      el.onended = null;
-      el.onstalled = null;
-      el.onpause = null;
+      el.onerror = null; el.onended = null; el.onstalled = null; el.onpause = null;
       try { el.pause(); } catch (e) {}
     }
   }
 }
 
-function getActiveAudioEl() {
-  return usingDirectEl ? directAudioEl : audioEl;
-}
-
 function scheduleReconnect(gen) {
-  if (gen !== playGen || !playing || userPaused) return;
-  if (reconnectTimer) return;
+  if (gen !== playGen || !playing || userPaused || reconnectTimer) return;
   reconnectAttempts++;
-  const s = getCurrentStation();
   document.getElementById('dot').className = 'dot tuning';
   document.getElementById('sigText').textContent = 'Переподключение...';
-
   const delay = reconnectAttempts === 1 ? 350 : Math.min(4000, reconnectAttempts * 1000);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     if (gen !== playGen || !playing || userPaused) return;
-    if (reconnectAttempts === 2 && s.fallbackUrl) {
-      startStream(usingDirectEl, true, false, true);
-    } else if (reconnectAttempts >= 4) {
-      reconnectAttempts = 0;
-      startStream(usingDirectEl, false, false, true);
-    } else {
-      startStream(usingDirectEl, false, false, true);
-    }
+    startStream(usingDirectEl, false, true);
   }, delay);
 }
 
-function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
+function startStream(forceDirect, isAutoAttempt, isReconnect) {
   const gen = ++playGen;
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   if (!isReconnect) reconnectAttempts = 0;
+
   ensureDesktopAudioContext();
   playing = true;
   userPaused = false;
@@ -1018,10 +739,7 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
   lastAudioTime = -1;
   stuckTicks = 0;
   currentFade = IS_IOS ? BASE_VOL : 0.0;
-
-  const s = getCurrentStation();
-  const targetUrl = (useFallbackUrl && s.fallbackUrl) ? s.fallbackUrl : s.url;
-  renderUI();
+  renderPlayerUI();
 
   document.getElementById('dot').className = 'dot tuning';
   document.getElementById('sigText').textContent = isReconnect ? 'Переподключение...' : 'Подключение...';
@@ -1031,10 +749,7 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
 
   const otherEl = useDirect ? audioEl : directAudioEl;
   if (otherEl) {
-    otherEl.onerror = null;
-    otherEl.onended = null;
-    otherEl.onstalled = null;
-    otherEl.onpause = null;
+    otherEl.onerror = null; otherEl.onended = null; otherEl.onstalled = null; otherEl.onpause = null;
     try { otherEl.pause(); } catch (e) {}
   }
 
@@ -1043,20 +758,13 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
 
   el.onerror = () => {
     if (gen !== playGen || !playing || userPaused) return;
-    if (!useDirect) {
-      fallbackDirectMode = true;
-      startStream(true, useFallbackUrl, false, true);
-    } else {
-      scheduleReconnect(gen);
-    }
+    if (!useDirect) { fallbackDirectMode = true; startStream(true, false, true); }
+    else scheduleReconnect(gen);
   };
-
-  // Seamless reconnect on AIS / PublicRadio track boundary 'ended'
   el.onended = () => {
     if (gen !== playGen || !playing || userPaused) return;
     scheduleReconnect(gen);
   };
-
   el.onstalled = () => {
     if (gen !== playGen || !playing || userPaused) return;
     setTimeout(() => {
@@ -1064,7 +772,6 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
       if (el.ended || el.readyState < 3 || el.paused) scheduleReconnect(gen);
     }, 5000);
   };
-
   el.onpause = () => {
     if (gen !== playGen || !playing || userPaused) return;
     setTimeout(() => {
@@ -1075,21 +782,21 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
         playing = false;
         document.getElementById('dot').className = 'dot';
         document.getElementById('sigText').textContent = 'Пауза';
-        renderUI();
+        renderPlayerUI();
       }
     }, 450);
   };
 
-  el.src = targetUrl;
-  const playPromise = el.play();
-  if (playPromise && typeof playPromise.then === 'function') {
-    playPromise.then(() => {
+  el.src = STATION.url;
+  const p = el.play();
+  if (p && typeof p.then === 'function') {
+    p.then(() => {
       if (gen !== playGen || !playing) return;
       awaitingAutoplayTap = false;
       reconnectAttempts = 0;
       document.getElementById('dot').className = 'dot on';
       document.getElementById('sigText').textContent = 'В эфире';
-      renderUI();
+      renderPlayerUI();
       updateMediaSession();
 
       if (!IS_IOS && !useDirect && analyser) {
@@ -1104,7 +811,7 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
           }
           if (peak < 1) {
             fallbackDirectMode = true;
-            startStream(true, useFallbackUrl, false, true);
+            startStream(true, false, true);
           }
         }, 2600);
       }
@@ -1115,42 +822,44 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
         playing = false;
         awaitingAutoplayTap = true;
         document.getElementById('dot').className = 'dot';
-        document.getElementById('sigText').textContent = 'Нажми на волну';
-        renderUI();
+        document.getElementById('sigText').textContent = 'Нажми ▶';
+        renderPlayerUI();
         armFirstTapAutoStart();
         return;
       }
-      if (!useDirect) {
-        fallbackDirectMode = true;
-        startStream(true, useFallbackUrl, false, true);
-      } else {
-        scheduleReconnect(gen);
-      }
+      if (!useDirect) { fallbackDirectMode = true; startStream(true, false, true); }
+      else scheduleReconnect(gen);
     });
   }
 
-  fetchStationTitle(s).then(() => {
-    renderUI();
-    if (playing) updateMediaSession();
-  });
+  fetchLiveTitle();
 }
 
-// Continuous playback watchdog
+function togglePlay() {
+  androidVibrate(14);
+  if (playing) {
+    userPaused = true;
+    playing = false;
+    awaitingAutoplayTap = false;
+    document.getElementById('dot').className = 'dot';
+    document.getElementById('sigText').textContent = 'Пауза';
+    renderPlayerUI();
+    if (IS_IOS) pauseAllAudio();
+    else setTimeout(() => { if (!playing) pauseAllAudio(); }, 650);
+  } else {
+    startStream(false, false, false);
+  }
+}
+
 setInterval(() => {
   if (!playing || userPaused || reconnectTimer) return;
   const el = getActiveAudioEl();
   if (!el) return;
-  if (el.ended) {
-    scheduleReconnect(playGen);
-    return;
-  }
+  if (el.ended) { scheduleReconnect(playGen); return; }
   const t = el.currentTime;
   if (t === lastAudioTime && !el.paused) {
     stuckTicks++;
-    if (stuckTicks >= 3) {
-      stuckTicks = 0;
-      scheduleReconnect(playGen);
-    }
+    if (stuckTicks >= 3) { stuckTicks = 0; scheduleReconnect(playGen); }
   } else {
     lastAudioTime = t;
     stuckTicks = 0;
@@ -1170,12 +879,11 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.station-btn, .saved-pill, .sheet, .act-btn')) {
-      cleanup();
-      return;
+    if (e.target && e.target.closest && e.target.closest('#playBtn, #likeBtn, .saved-pill, .sheet')) {
+      cleanup(); return;
     }
     cleanup();
-    startStream(false, false, false, false);
+    startStream(false, false, false);
   };
   const cleanup = () => {
     firstTapArmed = false;
@@ -1186,7 +894,6 @@ function armFirstTapAutoStart() {
   document.addEventListener('click', wake, true);
 }
 
-// Desktop smooth fade + subtle distant transmitter drift
 setInterval(() => {
   if (IS_IOS) return;
   const target = playing ? BASE_VOL : 0.0;
@@ -1207,72 +914,17 @@ setInterval(() => {
   }
 }, 35);
 
-// ---- User Actions ----
-function selectStation(stationId) {
-  androidVibrate(12);
-  if (activeId === stationId && playing) {
-    userPaused = true;
-    playing = false;
-    awaitingAutoplayTap = false;
-    document.getElementById('dot').className = 'dot';
-    document.getElementById('sigText').textContent = 'Пауза';
-    renderUI();
-    if (IS_IOS) pauseAllAudio();
-    else setTimeout(() => { if (!playing) pauseAllAudio(); }, 650);
-    return;
-  }
-  activeId = stationId;
-  startStream(false, false, false, false);
-}
-
-function stepStation(delta) {
-  const list = getVisibleStations();
-  const idx = Math.max(0, list.findIndex(s => s.id === activeId));
-  const next = list[(idx + delta + list.length) % list.length];
-  activeId = next.id;
-  startStream(false, false, false, false);
-}
-
-function dislikeStation() {
-  androidVibrate(14);
-  const list = getVisibleStations();
-  if (list.length <= 1) {
-    showToast('Это последняя оставшаяся станция');
-    return;
-  }
-  const s = getCurrentStation();
-  const idx = list.findIndex(x => x.id === s.id);
-  if (!hiddenIds.includes(s.id)) hiddenIds.push(s.id);
-  saveHidden();
-  const nextList = getVisibleStations();
-  activeId = nextList[idx % nextList.length].id;
-  renderUI();
-  showToast(`Станция «${s.title}» скрыта`);
-  if (playing) startStream(false, false, false, false);
-}
-
-function restoreHidden() {
-  hiddenIds = [];
-  saveHidden();
-  renderUI();
-  scanAllStations();
-  showToast('Все станции возвращены');
-}
-
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
-  const s = getCurrentStation();
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: liveTitles[s.id] || s.title,
-    artist: `${s.title} · Distant Radio`
+    title: curTrackTitle || 'Peaceful Piano',
+    artist: 'Тихое пианино · Distant Radio'
   });
-  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, false, false); });
-  navigator.mediaSession.setActionHandler('pause', () => { if (playing) selectStation(activeId); });
-  navigator.mediaSession.setActionHandler('nexttrack', () => stepStation(1));
-  navigator.mediaSession.setActionHandler('previoustrack', () => stepStation(-1));
+  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, false); });
+  navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
 }
 
-// ---- Saved Sheet Drawer ----
+// ---- Likes + Cross-Platform Cloud Sync (iPhone / Mac / PS4) ----
 function openSheet() {
   androidVibrate(10);
   renderLikes();
@@ -1286,23 +938,13 @@ function closeSheet() {
   document.getElementById('sheet').setAttribute('aria-hidden', 'true');
 }
 
-function getLikes() {
-  try { return JSON.parse(localStorage.getItem(LS_LIKES) || '[]'); } catch (e) { return []; }
-}
-function saveLikes(arr) {
-  try { localStorage.setItem(LS_LIKES, JSON.stringify(arr)); } catch (e) {}
-}
-function getDeleted() {
-  try { return JSON.parse(localStorage.getItem(LS_DELETED) || '[]'); } catch (e) { return []; }
-}
-function saveDeleted(arr) {
-  try { localStorage.setItem(LS_DELETED, JSON.stringify(arr.slice(-300))); } catch (e) {}
-}
-function getSyncToken() {
-  try { return (localStorage.getItem(LS_TOKEN) || '').trim(); } catch (e) { return ''; }
-}
+function getLikes() { try { return JSON.parse(localStorage.getItem(LS_LIKES) || '[]'); } catch (e) { return []; } }
+function saveLikes(arr) { try { localStorage.setItem(LS_LIKES, JSON.stringify(arr)); } catch (e) {} }
+function getDeleted() { try { return JSON.parse(localStorage.getItem(LS_DELETED) || '[]'); } catch (e) { return []; } }
+function saveDeleted(arr) { try { localStorage.setItem(LS_DELETED, JSON.stringify(arr.slice(-300))); } catch (e) {} }
+function getSyncToken() { try { return (localStorage.getItem(LS_TOKEN) || '').trim(); } catch (e) { return ''; } }
 
-let lastCloudSyncState = 'loading'; // 'synced' | 'readonly' | 'error' | 'loading'
+let lastCloudSyncState = 'loading';
 let syncInFlight = false;
 
 function updateSyncUI() {
@@ -1330,9 +972,7 @@ function updateSyncUI() {
   }
 }
 
-function toggleSyncSetup() {
-  document.getElementById('syncSetup').classList.toggle('open');
-}
+function toggleSyncSetup() { document.getElementById('syncSetup').classList.toggle('open'); }
 
 async function saveSyncToken() {
   const inp = document.getElementById('syncTokenInput');
@@ -1366,10 +1006,7 @@ function copySyncLink() {
 
 function mergeSyncData(remote) {
   const localLikes = getLikes();
-  const localDeleted = new Set(getDeleted());
-  const remoteDeleted = new Set(Array.isArray(remote.deleted) ? remote.deleted : []);
-  const allDeleted = new Set([...localDeleted, ...remoteDeleted]);
-
+  const allDeleted = new Set([...getDeleted(), ...(Array.isArray(remote.deleted) ? remote.deleted : [])]);
   const byTitle = new Map();
   const addItem = (item) => {
     if (!item || !item.title || allDeleted.has(item.title)) return;
@@ -1383,19 +1020,13 @@ function mergeSyncData(remote) {
       });
     }
   };
-
   (Array.isArray(remote.likes) ? remote.likes : []).forEach(addItem);
   localLikes.forEach(addItem);
 
   const mergedLikes = Array.from(byTitle.values())
     .sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''))
     .slice(0, 200);
-
-  const mergedDeleted = Array.from(allDeleted).slice(-300);
-  const remoteHidden = Array.isArray(remote.hidden) ? remote.hidden : [];
-  const mergedHidden = Array.from(new Set([...hiddenIds, ...remoteHidden]));
-
-  return { likes: mergedLikes, deleted: mergedDeleted, hidden: mergedHidden };
+  return { likes: mergedLikes, deleted: Array.from(allDeleted).slice(-300) };
 }
 
 async function pullAndMergeCloudSync(forcePushAfter) {
@@ -1411,24 +1042,14 @@ async function pullAndMergeCloudSync(forcePushAfter) {
     const raw = gist.files && gist.files[SYNC_GIST_FILE] ? gist.files[SYNC_GIST_FILE].content : '{}';
     const remote = JSON.parse(raw || '{}');
 
-    const beforeStr = JSON.stringify({ likes: getLikes().map(x => x.title), hidden: hiddenIds });
     const merged = mergeSyncData(remote);
     saveLikes(merged.likes);
     saveDeleted(merged.deleted);
-    hiddenIds = merged.hidden;
-    try { localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds)); } catch (e) {}
+    renderLikes();
 
     const remoteTitles = JSON.stringify((remote.likes || []).map(x => x.title));
     const mergedTitles = JSON.stringify(merged.likes.map(x => x.title));
-    const remoteHiddenStr = JSON.stringify(remote.hidden || []);
-    const mergedHiddenStr = JSON.stringify(merged.hidden);
-
-    renderLikes();
-    if (beforeStr !== JSON.stringify({ likes: merged.likes.map(x => x.title), hidden: hiddenIds })) {
-      renderUI();
-    }
-
-    if (tok && (forcePushAfter || remoteTitles !== mergedTitles || remoteHiddenStr !== mergedHiddenStr)) {
+    if (tok && (forcePushAfter || remoteTitles !== mergedTitles)) {
       syncInFlight = false;
       await pushCloudSync();
       return;
@@ -1451,7 +1072,7 @@ async function pushCloudSync() {
       updatedAt: new Date().toISOString(),
       likes: getLikes(),
       deleted: getDeleted(),
-      hidden: hiddenIds
+      hidden: []
     };
     const r = await fetch(`https://api.github.com/gists/${SYNC_GIST_ID}`, {
       method: 'PATCH',
@@ -1460,11 +1081,7 @@ async function pushCloudSync() {
         'Authorization': `Bearer ${tok}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        files: {
-          [SYNC_GIST_FILE]: { content: JSON.stringify(payload, null, 2) }
-        }
-      })
+      body: JSON.stringify({ files: { [SYNC_GIST_FILE]: { content: JSON.stringify(payload, null, 2) } } })
     });
     lastCloudSyncState = r.ok ? 'synced' : 'error';
   } catch (e) {
@@ -1475,18 +1092,13 @@ async function pushCloudSync() {
 
 function likeCurrent() {
   androidVibrate(14);
-  const s = getCurrentStation();
   const now = new Date();
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-  const curTitle = liveTitles[s.id];
-  const title = curTitle || `${s.source} · ${dateStr} в ${timeStr}`;
-  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTitle || s.source)}`;
+  const title = curTrackTitle || `Peaceful Piano · ${dateStr} в ${timeStr}`;
+  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTrackTitle || 'Peaceful Piano')}`;
 
-  // Remove from deleted tombstones if re-liked
-  const del = getDeleted().filter(t => t !== title);
-  saveDeleted(del);
-
+  saveDeleted(getDeleted().filter(t => t !== title));
   const arr = getLikes();
   if (!arr.some(x => x.title === title)) {
     arr.unshift({ title, url, source: DEVICE_LABEL, addedAt: now.toISOString() });
@@ -1542,7 +1154,7 @@ function renderLikes() {
   cnt.textContent = arr.length > 0 ? String(arr.length) : '';
 
   if (!arr.length) {
-    box.innerHTML = '<div class="likes-empty">Пока пусто — нажми ♥ на понравившейся композиции, и она сохранится на всех устройствах.</div>';
+    box.innerHTML = '<div class="likes-empty">Пока пусто — нажми ♥ на понравившейся пьесе, и она сохранится на всех устройствах.</div>';
     return;
   }
   box.innerHTML = arr.map((x, i) => {
@@ -1558,24 +1170,21 @@ function renderLikes() {
 
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
-  if (e.code === 'Space') { e.preventDefault(); selectStation(activeId); }
-  if (e.code === 'ArrowDown') { e.preventDefault(); stepStation(1); }
-  if (e.code === 'ArrowUp')   { e.preventDefault(); stepStation(-1); }
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
   if (e.code === 'Escape') closeSheet();
 });
 
-// Boot directly onto "Тихое пианино" (Peaceful Piano) + live scan + cloud likes sync
-renderUI();
+renderPlayerUI();
 renderLikes();
 updateSyncUI();
-scanAllStations();
+fetchLiveTitle();
 pullAndMergeCloudSync(false);
-setInterval(scanAllStations, 25000);
+setInterval(fetchLiveTitle, 12000);
 setInterval(() => pullAndMergeCloudSync(false), 45000);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) pullAndMergeCloudSync(false);
+  if (!document.hidden) { fetchLiveTitle(); pullAndMergeCloudSync(false); }
 });
-startStream(false, false, true, false);
+startStream(false, true, false);
 </script>
 </body>
 </html>
