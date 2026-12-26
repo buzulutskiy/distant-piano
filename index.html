@@ -473,12 +473,91 @@
     padding: 12px 2px;
   }
   .hidden-bar {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid var(--line-soft);
     text-align: center;
     font-size: 12px;
     color: var(--muted);
+  }
+
+  .like-src {
+    font-size: 10px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 5px;
+    flex-shrink: 0;
+  }
+
+  .sync-bar {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sync-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .sync-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4b5d6c;
+    flex-shrink: 0;
+  }
+  .sync-dot.ok { background: #5be09d; box-shadow: 0 0 8px rgba(91,224,157,0.65); }
+  .sync-dot.ro { background: var(--amber); }
+  .sync-setup {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .sync-setup.open { display: flex; }
+  .sync-setup a { color: var(--accent); text-decoration: none; }
+  .sync-input-row { display: flex; gap: 6px; }
+  .sync-input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 7px 9px;
+    outline: none;
+  }
+  .sync-input:focus { border-color: var(--accent-border); }
+  .sync-save-btn {
+    background: var(--accent);
+    color: #05131c;
+    border: none;
+    border-radius: 8px;
+    padding: 0 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   .toast {
@@ -543,6 +622,23 @@
     </div>
     <div id="likesList" class="likes-list"></div>
     <div id="hiddenBar" class="hidden-bar" style="display:none"></div>
+    <div class="sync-bar">
+      <div class="sync-row">
+        <span class="sync-status"><span id="syncDot" class="sync-dot"></span><span id="syncLabel">Синхронизация...</span></span>
+        <div class="sheet-actions">
+          <button id="syncActionBtn" class="link-btn" onclick="toggleSyncSetup()">Подключить запись</button>
+          <button id="syncShareBtn" class="link-btn" style="display:none" onclick="copySyncLink()">Ссылка для iPhone</button>
+          <button id="syncDisconnectBtn" class="link-btn dim" style="display:none" onclick="disconnectSync()">Откл.</button>
+        </div>
+      </div>
+      <div id="syncSetup" class="sync-setup">
+        <div>Чтобы лайки с этого устройства улетали в облако на <b>PS4 и Mac</b>, создай 1 раз токен только с галочкой <b>gist</b>: <a href="https://github.com/settings/tokens/new?scopes=gist&description=Distant+Radio+Sync" target="_blank" rel="noopener">Открыть GitHub →</a></div>
+        <div class="sync-input-row">
+          <input id="syncTokenInput" class="sync-input" type="password" placeholder="Вставь токен ghp_..." autocomplete="off"/>
+          <button class="sync-save-btn" onclick="saveSyncToken()">ОК</button>
+        </div>
+      </div>
+    </div>
   </aside>
 </main>
 
@@ -650,11 +746,30 @@ const ALL_STATIONS = [
   }
 ];
 
-const LS_LIKES  = 'distant_radio_likes_v2';
-const LS_HIDDEN = 'distant_radio_hidden_v2';
+const LS_LIKES   = 'distant_radio_likes_v2';
+const LS_DELETED = 'distant_radio_deleted_v2';
+const LS_HIDDEN  = 'distant_radio_hidden_v2';
+const LS_TOKEN   = 'distant_radio_sync_token_v1';
+const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
+const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
+
+// Capture 1-tap #sync=<token> setup link safely, save to localStorage, and wipe hash from URL immediately
+(function consumeSyncHash() {
+  try {
+    const h = window.location.hash || '';
+    if (h.startsWith('#sync=')) {
+      const tok = decodeURIComponent(h.slice(6)).trim();
+      if (tok.length > 10) {
+        localStorage.setItem(LS_TOKEN, tok);
+      }
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  } catch (e) {}
+})();
 
 const BASE_VOL = 0.85;
 let hiddenIds = [];
@@ -702,6 +817,7 @@ function getCurrentStation() {
 
 function saveHidden() {
   try { localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds)); } catch (e) {}
+  pushCloudSync();
 }
 
 function showToast(msg) {
@@ -1180,6 +1296,186 @@ function getLikes() {
 function saveLikes(arr) {
   try { localStorage.setItem(LS_LIKES, JSON.stringify(arr)); } catch (e) {}
 }
+function getDeleted() {
+  try { return JSON.parse(localStorage.getItem(LS_DELETED) || '[]'); } catch (e) { return []; }
+}
+function saveDeleted(arr) {
+  try { localStorage.setItem(LS_DELETED, JSON.stringify(arr.slice(-300))); } catch (e) {}
+}
+function getSyncToken() {
+  try { return (localStorage.getItem(LS_TOKEN) || '').trim(); } catch (e) { return ''; }
+}
+
+let lastCloudSyncState = 'loading'; // 'synced' | 'readonly' | 'error' | 'loading'
+let syncInFlight = false;
+
+function updateSyncUI() {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncLabel');
+  const actBtn = document.getElementById('syncActionBtn');
+  const shareBtn = document.getElementById('syncShareBtn');
+  const discBtn = document.getElementById('syncDisconnectBtn');
+  const hasTok = Boolean(getSyncToken());
+
+  if (hasTok) {
+    dot.className = 'sync-dot ' + (lastCloudSyncState === 'error' ? 'ro' : 'ok');
+    lbl.textContent = lastCloudSyncState === 'error'
+      ? 'Ошибка записи (проверь токен)'
+      : 'Облако активно · iPhone · Mac · PS4';
+    actBtn.style.display = 'none';
+    shareBtn.style.display = 'inline';
+    discBtn.style.display = 'inline';
+  } else {
+    dot.className = 'sync-dot ro';
+    lbl.textContent = 'Чтение из облака (PS4 → сюда)';
+    actBtn.style.display = 'inline';
+    shareBtn.style.display = 'none';
+    discBtn.style.display = 'none';
+  }
+}
+
+function toggleSyncSetup() {
+  document.getElementById('syncSetup').classList.toggle('open');
+}
+
+async function saveSyncToken() {
+  const inp = document.getElementById('syncTokenInput');
+  const tok = (inp.value || '').trim();
+  if (!tok) return;
+  try { localStorage.setItem(LS_TOKEN, tok); } catch (e) {}
+  inp.value = '';
+  document.getElementById('syncSetup').classList.remove('open');
+  updateSyncUI();
+  await pullAndMergeCloudSync(true);
+  showToast('Облачная синхронизация включена');
+}
+
+function disconnectSync() {
+  if (!confirm('Отключить запись в облако на этом устройстве?')) return;
+  try { localStorage.removeItem(LS_TOKEN); } catch (e) {}
+  lastCloudSyncState = 'readonly';
+  updateSyncUI();
+  showToast('Запись отключена');
+}
+
+function copySyncLink() {
+  const tok = getSyncToken();
+  if (!tok) return;
+  const link = `${window.location.origin}${window.location.pathname}#sync=${encodeURIComponent(tok)}`;
+  navigator.clipboard?.writeText(link).then(
+    () => showToast('Ссылка скопирована — открой её на iPhone'),
+    () => showToast('Скопируй токен вручную')
+  );
+}
+
+function mergeSyncData(remote) {
+  const localLikes = getLikes();
+  const localDeleted = new Set(getDeleted());
+  const remoteDeleted = new Set(Array.isArray(remote.deleted) ? remote.deleted : []);
+  const allDeleted = new Set([...localDeleted, ...remoteDeleted]);
+
+  const byTitle = new Map();
+  const addItem = (item) => {
+    if (!item || !item.title || allDeleted.has(item.title)) return;
+    const prev = byTitle.get(item.title);
+    if (!prev || (item.addedAt || '') > (prev.addedAt || '')) {
+      byTitle.set(item.title, {
+        title: item.title,
+        url: item.url || `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title)}`,
+        source: item.source || prev?.source || '',
+        addedAt: item.addedAt || prev?.addedAt || new Date().toISOString()
+      });
+    }
+  };
+
+  (Array.isArray(remote.likes) ? remote.likes : []).forEach(addItem);
+  localLikes.forEach(addItem);
+
+  const mergedLikes = Array.from(byTitle.values())
+    .sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''))
+    .slice(0, 200);
+
+  const mergedDeleted = Array.from(allDeleted).slice(-300);
+  const remoteHidden = Array.isArray(remote.hidden) ? remote.hidden : [];
+  const mergedHidden = Array.from(new Set([...hiddenIds, ...remoteHidden]));
+
+  return { likes: mergedLikes, deleted: mergedDeleted, hidden: mergedHidden };
+}
+
+async function pullAndMergeCloudSync(forcePushAfter) {
+  if (syncInFlight) return;
+  syncInFlight = true;
+  try {
+    const tok = getSyncToken();
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (tok) headers['Authorization'] = `Bearer ${tok}`;
+    const r = await fetch(`https://api.github.com/gists/${SYNC_GIST_ID}?t=${Date.now()}`, { headers, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const gist = await r.json();
+    const raw = gist.files && gist.files[SYNC_GIST_FILE] ? gist.files[SYNC_GIST_FILE].content : '{}';
+    const remote = JSON.parse(raw || '{}');
+
+    const beforeStr = JSON.stringify({ likes: getLikes().map(x => x.title), hidden: hiddenIds });
+    const merged = mergeSyncData(remote);
+    saveLikes(merged.likes);
+    saveDeleted(merged.deleted);
+    hiddenIds = merged.hidden;
+    try { localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds)); } catch (e) {}
+
+    const remoteTitles = JSON.stringify((remote.likes || []).map(x => x.title));
+    const mergedTitles = JSON.stringify(merged.likes.map(x => x.title));
+    const remoteHiddenStr = JSON.stringify(remote.hidden || []);
+    const mergedHiddenStr = JSON.stringify(merged.hidden);
+
+    renderLikes();
+    if (beforeStr !== JSON.stringify({ likes: merged.likes.map(x => x.title), hidden: hiddenIds })) {
+      renderUI();
+    }
+
+    if (tok && (forcePushAfter || remoteTitles !== mergedTitles || remoteHiddenStr !== mergedHiddenStr)) {
+      syncInFlight = false;
+      await pushCloudSync();
+      return;
+    }
+    lastCloudSyncState = tok ? 'synced' : 'readonly';
+  } catch (e) {
+    lastCloudSyncState = getSyncToken() ? 'error' : 'readonly';
+  } finally {
+    syncInFlight = false;
+    updateSyncUI();
+  }
+}
+
+async function pushCloudSync() {
+  const tok = getSyncToken();
+  if (!tok) { updateSyncUI(); return; }
+  try {
+    const payload = {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      likes: getLikes(),
+      deleted: getDeleted(),
+      hidden: hiddenIds
+    };
+    const r = await fetch(`https://api.github.com/gists/${SYNC_GIST_ID}`, {
+      method: 'PATCH',
+      headers: {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${tok}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        files: {
+          [SYNC_GIST_FILE]: { content: JSON.stringify(payload, null, 2) }
+        }
+      })
+    });
+    lastCloudSyncState = r.ok ? 'synced' : 'error';
+  } catch (e) {
+    lastCloudSyncState = 'error';
+  }
+  updateSyncUI();
+}
 
 function likeCurrent() {
   androidVibrate(14);
@@ -1191,30 +1487,46 @@ function likeCurrent() {
   const title = curTitle || `${s.source} · ${dateStr} в ${timeStr}`;
   const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTitle || s.source)}`;
 
+  // Remove from deleted tombstones if re-liked
+  const del = getDeleted().filter(t => t !== title);
+  saveDeleted(del);
+
   const arr = getLikes();
   if (!arr.some(x => x.title === title)) {
-    arr.unshift({ title, url });
-    saveLikes(arr.slice(0, 100));
+    arr.unshift({ title, url, source: DEVICE_LABEL, addedAt: now.toISOString() });
+    saveLikes(arr.slice(0, 200));
   }
   const btn = document.getElementById('likeBtn');
   btn.classList.add('saved');
   renderLikes();
   showToast('Сохранено в ♥');
   setTimeout(() => btn.classList.remove('saved'), 1200);
+  pushCloudSync();
 }
 
 function deleteLike(idx) {
   const arr = getLikes();
-  arr.splice(idx, 1);
+  const removed = arr.splice(idx, 1)[0];
   saveLikes(arr);
+  if (removed && removed.title) {
+    const del = getDeleted();
+    if (!del.includes(removed.title)) del.push(removed.title);
+    saveDeleted(del);
+  }
   renderLikes();
+  pushCloudSync();
 }
 
 function clearLikes() {
-  if (!getLikes().length) return;
-  if (!confirm('Очистить список сохранённых?')) return;
+  const arr = getLikes();
+  if (!arr.length) return;
+  if (!confirm('Очистить список сохранённых на всех устройствах?')) return;
+  const del = new Set(getDeleted());
+  arr.forEach(x => { if (x.title) del.add(x.title); });
+  saveDeleted(Array.from(del));
   saveLikes([]);
   renderLikes();
+  pushCloudSync();
 }
 
 function copyLikes() {
@@ -1234,13 +1546,15 @@ function renderLikes() {
   cnt.textContent = arr.length > 0 ? String(arr.length) : '';
 
   if (!arr.length) {
-    box.innerHTML = '<div class="likes-empty">Пока пусто — нажми ♥ на понравившейся композиции, и она сохранится здесь.</div>';
+    box.innerHTML = '<div class="likes-empty">Пока пусто — нажми ♥ на понравившейся композиции, и она сохранится на всех устройствах.</div>';
     return;
   }
   box.innerHTML = arr.map((x, i) => {
     const safe = escapeHtml(x.title);
+    const srcBadge = x.source ? `<span class="like-src">${escapeHtml(x.source)}</span>` : '';
     return `<div class="like-item">
       <a href="${x.url}" target="_blank" rel="noopener">${safe}</a>
+      ${srcBadge}
       <button class="like-del" onclick="deleteLike(${i})" aria-label="Удалить">×</button>
     </div>`;
   }).join('');
@@ -1254,11 +1568,17 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') closeSheet();
 });
 
-// Boot directly onto "Тихое пианино" (Peaceful Piano) + live scan all 12 stations
+// Boot directly onto "Тихое пианино" (Peaceful Piano) + live scan + cloud likes sync
 renderUI();
 renderLikes();
+updateSyncUI();
 scanAllStations();
+pullAndMergeCloudSync(false);
 setInterval(scanAllStations, 25000);
+setInterval(() => pullAndMergeCloudSync(false), 45000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) pullAndMergeCloudSync(false);
+});
 startStream(false, false, true, false);
 </script>
 </body>
