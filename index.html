@@ -695,14 +695,6 @@ const ALL_STATIONS = [
     orb: 'ch.1fmottosbaroquemusicradio'
   },
   {
-    id: 'klassik_barock',
-    title: 'Барочный оркестр',
-    source: 'Klassik Barock',
-    desc: 'Барочные оркестры, струнные и духовые в академическом звучании',
-    url: 'https://stream.klassikradio.de/barock/mp3-192',
-    orb: 'de.klassikbarock'
-  },
-  {
     id: 'yc_relax',
     title: 'Вечерняя классика',
     source: 'YourClassical Relax',
@@ -1260,7 +1252,7 @@ function restoreHidden() {
   saveHidden();
   renderUI();
   scanAllStations();
-  showToast('Все 12 станций возвращены');
+  showToast('Все станции возвращены');
 }
 
 function updateMediaSession() {
