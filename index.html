@@ -20,18 +20,18 @@
     --line: rgba(255, 255, 255, 0.08);
     --line-soft: rgba(255, 255, 255, 0.05);
     --accent: #74d3f2;
-    --accent-glow: rgba(116, 211, 242, 0.42);
-    --accent-border: rgba(116, 211, 242, 0.24);
+    --accent-soft: rgba(116, 211, 242, 0.11);
+    --accent-border: rgba(116, 211, 242, 0.32);
     --amber: #f2be54;
     --rose: #f27b90;
     --text: #eaf2f7;
-    --muted: #768e9f;
+    --muted: #7890a1;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; overscroll-behavior: none; }
   body {
     min-height: 100dvh;
-    background: radial-gradient(circle at 50% 18%, #14212e 0%, var(--bg) 68%);
+    background: radial-gradient(circle at 50% 15%, #14212e 0%, var(--bg) 68%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex;
@@ -41,7 +41,7 @@
              max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
-  /* Native invisible iOS switch (kept full native switch size in viewport for Taptic Engine) */
+  /* Native invisible iOS switch kept at true native size for real Taptic Engine haptics */
   .haptic-switch {
     position: fixed;
     top: 0;
@@ -57,11 +57,11 @@
   .radio {
     position: relative;
     width: 100%;
-    max-width: 390px;
+    max-width: 400px;
     background: var(--card);
-    border: 1px solid var(--accent-border);
-    border-radius: 28px;
-    padding: 20px 20px 26px;
+    border: 1px solid rgba(116, 211, 242, 0.22);
+    border-radius: 26px;
+    padding: 20px 18px 20px;
     box-shadow:
       0 32px 84px rgba(0, 0, 0, 0.72),
       inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -78,11 +78,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .brand {
     font-size: 11px;
-    letter-spacing: 2.4px;
+    letter-spacing: 2.3px;
     text-transform: uppercase;
     color: var(--accent);
     font-weight: 600;
@@ -133,133 +133,38 @@
     -webkit-user-select: none;
     transition: border-color 0.18s, color 0.18s, background 0.18s;
   }
-  .saved-pill:hover {
-    border-color: rgba(242, 123, 144, 0.38);
-    color: var(--text);
-  }
+  .saved-pill:active { transform: scale(0.95); }
   .saved-pill.has-items {
     color: var(--rose);
     border-color: rgba(242, 123, 144, 0.28);
     background: rgba(242, 123, 144, 0.08);
   }
 
-  /* Recessed OLED Display */
-  .screen {
+  /* Now Playing recessed OLED card */
+  .now-card {
     background: var(--screen);
     border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 18px 16px 15px;
+    padding: 15px 15px 14px;
+    margin-bottom: 14px;
     box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
   }
-  .dial-head {
+  .now-top {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .freq {
-    font-size: 30px;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-    font-variant-numeric: tabular-nums;
-    color: #fff;
-    white-space: nowrap;
-    line-height: 1;
-  }
-  .freq span {
-    font-size: 12px;
-    color: var(--accent);
-    margin-left: 4px;
-    font-weight: 500;
-  }
-  .wave-meta {
-    text-align: right;
-    min-width: 0;
-  }
-  .wave-name {
-    font-size: 13px;
-    color: var(--text);
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .wave-count {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 3px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .scale-wrap {
-    position: relative;
-    height: 28px;
-    margin-bottom: 15px;
-    display: flex;
-    align-items: flex-end;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .ticks {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    height: 18px;
-    opacity: 0.45;
-    pointer-events: none;
-  }
-  .tick {
-    width: 1px;
-    background: var(--muted);
-    height: 6px;
-    border-radius: 1px;
-  }
-  .tick.tall { height: 12px; background: #9db4c4; }
-  .station-dot {
-    position: absolute;
-    bottom: 0;
-    width: 3px;
-    height: 14px;
-    border-radius: 2px;
-    background: rgba(116, 211, 242, 0.26);
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-  .needle {
-    position: absolute;
-    bottom: 0;
-    left: 4%;
-    width: 2px;
-    height: 26px;
-    background: var(--accent);
-    border-radius: 2px;
-    box-shadow: 0 0 12px var(--accent-glow), 0 0 4px #fff;
-    transform: translateX(-50%);
-    transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-  }
-
-  .track-row {
-    display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
-    padding-top: 13px;
-    border-top: 1px solid var(--line-soft);
   }
-  .track-info { min-width: 0; flex: 1; }
-  .track-lbl {
+  .now-info { min-width: 0; flex: 1; }
+  .now-lbl {
     font-size: 10px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .track-title {
-    margin-top: 4px;
-    font-size: 14px;
+  .now-title {
+    margin-top: 5px;
+    font-size: 15px;
     font-weight: 500;
     color: #fff;
     line-height: 1.35;
@@ -269,16 +174,29 @@
     overflow: hidden;
     transition: opacity 0.2s;
   }
-  .track-title.dim { opacity: 0.48; }
+  .now-title.dim { opacity: 0.5; }
+  .now-sub {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
-  .icon-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
   .act-btn {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--line);
     color: var(--muted);
     border-radius: 11px;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     font-size: 14px;
     cursor: pointer;
     display: inline-flex;
@@ -288,7 +206,7 @@
     -webkit-user-select: none;
     transition: transform 0.12s, background 0.16s, color 0.16s, border-color 0.16s;
   }
-  .act-btn:active { transform: scale(0.92); }
+  .act-btn:active { transform: scale(0.91); }
   .act-btn.like {
     background: rgba(242, 123, 144, 0.09);
     border-color: rgba(242, 123, 144, 0.30);
@@ -299,150 +217,123 @@
     border-color: var(--rose);
     color: #fff;
   }
+  .act-btn.swap:hover {
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
   .act-btn.dislike:hover {
     background: rgba(255, 110, 110, 0.13);
     border-color: rgba(255, 110, 110, 0.32);
     color: #ffa3a3;
   }
 
-  /* Centerpiece Rotary Push-Encoder */
-  .deck {
+  /* Mood Preset Buttons (each is a direct <label for="hapticSwitch"> for native iOS Taptic Engine) */
+  .moods {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 28px 0 8px;
+    gap: 9px;
   }
-  .knob-shell {
+  .mood-btn {
     position: relative;
-    width: 164px;
-    height: 164px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    touch-action: none;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 15px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.032);
+    border: 1px solid var(--line);
+    cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    cursor: grab;
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .knob-shell:active { cursor: grabbing; }
-
-  .knob-ticks {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: repeating-conic-gradient(
-      from -1deg,
-      rgba(255, 255, 255, 0.18) 0deg 2deg,
-      transparent 2deg 15deg
-    );
-    -webkit-mask: radial-gradient(farthest-side, transparent 84%, #000 85%);
-    mask: radial-gradient(farthest-side, transparent 84%, #000 85%);
-    opacity: 0.65;
-    transition: opacity 0.3s;
-    pointer-events: none;
+  .mood-btn:active { transform: scale(0.98); }
+  .mood-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    box-shadow: 0 0 24px rgba(116, 211, 242, 0.09);
   }
-  .knob-shell.is-playing .knob-ticks {
-    background: repeating-conic-gradient(
-      from -1deg,
-      rgba(116, 211, 242, 0.42) 0deg 2deg,
-      transparent 2deg 15deg
-    );
-    opacity: 0.9;
+  .mood-btn.awaiting {
+    border-color: rgba(116, 211, 242, 0.52);
+    animation: pulseCard 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseCard {
+    0%, 100% { box-shadow: 0 0 0 rgba(116,211,242,0.0); }
+    50%      { box-shadow: 0 0 22px rgba(116,211,242,0.22); }
   }
 
-  .knob-rotor {
-    position: relative;
-    width: 128px;
-    height: 128px;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 30% 24%, #2a3948 0%, #151e28 52%, #0b1118 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-      0 18px 38px rgba(0, 0, 0, 0.72),
-      0 0 0 6px rgba(255, 255, 255, 0.025),
-      inset 0 2px 3px rgba(255, 255, 255, 0.12),
-      inset 0 -5px 10px rgba(0, 0, 0, 0.7);
-    transform: rotate(0deg);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.25s;
-    pointer-events: none;
+  .mood-left { min-width: 0; flex: 1; }
+  .mood-name {
+    font-size: 15px;
+    font-weight: 550;
+    color: var(--text);
+    line-height: 1.25;
   }
-  .knob-shell.is-playing .knob-rotor {
-    border-color: rgba(116, 211, 242, 0.34);
-    box-shadow:
-      0 18px 40px rgba(0, 0, 0, 0.72),
-      0 0 24px rgba(116, 211, 242, 0.16),
-      0 0 0 6px rgba(116, 211, 242, 0.04),
-      inset 0 2px 3px rgba(255, 255, 255, 0.14),
-      inset 0 -5px 10px rgba(0, 0, 0, 0.7);
+  .mood-btn.active .mood-name { color: #fff; }
+  .mood-desc {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.3;
   }
-  .knob-rotor.dragging {
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-    border-color: rgba(116, 211, 242, 0.5);
-    box-shadow:
-      0 18px 42px rgba(0, 0, 0, 0.76),
-      0 0 28px rgba(116, 211, 242, 0.26),
-      inset 0 2px 3px rgba(255, 255, 255, 0.16),
-      inset 0 -5px 10px rgba(0, 0, 0, 0.7);
+  .mood-live {
+    margin-top: 5px;
+    font-size: 11px;
+    color: rgba(116, 211, 242, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .knob-knurl {
-    position: absolute;
-    inset: 7px;
-    border-radius: 50%;
-    border: 1px dashed rgba(255, 255, 255, 0.09);
-  }
-  .knob-notch {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 4px;
-    height: 15px;
-    border-radius: 3px;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
+  .mood-btn:not(.active) .mood-live {
+    color: rgba(154, 178, 194, 0.65);
   }
 
-  /* Stationary concentric center push-button */
-  .knob-core {
-    position: absolute;
-    width: 60px;
-    height: 60px;
+  .mood-state {
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #1d2b38 0%, #0d141c 100%);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.55),
-      inset 0 1px 2px rgba(255, 255, 255, 0.10);
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .mood-btn.active .mood-state {
+    background: rgba(116, 211, 242, 0.16);
+    border-color: rgba(116, 211, 242, 0.42);
     color: var(--accent);
-    transition: transform 0.12s ease, border-color 0.25s, box-shadow 0.25s, color 0.25s;
-    pointer-events: none;
   }
-  .knob-shell.is-pressed .knob-core { transform: scale(0.93); }
-  .knob-shell.is-playing .knob-core {
-    border-color: rgba(116, 211, 242, 0.36);
-    box-shadow:
-      0 4px 14px rgba(0, 0, 0, 0.55),
-      0 0 14px rgba(116, 211, 242, 0.22),
-      inset 0 1px 2px rgba(255, 255, 255, 0.14);
-  }
-  .knob-shell.awaiting-tap .knob-core {
-    border-color: rgba(116, 211, 242, 0.55);
-    animation: pulseCore 2s ease-in-out infinite;
-  }
-  @keyframes pulseCore {
-    0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 8px rgba(116,211,242,0.18); }
-    50%      { box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 22px rgba(116,211,242,0.48); }
-  }
-  .knob-core svg {
-    width: 20px;
-    height: 20px;
+  .mood-state svg {
+    width: 12px;
+    height: 12px;
     fill: currentColor;
   }
-  .knob-core svg.icon-play { margin-left: 2px; }
+  .mood-state svg.icon-play { margin-left: 1px; }
+
+  /* Subtle animated live equalizer bars when playing */
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+  }
+  .eq i {
+    display: block;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: eqBounce 1.1s ease-in-out infinite;
+  }
+  .eq i:nth-child(1) { height: 5px; animation-delay: 0s; }
+  .eq i:nth-child(2) { height: 11px; animation-delay: 0.22s; }
+  .eq i:nth-child(3) { height: 7px; animation-delay: 0.45s; }
+  @keyframes eqBounce {
+    0%, 100% { transform: scaleY(0.4); }
+    50%      { transform: scaleY(1); }
+  }
 
   /* Saved Drawer Sheet */
   .sheet-backdrop {
@@ -579,20 +470,11 @@
     z-index: 20;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  @media (max-width: 375px) {
-    .radio { padding: 18px 16px 22px; border-radius: 22px; }
-    .freq { font-size: 26px; }
-    .knob-shell { width: 148px; height: 148px; }
-    .knob-rotor { width: 116px; height: 116px; }
-    .knob-core { width: 54px; height: 54px; }
-  }
 </style>
 </head>
 <body>
-<!-- Native iOS switch wired directly to all interactive labels for genuine hardware Taptic Engine haptics -->
+<!-- Native iOS switch wired directly to all preset labels for genuine Taptic Engine feedback -->
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
-<label id="hapticFallbackLabel" for="hapticSwitch" class="haptic-switch" aria-hidden="true"></label>
 
 <main class="radio">
   <header class="top">
@@ -605,47 +487,22 @@
     </div>
   </header>
 
-  <section class="screen">
-    <div class="dial-head">
-      <div id="freqVal" class="freq">88.4<span>MHz</span></div>
-      <div class="wave-meta">
-        <div id="waveName" class="wave-name">Peaceful Piano</div>
-        <div id="waveCount" class="wave-count">1 / 12</div>
-      </div>
-    </div>
-
-    <label id="scaleWrap" for="hapticSwitch" class="scale-wrap" title="Кликни по шкале">
-      <div id="ticks" class="ticks" aria-hidden="true"></div>
-      <div id="needle" class="needle"></div>
-    </label>
-
-    <div class="track-row">
-      <div class="track-info">
-        <div class="track-lbl">В эфире</div>
-        <div id="trackTitle" class="track-title">Минималистичное пианино</div>
+  <section class="now-card">
+    <div class="now-top">
+      <div class="now-info">
+        <div class="now-lbl">В эфире</div>
+        <div id="nowTitle" class="now-title">Минималистичное пианино</div>
+        <div id="nowSub" class="now-sub">Тихое пианино · Peaceful Piano</div>
       </div>
       <div class="icon-actions">
         <label id="likeBtn" for="hapticSwitch" class="act-btn like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить трек" aria-label="Нравится">♥</label>
-        <label id="dislikeBtn" for="hapticSwitch" class="act-btn dislike" role="button" tabindex="0" onclick="dislikeStation()" title="Скрыть эту станцию" aria-label="Скрыть станцию">✕</label>
+        <label id="swapBtn" for="hapticSwitch" class="act-btn swap" role="button" tabindex="0" onclick="nextInMood()" title="Другая волна в этом настроении" aria-label="Другая волна">↻</label>
+        <label id="dislikeBtn" for="hapticSwitch" class="act-btn dislike" role="button" tabindex="0" onclick="dislikeStation()" title="Убрать эту станцию" aria-label="Скрыть станцию">✕</label>
       </div>
     </div>
   </section>
 
-  <section class="deck">
-    <!-- Direct <label for="hapticSwitch"> ensures genuine iOS Taptic Engine response on physical taps -->
-    <label id="knobShell" for="hapticSwitch" class="knob-shell" role="button" tabindex="0" aria-label="Тюнер: нажми для эфира, крути для выбора волны">
-      <div class="knob-ticks"></div>
-      <div id="knobRotor" class="knob-rotor">
-        <div class="knob-knurl"></div>
-        <div class="knob-notch"></div>
-      </div>
-      <div id="knobCore" class="knob-core">
-        <svg id="coreIcon" class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M8 5.14v14l11-7-11-7z"/>
-        </svg>
-      </div>
-    </label>
-  </section>
+  <section id="moodsList" class="moods"></section>
 
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
   <aside id="sheet" class="sheet" aria-hidden="true">
@@ -665,19 +522,47 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const ALL_STATIONS = [
-  { id: 'peaceful_piano',  freq: 88.4,  name: 'Peaceful Piano',        sub: 'Минималистичное пианино', url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3', orb: 'us.peacefulpiano' },
-  { id: 'classic_piano',   freq: 90.1,  name: 'Classic Piano',         sub: 'Классическое фортепиано', url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',                 orb: 'fr.allzicclassicpiano' },
-  { id: 'solo_piano',      freq: 91.7,  name: 'Solo Piano',            sub: 'Сольное фортепиано',      url: 'https://pianosolo.streamguys1.com/live',                          orb: 'us.solopiano' },
-  { id: 'klassik_piano',   freq: 93.2,  name: 'Klassik Piano',         sub: 'Классика на пианино',     url: 'https://stream.klassikradio.de/piano/mp3-192',                    orb: 'de.klassikpiano' },
-  { id: 'yc_relax',        freq: 94.6,  name: 'YourClassical Relax',   sub: 'Спокойная классика',      url: 'https://relax.stream.publicradio.org/relax.mp3',                  orb: 'us.relax' },
-  { id: 'pure_bach',       freq: 96.0,  name: 'Pure Bach',             sub: 'Иоганн Себастьян Бах',    url: 'https://stream.klassikradio.de/purebach/mp3-192',                 orb: 'de.klassikpurebach' },
-  { id: 'ottos_baroque',   freq: 97.5,  name: "Otto's Baroque",        sub: 'Барокко',                 url: 'https://strm112.1.fm/baroque_mobile_mp3',                         orb: 'ch.1fmottosbaroquemusicradio' },
-  { id: 'klassik_barock',  freq: 99.1,  name: 'Klassik Barock',        sub: 'Камерное барокко',        url: 'https://stream.klassikradio.de/barock/mp3-192',                   orb: 'de.klassikbarock' },
-  { id: 'swiss_classic',   freq: 100.8, name: 'Radio Swiss Classic',   sub: 'Классика без рекламы',    url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',                      orb: 'ch.radioswissclassic' },
-  { id: 'ambient_pill',    freq: 102.4, name: 'Ambient Sleeping Pill', sub: 'Минималистичный эмбиент', url: 'https://radio.stereoscenic.com/asp-h',                            orb: 'us.ambientsleepingpill' },
-  { id: 'somafm_drone',    freq: 104.2, name: 'Drone Zone',            sub: 'Атмосферный эмбиент',     url: 'https://ice1.somafm.com/dronezone-128-mp3',                       fallbackUrl: 'https://ice4.somafm.com/dronezone-128-mp3',    somaJson: 'https://somafm.com/songs/dronezone.json' },
-  { id: 'somafm_deepspace',freq: 106.0, name: 'Deep Space One',        sub: 'Космический эмбиент',     url: 'https://ice1.somafm.com/deepspaceone-128-mp3',                    fallbackUrl: 'https://ice4.somafm.com/deepspaceone-128-mp3', somaJson: 'https://somafm.com/songs/deepspaceone.json' }
+const MOODS = [
+  {
+    id: 'piano',
+    name: 'Тихое пианино',
+    desc: 'Минимализм, мягкое фортепиано для фокуса',
+    stations: [
+      { id: 'peaceful_piano', name: 'Peaceful Piano', url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3', orb: 'us.peacefulpiano' },
+      { id: 'solo_piano',     name: 'Solo Piano',     url: 'https://pianosolo.streamguys1.com/live',                          orb: 'us.solopiano' },
+      { id: 'classic_piano',  name: 'Classic Piano',  url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',                 orb: 'fr.allzicclassicpiano' },
+      { id: 'klassik_piano',  name: 'Klassik Piano',  url: 'https://stream.klassikradio.de/piano/mp3-192',                    orb: 'de.klassikpiano' }
+    ]
+  },
+  {
+    id: 'baroque',
+    name: 'Бах и барокко',
+    desc: 'Клавир, стройная геометрия, без слов',
+    stations: [
+      { id: 'pure_bach',      name: 'Pure Bach',      url: 'https://stream.klassikradio.de/purebach/mp3-192',                 orb: 'de.klassikpurebach' },
+      { id: 'ottos_baroque',  name: "Otto's Baroque", url: 'https://strm112.1.fm/baroque_mobile_mp3',                         orb: 'ch.1fmottosbaroquemusicradio' },
+      { id: 'klassik_barock', name: 'Klassik Barock', url: 'https://stream.klassikradio.de/barock/mp3-192',                   orb: 'de.klassikbarock' }
+    ]
+  },
+  {
+    id: 'calm_classic',
+    name: 'Спокойная классика',
+    desc: 'Тёплый камерный звук без суеты',
+    stations: [
+      { id: 'yc_relax',       name: 'YourClassical Relax', url: 'https://relax.stream.publicradio.org/relax.mp3',             orb: 'us.relax' },
+      { id: 'swiss_classic',  name: 'Radio Swiss Classic', url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',                 orb: 'ch.radioswissclassic' }
+    ]
+  },
+  {
+    id: 'ambient',
+    name: 'Космос и пустота',
+    desc: 'Глубокий эмбиент, растворение в фоне',
+    stations: [
+      { id: 'ambient_pill',     name: 'Ambient Sleeping Pill', url: 'https://radio.stereoscenic.com/asp-h',                   orb: 'us.ambientsleepingpill' },
+      { id: 'somafm_drone',     name: 'Drone Zone',            url: 'https://ice1.somafm.com/dronezone-128-mp3',              fallbackUrl: 'https://ice4.somafm.com/dronezone-128-mp3',    somaJson: 'https://somafm.com/songs/dronezone.json' },
+      { id: 'somafm_deepspace', name: 'Deep Space One',        url: 'https://ice1.somafm.com/deepspaceone-128-mp3',           fallbackUrl: 'https://ice4.somafm.com/deepspaceone-128-mp3', somaJson: 'https://somafm.com/songs/deepspaceone.json' }
+    ]
+  }
 ];
 
 const LS_LIKES  = 'distant_radio_likes_v2';
@@ -688,12 +573,16 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
 
 const BASE_VOL = 0.85;
 let hiddenIds = [];
-let activeIdx = 0; // Always starts on Peaceful Piano (88.4 MHz)
+let activeMoodId = 'piano';
+// Per-mood selected station index
+const moodStationIdx = { piano: 0, baroque: 0, calm_classic: 0, ambient: 0 };
+// Live scanned titles cache: stationId -> string
+const liveTitles = {};
+
 let playing = false;
 let awaitingAutoplayTap = false;
 let currentFade = 0.0;
 let driftPhase = 0.0;
-let curTrackTitle = '';
 let fallbackDirectMode = IS_IOS;
 
 let audioEl = null;
@@ -701,40 +590,39 @@ let directAudioEl = null;
 let usingDirectEl = IS_IOS;
 let playGen = 0;
 
-// Desktop-only Distant Transmitter EQ (zero click/static sound effects anywhere!)
+// Desktop-only Distant Transmitter EQ (zero switching sounds!)
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
 
 let silenceCheckTimer = null;
-let metaTimer = null;
 let toastTimer = null;
-
-// Concentric Rotary Push-Encoder State
-let knobAngle = 0;
-let displayedFreq = 88.4;
-let freqAnimRaf = null;
-let pointerActive = false;
-let isDraggingKnob = false;
-let downClientX = 0;
-let downClientY = 0;
-let lastAngle = 0;
-let lastX = 0;
-let dragAccum = 0;
-let dragTempIdx = 0;
 
 try {
   hiddenIds = JSON.parse(localStorage.getItem(LS_HIDDEN) || '[]');
 } catch (e) {}
 
-function getActiveStations() {
-  const list = ALL_STATIONS.filter(s => !hiddenIds.includes(s.id));
-  return list.length ? list : [ALL_STATIONS[0]];
+function getMoodById(id) {
+  return MOODS.find(m => m.id === id) || MOODS[0];
+}
+
+function getMoodStations(mood) {
+  const list = mood.stations.filter(s => !hiddenIds.includes(s.id));
+  return list.length ? list : [mood.stations[0]];
+}
+
+function getCurrentStationForMood(mood) {
+  const list = getMoodStations(mood);
+  let idx = moodStationIdx[mood.id] || 0;
+  if (idx >= list.length) idx = 0;
+  moodStationIdx[mood.id] = idx;
+  return list[idx];
+}
+
+function getCurrentMood() {
+  return getMoodById(activeMoodId);
 }
 
 function getCurrentStation() {
-  const list = getActiveStations();
-  if (activeIdx >= list.length) activeIdx = 0;
-  if (activeIdx < 0) activeIdx = list.length - 1;
-  return list[activeIdx];
+  return getCurrentStationForMood(getCurrentMood());
 }
 
 function saveHidden() {
@@ -749,93 +637,86 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-// ---- Hardware Vibration Only (Zero Audio Effects!) ----
-// 1) All tappable elements are real <label for="hapticSwitch"> so iOS fires native Taptic Engine on taps.
-// 2) For rotary detent ticks during drag / wheel: uses switch toggle on iOS 17.4-18.x + Vibration API on Android.
-function pulseHaptic(ms) {
+function androidVibrate(ms) {
   if (navigator.vibrate) {
-    try { navigator.vibrate(ms || 10); } catch (e) {}
-  }
-  if (IS_IOS) {
-    try {
-      const lbl = document.getElementById('hapticFallbackLabel');
-      if (lbl) lbl.click();
-    } catch (e) {}
+    try { navigator.vibrate(ms || 12); } catch (e) {}
   }
 }
 
-function renderScaleMarkers() {
-  const wrap = document.getElementById('scaleWrap');
-  wrap.querySelectorAll('.station-dot').forEach(el => el.remove());
-  getActiveStations().forEach(s => {
-    const d = document.createElement('div');
-    d.className = 'station-dot';
-    d.style.left = freqToPercent(s.freq) + '%';
-    wrap.appendChild(d);
-  });
+// ---- Live Track Scanner (scans what is playing across all moods in real time) ----
+async function fetchStationTitle(s) {
+  try {
+    if (s.somaJson) {
+      const r = await fetch(s.somaJson, { cache: 'no-store' });
+      const d = await r.json();
+      if (d.songs && d.songs[0]) {
+        const t = `${d.songs[0].artist} — ${d.songs[0].title}`.trim();
+        if (t) { liveTitles[s.id] = t; return t; }
+      }
+      return '';
+    }
+    if (s.orb) {
+      const r = await fetch(`https://scraper2.onlineradiobox.com/${s.orb}`, { cache: 'no-store' });
+      const d = await r.json();
+      if (d && d.title) {
+        const cleaned = String(d.title).trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
+        if (cleaned && !/advert|commercial|mobile application/i.test(cleaned)) {
+          liveTitles[s.id] = cleaned;
+          return cleaned;
+        }
+      }
+    }
+  } catch (e) {}
+  return '';
 }
 
-(function initTicks() {
-  const ticks = document.getElementById('ticks');
-  let html = '';
-  for (let i = 0; i < 37; i++) {
-    html += `<div class="${i % 4 === 0 ? 'tick tall' : 'tick'}"></div>`;
-  }
-  ticks.innerHTML = html;
-})();
-
-function freqToPercent(f) {
-  const minF = 87.8, maxF = 106.8;
-  return Math.max(3, Math.min(97, ((f - minF) / (maxF - minF)) * 94 + 3));
+async function scanAllMoods() {
+  const targets = MOODS.map(m => getCurrentStationForMood(m));
+  await Promise.all(targets.map(s => fetchStationTitle(s)));
+  renderUI();
+  if (playing) updateMediaSession();
 }
 
-function animateFreqTo(targetFreq) {
-  if (freqAnimRaf) cancelAnimationFrame(freqAnimRaf);
-  const startF = displayedFreq;
-  const startT = performance.now();
-  const dur = 320;
-  function tick(now) {
-    const p = Math.min(1, (now - startT) / dur);
-    const ease = 1 - Math.pow(1 - p, 3);
-    displayedFreq = startF + (targetFreq - startF) * ease;
-    document.getElementById('freqVal').innerHTML = `${displayedFreq.toFixed(1)}<span>MHz</span>`;
-    if (p < 1) freqAnimRaf = requestAnimationFrame(tick);
-  }
-  freqAnimRaf = requestAnimationFrame(tick);
-}
-
-function updateKnobVisualState() {
-  const shell = document.getElementById('knobShell');
-  const icon = document.getElementById('coreIcon');
-  shell.classList.toggle('is-playing', playing);
-  shell.classList.toggle('awaiting-tap', awaitingAutoplayTap && !playing);
-  if (playing) {
-    icon.classList.remove('icon-play');
-    icon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
-  } else {
-    icon.classList.add('icon-play');
-    icon.innerHTML = '<path d="M8 5.14v14l11-7-11-7z"/>';
-  }
-}
-
-function renderDial(animate) {
-  const list = getActiveStations();
+// ---- Render UI ----
+function renderUI() {
+  const mood = getCurrentMood();
   const s = getCurrentStation();
-  if (animate) {
-    animateFreqTo(s.freq);
-  } else {
-    displayedFreq = s.freq;
-    document.getElementById('freqVal').innerHTML = `${s.freq.toFixed(1)}<span>MHz</span>`;
-  }
-  document.getElementById('waveName').textContent = s.name;
-  document.getElementById('waveCount').textContent = `${activeIdx + 1} / ${list.length}`;
-  document.getElementById('needle').style.left = freqToPercent(s.freq) + '%';
-  document.getElementById('knobRotor').style.transform = `rotate(${knobAngle}deg)`;
-  renderScaleMarkers();
+  const moodList = getMoodStations(mood);
+  const title = liveTitles[s.id];
 
-  if (!playing && !curTrackTitle) {
-    document.getElementById('trackTitle').textContent = s.sub;
-  }
+  const nt = document.getElementById('nowTitle');
+  nt.textContent = title || mood.desc;
+  nt.classList.toggle('dim', !title && !playing);
+
+  const countSuffix = moodList.length > 1 ? ` · ${(moodStationIdx[mood.id] || 0) + 1}/${moodList.length}` : '';
+  document.getElementById('nowSub').textContent = `${mood.name} · ${s.name}${countSuffix}`;
+  document.getElementById('swapBtn').style.display = moodList.length > 1 ? 'inline-flex' : 'none';
+
+  const container = document.getElementById('moodsList');
+  container.innerHTML = MOODS.map(m => {
+    const isAct = m.id === activeMoodId;
+    const isPlay = isAct && playing;
+    const isWait = isAct && awaitingAutoplayTap && !playing;
+    const ms = getCurrentStationForMood(m);
+    const live = liveTitles[ms.id];
+
+    const stateIcon = isPlay
+      ? `<span class="eq"><i></i><i></i><i></i></span>`
+      : `<svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
+
+    const liveHtml = live
+      ? `<div class="mood-live">♫ ${live.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`
+      : '';
+
+    return `<label for="hapticSwitch" class="mood-btn ${isAct ? 'active' : ''} ${isWait ? 'awaiting' : ''}" role="button" tabindex="0" onclick="selectMood('${m.id}')">
+      <div class="mood-left">
+        <div class="mood-name">${m.name}</div>
+        <div class="mood-desc">${m.desc}</div>
+        ${liveHtml}
+      </div>
+      <div class="mood-state">${stateIcon}</div>
+    </label>`;
+  }).join('');
 
   const hb = document.getElementById('hiddenBar');
   if (hiddenIds.length > 0) {
@@ -844,9 +725,9 @@ function renderDial(animate) {
   } else {
     hb.style.display = 'none';
   }
-  updateKnobVisualState();
 }
 
+// ---- Audio Engine (Rock-solid single element on iOS, Distant EQ on Desktop) ----
 function ensureDesktopAudioContext() {
   if (IS_IOS) return;
   if (!ctx) {
@@ -913,16 +794,10 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
 
   const s = getCurrentStation();
   const targetUrl = (useFallbackUrl && s.fallbackUrl) ? s.fallbackUrl : s.url;
-  renderDial(!useFallbackUrl && !isAutoAttempt);
+  renderUI();
 
   document.getElementById('dot').className = 'dot tuning';
   document.getElementById('sigText').textContent = 'Подключение...';
-  const tt = document.getElementById('trackTitle');
-  if (!useFallbackUrl && !isAutoAttempt) {
-    curTrackTitle = '';
-    tt.textContent = s.sub;
-    tt.classList.add('dim');
-  }
 
   const useDirect = Boolean(forceDirect || fallbackDirectMode);
   usingDirectEl = useDirect;
@@ -952,10 +827,9 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
     playPromise.then(() => {
       if (gen !== playGen || !playing) return;
       awaitingAutoplayTap = false;
-      updateKnobVisualState();
       document.getElementById('dot').className = 'dot on';
       document.getElementById('sigText').textContent = 'В эфире';
-      tt.classList.remove('dim');
+      renderUI();
       updateMediaSession();
 
       if (!IS_IOS && !useDirect && analyser) {
@@ -980,9 +854,9 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
       if (err && err.name === 'NotAllowedError') {
         playing = false;
         awaitingAutoplayTap = true;
-        updateKnobVisualState();
         document.getElementById('dot').className = 'dot';
-        document.getElementById('sigText').textContent = 'Нажми ▶';
+        document.getElementById('sigText').textContent = 'Нажми на волну';
+        renderUI();
         armFirstTapAutoStart();
         return;
       }
@@ -998,9 +872,10 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt) {
     });
   }
 
-  fetchLiveTrackTitle();
-  if (metaTimer) clearInterval(metaTimer);
-  metaTimer = setInterval(fetchLiveTrackTitle, 12000);
+  fetchStationTitle(s).then(() => {
+    renderUI();
+    if (playing) updateMediaSession();
+  });
 }
 
 let firstTapArmed = false;
@@ -1009,7 +884,7 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.saved-pill, .sheet, .act-btn, #knobShell, #scaleWrap')) {
+    if (e.target && e.target.closest && e.target.closest('.mood-btn, .saved-pill, .sheet, .act-btn')) {
       cleanup();
       return;
     }
@@ -1025,10 +900,10 @@ function armFirstTapAutoStart() {
   document.addEventListener('click', wake, true);
 }
 
-// Smooth desktop volume fade + subtle distant transmitter drift
+// Desktop smooth fade + subtle distant transmitter drift
 setInterval(() => {
   if (IS_IOS) return;
-  const target = (playing && !isDraggingKnob) ? BASE_VOL : (playing && isDraggingKnob ? BASE_VOL * 0.2 : 0.0);
+  const target = playing ? BASE_VOL : 0.0;
   const step = 0.032;
   if (Math.abs(currentFade - target) <= step) currentFade = target;
   else currentFade += (currentFade < target ? step : -step);
@@ -1046,284 +921,75 @@ setInterval(() => {
   }
 }, 35);
 
-// ---- Unified Rotary Push-Encoder (Tap = Play/Pause + Native iOS Haptic, Drag = Magnetic Snap) ----
-const knobShell = document.getElementById('knobShell');
-const knobRotor = document.getElementById('knobRotor');
-const needleEl  = document.getElementById('needle');
-
-function getClientXY(e) {
-  if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  return { x: e.clientX, y: e.clientY };
-}
-
-function getAngleFromKnob(x, y) {
-  const rect = knobShell.getBoundingClientRect();
-  return Math.atan2(y - (rect.top + rect.height / 2), x - (rect.left + rect.width / 2)) * (180 / Math.PI);
-}
-
-// Note: we do NOT call e.preventDefault() on touchstart so iOS natively triggers <label for="hapticSwitch"> Taptic Engine on tap!
-function onKnobDown(e) {
-  if (e.type === 'mousedown' && e.button !== 0) return;
-  const pt = getClientXY(e);
-  pointerActive = true;
-  isDraggingKnob = false;
-  downClientX = pt.x;
-  downClientY = pt.y;
-  lastX = pt.x;
-  lastAngle = getAngleFromKnob(pt.x, pt.y);
-  dragAccum = 0;
-  dragTempIdx = activeIdx;
-  knobShell.classList.add('is-pressed');
-}
-
-function onKnobMove(e) {
-  if (!pointerActive) return;
-  const pt = getClientXY(e);
-  const dist = Math.hypot(pt.x - downClientX, pt.y - downClientY);
-
-  if (!isDraggingKnob) {
-    if (dist < 10) return;
-    isDraggingKnob = true;
-    knobShell.classList.remove('is-pressed');
-    knobRotor.classList.add('dragging');
-    document.getElementById('dot').className = 'dot tuning';
-    document.getElementById('sigText').textContent = 'Настройка...';
-    lastAngle = getAngleFromKnob(pt.x, pt.y);
-    lastX = pt.x;
-    return;
-  }
-
-  e.preventDefault();
-  const ang = getAngleFromKnob(pt.x, pt.y);
-  let delta = ang - lastAngle;
-  if (delta > 180) delta -= 360;
-  if (delta < -180) delta += 360;
-  lastAngle = ang;
-
-  const dx = pt.x - lastX;
-  lastX = pt.x;
-  const rect = knobShell.getBoundingClientRect();
-  const rFromCenter = Math.hypot(pt.x - (rect.left + rect.width / 2), pt.y - (rect.top + rect.height / 2));
-  if (rFromCenter < 34) delta = dx * 1.4;
-
-  const snapThreshold = 22;
-  const detentAngle = 30;
-  dragAccum += delta;
-  const list = getActiveStations();
-  let snapped = false;
-
-  while (dragAccum >= snapThreshold) {
-    dragAccum -= snapThreshold;
-    dragTempIdx = (dragTempIdx + 1) % list.length;
-    knobAngle += detentAngle;
-    pulseHaptic(10);
-    snapped = true;
-  }
-  while (dragAccum <= -snapThreshold) {
-    dragAccum += snapThreshold;
-    dragTempIdx = (dragTempIdx - 1 + list.length) % list.length;
-    knobAngle -= detentAngle;
-    pulseHaptic(10);
-    snapped = true;
-  }
-
-  const tension = (dragAccum / snapThreshold) * 6;
-  knobRotor.style.transform = `rotate(${knobAngle + tension}deg)`;
-
-  if (snapped) {
-    const targetS = list[dragTempIdx];
-    animateFreqTo(targetS.freq);
-    document.getElementById('waveName').textContent = targetS.name;
-    document.getElementById('waveCount').textContent = `${dragTempIdx + 1} / ${list.length}`;
-    needleEl.style.left = freqToPercent(targetS.freq) + '%';
-  }
-}
-
-let ignoreNextKnobClick = false;
-function onKnobUp(e) {
-  if (!pointerActive) return;
-  pointerActive = false;
-  knobShell.classList.remove('is-pressed');
-
-  if (!isDraggingKnob) {
-    // Let native <label for="hapticSwitch"> fire iOS Taptic Engine on tap!
-    if (e.type === 'touchend') ignoreNextKnobClick = true;
-    togglePlay();
-    return;
-  }
-
-  isDraggingKnob = false;
-  knobRotor.classList.remove('dragging');
-  knobRotor.style.transform = `rotate(${knobAngle}deg)`;
-  pulseHaptic(14);
-
-  const changed = dragTempIdx !== activeIdx;
-  activeIdx = dragTempIdx;
-  if (changed) {
-    curTrackTitle = '';
-    renderDial(true);
-    startStream(false, false, false);
-  } else {
-    renderDial(true);
-    document.getElementById('dot').className = playing ? 'dot on' : 'dot';
-    document.getElementById('sigText').textContent = playing ? 'В эфире' : (awaitingAutoplayTap ? 'Нажми ▶' : 'Выкл');
-  }
-}
-
-knobShell.addEventListener('mousedown', onKnobDown);
-window.addEventListener('mousemove', onKnobMove);
-window.addEventListener('mouseup', onKnobUp);
-knobShell.addEventListener('touchstart', onKnobDown, { passive: true });
-window.addEventListener('touchmove', onKnobMove, { passive: false });
-window.addEventListener('touchend', onKnobUp);
-window.addEventListener('touchcancel', onKnobUp);
-knobShell.addEventListener('click', () => {
-  if (ignoreNextKnobClick) { ignoreNextKnobClick = false; return; }
-});
-
-let wheelCooldown = 0;
-knobShell.addEventListener('wheel', (e) => {
-  e.preventDefault();
-  const now = Date.now();
-  if (now - wheelCooldown < 240) return;
-  wheelCooldown = now;
-  stepWave(e.deltaY > 0 ? 1 : -1);
-}, { passive: false });
-
-knobShell.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); togglePlay(); }
-  if (e.code === 'ArrowRight') { e.preventDefault(); stepWave(1); }
-  if (e.code === 'ArrowLeft')  { e.preventDefault(); stepWave(-1); }
-});
-
-// Tap directly on frequency scale -> native <label for="hapticSwitch"> fires iOS Taptic Engine + snaps station
-document.getElementById('scaleWrap').addEventListener('click', (e) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const pct = ((e.clientX - rect.left) / rect.width) * 100;
-  const list = getActiveStations();
-  let bestI = 0, bestDist = 999;
-  list.forEach((s, i) => {
-    const d = Math.abs(freqToPercent(s.freq) - pct);
-    if (d < bestDist) { bestDist = d; bestI = i; }
-  });
-  if (bestI !== activeIdx || !playing) {
-    knobAngle += (bestI - activeIdx) * 30;
-    activeIdx = bestI;
-    curTrackTitle = '';
-    renderDial(true);
-    if (navigator.vibrate) try { navigator.vibrate(12); } catch (ex) {}
-    startStream(false, false, false);
-  }
-});
-
-async function fetchLiveTrackTitle() {
-  const s = getCurrentStation();
-  const expectedId = s.id;
-  if (s.somaJson) {
-    try {
-      const r = await fetch(s.somaJson, { cache: 'no-store' });
-      const d = await r.json();
-      if (getCurrentStation().id !== expectedId) return;
-      if (d.songs && d.songs[0]) {
-        const t = `${d.songs[0].artist} — ${d.songs[0].title}`.trim();
-        if (t && t !== curTrackTitle) {
-          curTrackTitle = t;
-          document.getElementById('trackTitle').textContent = t;
-          document.getElementById('trackTitle').classList.remove('dim');
-          updateMediaSession();
-        }
-      }
-    } catch (e) {}
-    return;
-  }
-  if (s.orb) {
-    try {
-      const r = await fetch(`https://scraper2.onlineradiobox.com/${s.orb}`, { cache: 'no-store' });
-      const d = await r.json();
-      if (getCurrentStation().id !== expectedId) return;
-      if (d && d.title) {
-        const cleaned = String(d.title).trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
-        if (cleaned && cleaned !== curTrackTitle) {
-          curTrackTitle = cleaned;
-          document.getElementById('trackTitle').textContent = cleaned;
-          document.getElementById('trackTitle').classList.remove('dim');
-          updateMediaSession();
-        }
-      }
-    } catch (e) {}
-  }
-}
-
-function updateMediaSession() {
-  if (!('mediaSession' in navigator)) return;
-  const s = getCurrentStation();
-  navigator.mediaSession.metadata = new MediaMetadata({
-    title: curTrackTitle || s.name,
-    artist: `${s.freq.toFixed(1)} MHz · Distant Radio`
-  });
-  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, false); });
-  navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
-  navigator.mediaSession.setActionHandler('nexttrack', () => stepWave(1));
-  navigator.mediaSession.setActionHandler('previoustrack', () => stepWave(-1));
-}
-
-function togglePlay() {
-  if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
-  if (!playing) {
-    startStream(false, false, false);
-  } else {
+// ---- User Actions (all wired to real <label for="hapticSwitch"> taps) ----
+function selectMood(moodId) {
+  androidVibrate(12);
+  if (activeMoodId === moodId && playing) {
+    // Tapping the active playing mood pauses it cleanly
     playing = false;
     awaitingAutoplayTap = false;
-    if (metaTimer) { clearInterval(metaTimer); metaTimer = null; }
-    updateKnobVisualState();
     document.getElementById('dot').className = 'dot';
-    document.getElementById('sigText').textContent = 'Выкл';
-    if (IS_IOS) {
-      pauseAllAudio();
-    } else {
-      setTimeout(() => { if (!playing) pauseAllAudio(); }, 700);
-    }
+    document.getElementById('sigText').textContent = 'Пауза';
+    renderUI();
+    if (IS_IOS) pauseAllAudio();
+    else setTimeout(() => { if (!playing) pauseAllAudio(); }, 650);
+    return;
   }
+  activeMoodId = moodId;
+  startStream(false, false, false);
 }
 
-function stepWave(delta) {
-  const list = getActiveStations();
-  activeIdx = (activeIdx + delta + list.length) % list.length;
-  knobAngle += delta * 30;
-  curTrackTitle = '';
-  renderDial(true);
-  pulseHaptic(12);
+function nextInMood() {
+  androidVibrate(12);
+  const mood = getCurrentMood();
+  const list = getMoodStations(mood);
+  if (list.length <= 1) return;
+  moodStationIdx[mood.id] = ((moodStationIdx[mood.id] || 0) + 1) % list.length;
   startStream(false, false, false);
 }
 
 function dislikeStation() {
-  const list = getActiveStations();
+  androidVibrate(14);
+  const mood = getCurrentMood();
+  const list = getMoodStations(mood);
   if (list.length <= 1) {
-    showToast('Это последняя оставшаяся станция');
+    showToast('Это единственная оставшаяся станция в этом настроении');
     return;
   }
   const s = getCurrentStation();
   if (!hiddenIds.includes(s.id)) hiddenIds.push(s.id);
-  if (activeIdx >= list.length - 1) activeIdx = 0;
-  knobAngle += 30;
-  curTrackTitle = '';
+  moodStationIdx[mood.id] = 0;
   saveHidden();
-  renderDial(true);
-  if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
+  renderUI();
   showToast(`Станция «${s.name}» скрыта`);
   if (playing) startStream(false, false, false);
-  else fetchLiveTrackTitle();
+  else scanAllMoods();
 }
 
 function restoreHidden() {
   hiddenIds = [];
   saveHidden();
-  renderDial(false);
+  renderUI();
+  scanAllMoods();
   showToast('Все станции возвращены');
+}
+
+function updateMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const mood = getCurrentMood();
+  const s = getCurrentStation();
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: liveTitles[s.id] || s.name,
+    artist: `${mood.name} · Distant Radio`
+  });
+  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, false); });
+  navigator.mediaSession.setActionHandler('pause', () => { if (playing) selectMood(activeMoodId); });
+  navigator.mediaSession.setActionHandler('nexttrack', () => nextInMood());
 }
 
 // ---- Saved Sheet Drawer ----
 function openSheet() {
+  androidVibrate(10);
   renderLikes();
   document.getElementById('sheetBackdrop').classList.add('open');
   document.getElementById('sheet').classList.add('open');
@@ -1343,12 +1009,14 @@ function saveLikes(arr) {
 }
 
 function likeCurrent() {
+  androidVibrate(14);
   const s = getCurrentStation();
   const now = new Date();
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-  const title = curTrackTitle || `${s.name} · ${dateStr} в ${timeStr}`;
-  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTrackTitle || s.name)}`;
+  const curTitle = liveTitles[s.id];
+  const title = curTitle || `${s.name} · ${dateStr} в ${timeStr}`;
+  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTitle || s.name)}`;
 
   const arr = getLikes();
   if (!arr.some(x => x.title === title)) {
@@ -1357,7 +1025,6 @@ function likeCurrent() {
   }
   const btn = document.getElementById('likeBtn');
   btn.classList.add('saved');
-  if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
   renderLikes();
   showToast('Сохранено в ♥');
   setTimeout(() => btn.classList.remove('saved'), 1200);
@@ -1408,17 +1075,15 @@ function renderLikes() {
 
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
-  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-  if (e.code === 'ArrowRight') { e.preventDefault(); stepWave(1); }
-  if (e.code === 'ArrowLeft')  { e.preventDefault(); stepWave(-1); }
+  if (e.code === 'Space') { e.preventDefault(); selectMood(activeMoodId); }
   if (e.code === 'Escape') closeSheet();
 });
 
-// Boot directly onto Peaceful Piano (88.4 MHz) and immediately attempt live broadcast
-activeIdx = 0;
-knobAngle = 0;
-renderDial(false);
+// Boot directly onto "Тихое пианино" (Peaceful Piano) + live scan all 4 moods in background
+renderUI();
 renderLikes();
+scanAllMoods();
+setInterval(scanAllMoods, 22000);
 startStream(false, false, true);
 </script>
 </body>
