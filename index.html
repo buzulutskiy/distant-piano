@@ -28,7 +28,7 @@
     --muted: #768e9f;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; margin: 0; }
+  html, body { height: 100%; margin: 0; overscroll-behavior: none; }
   body {
     min-height: 100dvh;
     background: radial-gradient(circle at 50% 18%, #14212e 0%, var(--bg) 68%);
@@ -202,6 +202,16 @@
     border-radius: 1px;
   }
   .tick.tall { height: 12px; background: #9db4c4; }
+  .station-dot {
+    position: absolute;
+    bottom: 0;
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: rgba(116, 211, 242, 0.26);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
   .needle {
     position: absolute;
     bottom: 0;
@@ -215,7 +225,6 @@
     transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
   }
-  .needle.dragging { transition: none; }
 
   .track-row {
     display: flex;
@@ -294,6 +303,7 @@
     justify-content: center;
     touch-action: none;
     user-select: none;
+    -webkit-user-select: none;
     cursor: grab;
   }
   .knob-shell:active { cursor: grabbing; }
@@ -310,7 +320,7 @@
     -webkit-mask: radial-gradient(farthest-side, transparent 84%, #000 85%);
     mask: radial-gradient(farthest-side, transparent 84%, #000 85%);
     opacity: 0.65;
-    transition: opacity 0.3s, filter 0.3s;
+    transition: opacity 0.3s;
     pointer-events: none;
   }
   .knob-shell.is-playing .knob-ticks {
@@ -336,7 +346,7 @@
       inset 0 2px 3px rgba(255, 255, 255, 0.12),
       inset 0 -5px 10px rgba(0, 0, 0, 0.7);
     transform: rotate(0deg);
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.25s;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.25s;
     pointer-events: none;
   }
   .knob-shell.is-playing .knob-rotor {
@@ -393,9 +403,7 @@
     transition: transform 0.12s ease, border-color 0.25s, box-shadow 0.25s, color 0.25s;
     pointer-events: none;
   }
-  .knob-shell.is-pressed .knob-core {
-    transform: scale(0.93);
-  }
+  .knob-shell.is-pressed .knob-core { transform: scale(0.93); }
   .knob-shell.is-playing .knob-core {
     border-color: rgba(116, 211, 242, 0.36);
     box-shadow:
@@ -403,27 +411,22 @@
       0 0 14px rgba(116, 211, 242, 0.22),
       inset 0 1px 2px rgba(255, 255, 255, 0.14);
   }
+  .knob-shell.awaiting-tap .knob-core {
+    border-color: rgba(116, 211, 242, 0.55);
+    animation: pulseCore 2s ease-in-out infinite;
+  }
+  @keyframes pulseCore {
+    0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 8px rgba(116,211,242,0.18); }
+    50%      { box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 22px rgba(116,211,242,0.48); }
+  }
   .knob-core svg {
     width: 20px;
     height: 20px;
     fill: currentColor;
   }
-  .knob-core svg.icon-play {
-    margin-left: 2px;
-  }
+  .knob-core svg.icon-play { margin-left: 2px; }
 
-  .station-dot {
-    position: absolute;
-    bottom: 0;
-    width: 3px;
-    height: 14px;
-    border-radius: 2px;
-    background: rgba(116, 211, 242, 0.26);
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-
-  /* Saved Drawer Sheet (hidden by default) */
+  /* Saved Drawer Sheet */
   .sheet-backdrop {
     position: absolute;
     inset: 0;
@@ -435,10 +438,7 @@
     transition: opacity 0.22s ease;
     z-index: 10;
   }
-  .sheet-backdrop.open {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
   .sheet {
     position: absolute;
     left: 0;
@@ -469,11 +469,7 @@
     color: var(--muted);
     font-weight: 600;
   }
-  .sheet-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .sheet-actions { display: flex; align-items: center; gap: 12px; }
   .link-btn {
     background: none;
     border: none;
@@ -580,7 +576,7 @@
   <header class="top">
     <div class="brand">Distant Radio</div>
     <div class="top-right">
-      <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Выкл</span></div>
+      <div class="signal"><span id="dot" class="dot"></span><span id="sigText">Поиск...</span></div>
       <button id="savedPill" class="saved-pill" onclick="openSheet()" aria-label="Сохранённые треки">
         <span>♥</span><span id="savedCount"></span>
       </button>
@@ -596,7 +592,7 @@
       </div>
     </div>
 
-    <div id="scaleWrap" class="scale-wrap" title="Кликни или проведи по шкале">
+    <div id="scaleWrap" class="scale-wrap" title="Кликни по шкале">
       <div id="ticks" class="ticks" aria-hidden="true"></div>
       <div id="needle" class="needle"></div>
     </div>
@@ -628,7 +624,6 @@
     </div>
   </section>
 
-  <!-- Slide-up drawer for saved tracks & hidden stations -->
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
   <aside id="sheet" class="sheet" aria-hidden="true">
     <div class="sheet-head">
@@ -667,23 +662,28 @@ const ALL_STATIONS = [
 
 const LS_LIKES  = 'distant_radio_likes_v2';
 const LS_HIDDEN = 'distant_radio_hidden_v2';
-const LS_STATE  = 'distant_radio_state_v2';
+
+// On iOS/iPadOS Safari, WebKit silences live CORS streams inside createMediaElementSource.
+// Using direct <audio> immediately on iOS avoids the 2.6s silence -> setTimeout -> NotAllowedError reset!
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const BASE_VOL = 0.85;
 let hiddenIds = [];
-let activeIdx = 0;
+let activeIdx = 0; // Always open directly on station #1 (Peaceful Piano 88.4 MHz)
 let playing = false;
+let awaitingAutoplayTap = false;
 let currentFade = 0.0;
 let driftPhase = 0.0;
 let curTrackTitle = '';
-let fallbackDirectMode = false;
+let fallbackDirectMode = IS_IOS;
 
 let audioEl = null;
 let directAudioEl = null;
-let usingDirectEl = false;
+let usingDirectEl = IS_IOS;
 let playGen = 0;
 
-// Web Audio DSP + Real-time Radio Tuning Synthesizer
+// Web Audio DSP (desktop) + Real-time Radio Tuning Synth (all devices)
 let ctx = null, srcNode = null, hpNode = null, lpNode = null, midNode = null, sigGain = null, analyser = null;
 let tuneNoiseGain = null, tuneNoiseFilter = null, tuneOsc = null, tuneOscGain = null, synthReady = false;
 
@@ -706,12 +706,6 @@ let dragTempIdx = 0;
 
 try {
   hiddenIds = JSON.parse(localStorage.getItem(LS_HIDDEN) || '[]');
-  const st = JSON.parse(localStorage.getItem(LS_STATE) || '{}');
-  if (st.stationId) {
-    const act = getActiveStations();
-    const found = act.findIndex(s => s.id === st.stationId);
-    if (found >= 0) activeIdx = found;
-  }
 } catch (e) {}
 
 function getActiveStations() {
@@ -726,12 +720,8 @@ function getCurrentStation() {
   return list[activeIdx];
 }
 
-function saveState() {
-  try {
-    const s = getCurrentStation();
-    localStorage.setItem(LS_STATE, JSON.stringify({ stationId: s.id }));
-    localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds));
-  } catch (e) {}
+function saveHidden() {
+  try { localStorage.setItem(LS_HIDDEN, JSON.stringify(hiddenIds)); } catch (e) {}
 }
 
 function showToast(msg) {
@@ -742,18 +732,17 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-// Build static ruler ticks + magnetic station markers
 function renderScaleMarkers() {
   const wrap = document.getElementById('scaleWrap');
   wrap.querySelectorAll('.station-dot').forEach(el => el.remove());
-  const list = getActiveStations();
-  list.forEach(s => {
+  getActiveStations().forEach(s => {
     const d = document.createElement('div');
     d.className = 'station-dot';
     d.style.left = freqToPercent(s.freq) + '%';
     wrap.appendChild(d);
   });
 }
+
 (function initTicks() {
   const ticks = document.getElementById('ticks');
   let html = '';
@@ -772,7 +761,7 @@ function animateFreqTo(targetFreq) {
   if (freqAnimRaf) cancelAnimationFrame(freqAnimRaf);
   const startF = displayedFreq;
   const startT = performance.now();
-  const dur = 340;
+  const dur = 320;
   function tick(now) {
     const p = Math.min(1, (now - startT) / dur);
     const ease = 1 - Math.pow(1 - p, 3);
@@ -787,6 +776,7 @@ function updateKnobVisualState() {
   const shell = document.getElementById('knobShell');
   const icon = document.getElementById('coreIcon');
   shell.classList.toggle('is-playing', playing);
+  shell.classList.toggle('awaiting-tap', awaitingAutoplayTap && !playing);
   if (playing) {
     icon.classList.remove('icon-play');
     icon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>';
@@ -825,12 +815,15 @@ function renderDial(animate) {
   updateKnobVisualState();
 }
 
-// ---- Haptics (iOS Safari Taptic Engine + Android Vibration) ----
+// ---- Haptics (Safe on iOS Safari 17.4+ Taptic Engine + Android) ----
 function triggerHaptic(ms) {
-  try {
-    const lbl = document.getElementById('hapticLabel');
-    if (lbl) lbl.click();
-  } catch (e) {}
+  // Never fire label.click() while actively dragging a finger on iOS (can cancel touch gesture)
+  if (!isDraggingKnob) {
+    try {
+      const lbl = document.getElementById('hapticLabel');
+      if (lbl) lbl.click();
+    } catch (e) {}
+  }
   if (navigator.vibrate) {
     try { navigator.vibrate(ms || 12); } catch (e) {}
   }
@@ -838,7 +831,6 @@ function triggerHaptic(ms) {
 
 // ---- Web Audio: Distant Transmitter DSP + Dynamic Analog Tuning Sound ----
 function ensureAudioContext() {
-  // Ensure iOS plays Web Audio feedback even when Silent Mode switch is on
   try {
     if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
       navigator.audioSession.type = 'playback';
@@ -911,29 +903,25 @@ function playPowerClick(on) {
   osc.stop(now + 0.052);
 }
 
-// Frequency-reactive detent click + radio static shift (warmer at 88 MHz -> brighter at 106 MHz)
 function playDetentTick(stationIdx, totalCount) {
   ensureAudioContext();
-  triggerHaptic(10);
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
   if (!ctx) return;
   const now = ctx.currentTime;
-  const norm = totalCount > 1 ? (stationIdx / (totalCount - 1)) : 0.5; // 0..1 across dial
+  const norm = totalCount > 1 ? (stationIdx / (totalCount - 1)) : 0.5;
 
-  // Tactile mechanical notch click pitched by dial position
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.type = 'triangle';
-  const startHz = 360 + norm * 320;
-  osc.frequency.setValueAtTime(startHz, now);
+  osc.frequency.setValueAtTime(360 + norm * 320, now);
   osc.frequency.exponentialRampToValueAtTime(125 + norm * 60, now + 0.032);
-  g.gain.setValueAtTime(0.14, now);
+  g.gain.setValueAtTime(0.15, now);
   g.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
   osc.connect(g);
   g.connect(ctx.destination);
   osc.start(now);
   osc.stop(now + 0.042);
 
-  // Dynamic radio static burst whose resonance moves with the frequency dial
   if (tuneNoiseGain && tuneNoiseFilter) {
     const centerFreq = 750 + norm * 1900;
     tuneNoiseFilter.frequency.cancelScheduledValues(now);
@@ -945,7 +933,6 @@ function playDetentTick(stationIdx, totalCount) {
     tuneNoiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
   }
 
-  // Subtle shortwave carrier chirp crossing the notch
   if (tuneOsc && tuneOscGain) {
     tuneOsc.frequency.cancelScheduledValues(now);
     tuneOsc.frequency.setValueAtTime(600 + norm * 900, now);
@@ -960,7 +947,7 @@ function playStationSearchSweep(dir, stationFreq) {
   ensureAudioContext();
   if (!ctx || !tuneNoiseGain || !tuneNoiseFilter || !tuneOsc || !tuneOscGain) return;
   const now = ctx.currentTime;
-  const dur = 0.58;
+  const dur = 0.56;
   const norm = Math.max(0, Math.min(1, ((stationFreq || 96) - 88) / 18));
 
   const fStart = dir >= 0 ? (750 + norm * 600) : (2600 - (1 - norm) * 500);
@@ -986,19 +973,9 @@ function playStationSearchSweep(dir, stationFreq) {
 
   tuneOscGain.gain.cancelScheduledValues(now);
   tuneOscGain.gain.setValueAtTime(0.0001, now);
-  tuneOscGain.gain.linearRampToValueAtTime(0.026, now + 0.12);
+  tuneOscGain.gain.linearRampToValueAtTime(0.024, now + 0.12);
   tuneOscGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.84);
   tuneOscGain.gain.setValueAtTime(0.0, now + dur);
-}
-
-function stopAudioElements() {
-  if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
-  for (const el of [audioEl, directAudioEl]) {
-    if (el) {
-      el.onerror = null;
-      try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {}
-    }
-  }
 }
 
 function getCorsAudioEl() {
@@ -1038,22 +1015,32 @@ function getDirectAudioEl() {
   return directAudioEl;
 }
 
-function startStream(forceDirect, useFallbackUrl, sweepDir) {
+function pauseAllAudio() {
+  if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
+  for (const el of [audioEl, directAudioEl]) {
+    if (el) {
+      el.onerror = null;
+      try { el.pause(); } catch (e) {}
+    }
+  }
+}
+
+function startStream(forceDirect, useFallbackUrl, sweepDir, isAutoAttempt) {
   const gen = ++playGen;
-  stopAudioElements();
+  if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
   ensureAudioContext();
   playing = true;
-  currentFade = 0.0;
+  awaitingAutoplayTap = false;
+  currentFade = IS_IOS ? BASE_VOL : 0.0;
 
   const s = getCurrentStation();
   const targetUrl = (useFallbackUrl && s.fallbackUrl) ? s.fallbackUrl : s.url;
-  saveState();
-  renderDial(!useFallbackUrl);
+  renderDial(!useFallbackUrl && !isAutoAttempt);
 
   document.getElementById('dot').className = 'dot tuning';
   document.getElementById('sigText').textContent = 'Поиск...';
   const tt = document.getElementById('trackTitle');
-  if (!useFallbackUrl) {
+  if (!useFallbackUrl && !isAutoAttempt) {
     curTrackTitle = '';
     tt.textContent = s.sub;
     tt.classList.add('dim');
@@ -1061,19 +1048,25 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
 
   const useDirect = Boolean(forceDirect || fallbackDirectMode);
   usingDirectEl = useDirect;
-  const el = useDirect ? getDirectAudioEl() : getCorsAudioEl();
-  el.volume = useDirect ? 0.0 : 1.0;
 
-  if (!useFallbackUrl && sweepDir !== 0) {
+  // Pause the inactive element only, never call removeAttribute('src')/load() on the active iOS element!
+  const otherEl = useDirect ? audioEl : directAudioEl;
+  if (otherEl) { otherEl.onerror = null; try { otherEl.pause(); } catch (e) {} }
+
+  const el = useDirect ? getDirectAudioEl() : getCorsAudioEl();
+  if (!IS_IOS) el.volume = useDirect ? 0.0 : 1.0;
+
+  if (!useFallbackUrl && !isAutoAttempt && sweepDir !== 0) {
     playStationSearchSweep(sweepDir || 1, s.freq);
   }
 
   el.onerror = () => {
     if (gen !== playGen || !playing) return;
     if (!useDirect) {
-      startStream(true, useFallbackUrl, 0);
+      fallbackDirectMode = true;
+      startStream(true, useFallbackUrl, 0, false);
     } else if (!useFallbackUrl && s.fallbackUrl) {
-      startStream(true, true, 0);
+      startStream(true, true, 0, false);
     } else {
       document.getElementById('dot').className = 'dot';
       document.getElementById('sigText').textContent = 'Нет сигнала';
@@ -1081,50 +1074,92 @@ function startStream(forceDirect, useFallbackUrl, sweepDir) {
   };
 
   el.src = targetUrl;
-  el.play().then(() => {
-    if (gen !== playGen || !playing) return;
-    document.getElementById('dot').className = 'dot on';
-    document.getElementById('sigText').textContent = 'В эфире';
-    tt.classList.remove('dim');
-    updateMediaSession();
-    if (!useDirect && analyser) {
-      silenceCheckTimer = setTimeout(() => {
-        if (gen !== playGen || !playing || !analyser) return;
-        const buf = new Uint8Array(analyser.fftSize);
-        analyser.getByteTimeDomainData(buf);
-        let peak = 0;
-        for (let i = 0; i < buf.length; i++) {
-          const d = Math.abs(buf[i] - 128);
-          if (d > peak) peak = d;
-        }
-        if (peak < 1) {
-          fallbackDirectMode = true;
-          startStream(true, useFallbackUrl, 0);
-        }
-      }, 2600);
-    }
-  }).catch((err) => {
-    if (gen !== playGen || !playing) return;
-    if (err && err.name === 'AbortError') return;
-    if (!useDirect) {
-      startStream(true, useFallbackUrl, 0);
-    } else if (!useFallbackUrl && s.fallbackUrl) {
-      startStream(true, true, 0);
-    } else {
-      playing = false;
+  const playPromise = el.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise.then(() => {
+      if (gen !== playGen || !playing) return;
+      awaitingAutoplayTap = false;
       updateKnobVisualState();
-      document.getElementById('dot').className = 'dot';
-      document.getElementById('sigText').textContent = 'Выкл';
-    }
-  });
+      document.getElementById('dot').className = 'dot on';
+      document.getElementById('sigText').textContent = 'В эфире';
+      tt.classList.remove('dim');
+      updateMediaSession();
+
+      // Desktop-only silence detector (never needed on iOS since iOS uses directAudioEl cleanly)
+      if (!IS_IOS && !useDirect && analyser) {
+        silenceCheckTimer = setTimeout(() => {
+          if (gen !== playGen || !playing || !analyser) return;
+          const buf = new Uint8Array(analyser.fftSize);
+          analyser.getByteTimeDomainData(buf);
+          let peak = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const d = Math.abs(buf[i] - 128);
+            if (d > peak) peak = d;
+          }
+          if (peak < 1) {
+            fallbackDirectMode = true;
+            startStream(true, useFallbackUrl, 0, false);
+          }
+        }, 2600);
+      }
+    }).catch((err) => {
+      if (gen !== playGen || !playing) return;
+      if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'NotAllowedError') {
+        // Browser autoplay policy blocked initial load: wait for any single tap anywhere
+        playing = false;
+        awaitingAutoplayTap = true;
+        updateKnobVisualState();
+        document.getElementById('dot').className = 'dot';
+        document.getElementById('sigText').textContent = 'Нажми ▶';
+        armFirstTapAutoStart();
+        return;
+      }
+      if (!useDirect) {
+        fallbackDirectMode = true;
+        startStream(true, useFallbackUrl, 0, false);
+      } else if (!useFallbackUrl && s.fallbackUrl) {
+        startStream(true, true, 0, false);
+      } else {
+        document.getElementById('dot').className = 'dot';
+        document.getElementById('sigText').textContent = 'Нет сигнала';
+      }
+    });
+  }
 
   fetchLiveTrackTitle();
   if (metaTimer) clearInterval(metaTimer);
   metaTimer = setInterval(fetchLiveTrackTitle, 12000);
 }
 
-// Smooth volume fade + dynamic muffle while turning + subtle distant transmitter drift
+// If iOS blocks unmuted autoplay on cold open, start Peaceful Piano on the very first touch anywhere
+let firstTapArmed = false;
+function armFirstTapAutoStart() {
+  if (firstTapArmed) return;
+  firstTapArmed = true;
+  const wake = (e) => {
+    if (!awaitingAutoplayTap || playing) { cleanup(); return; }
+    // Don't hijack the saved sheet or dislike button
+    if (e.target && e.target.closest && e.target.closest('.saved-pill, .sheet, .act-btn, #knobShell, #scaleWrap')) {
+      cleanup();
+      return;
+    }
+    cleanup();
+    playPowerClick(true);
+    startStream(false, false, 1, false);
+  };
+  const cleanup = () => {
+    firstTapArmed = false;
+    document.removeEventListener('touchend', wake, true);
+    document.removeEventListener('click', wake, true);
+  };
+  document.addEventListener('touchend', wake, true);
+  document.addEventListener('click', wake, true);
+}
+
+// Smooth desktop volume fade + dynamic muffle while turning + subtle distant transmitter drift
 setInterval(() => {
+  if (IS_IOS) return; // On iOS, <audio>.volume is read-only and directAudioEl stays clean
   const target = (playing && !isDraggingKnob) ? BASE_VOL : (playing && isDraggingKnob ? BASE_VOL * 0.14 : 0.0);
   const step = 0.032;
   if (Math.abs(currentFade - target) <= step) currentFade = target;
@@ -1139,7 +1174,6 @@ setInterval(() => {
   if (!usingDirectEl && sigGain && ctx) {
     sigGain.gain.setTargetAtTime(g, ctx.currentTime, 0.04);
     if (lpNode) {
-      // Muffle music like going off-station while turning, open back up when locked on
       lpNode.frequency.setTargetAtTime(isDraggingKnob ? 680 : 2400, ctx.currentTime, 0.06);
     }
   } else if (usingDirectEl && directAudioEl) {
@@ -1147,7 +1181,7 @@ setInterval(() => {
   }
 }, 35);
 
-// ---- Unified Rotary Push-Encoder (Tap = Play/Pause, Drag/Wheel = Tune) ----
+// ---- Unified Rotary Push-Encoder (Tap = Play/Pause, Drag/Wheel = Magnetic Snap Tune) ----
 const knobShell = document.getElementById('knobShell');
 const knobRotor = document.getElementById('knobRotor');
 const needleEl  = document.getElementById('needle');
@@ -1185,7 +1219,7 @@ function onKnobMove(e) {
   const dist = Math.hypot(pt.x - downClientX, pt.y - downClientY);
 
   if (!isDraggingKnob) {
-    if (dist < 9) return;
+    if (dist < 10) return;
     isDraggingKnob = true;
     knobShell.classList.remove('is-pressed');
     knobRotor.classList.add('dragging');
@@ -1208,7 +1242,6 @@ function onKnobMove(e) {
   const rFromCenter = Math.hypot(pt.x - (rect.left + rect.width / 2), pt.y - (rect.top + rect.height / 2));
   if (rFromCenter < 34) delta = dx * 1.4;
 
-  // Magnetic stepped detent: subtle tension until threshold, then crisp snap to next station
   const snapThreshold = 22;
   const detentAngle = 30;
   dragAccum += delta;
@@ -1230,7 +1263,6 @@ function onKnobMove(e) {
     snapped = true;
   }
 
-  // Slight magnetic rubber-band tension inside the current notch
   const tension = (dragAccum / snapThreshold) * 6;
   knobRotor.style.transform = `rotate(${knobAngle + tension}deg)`;
 
@@ -1255,27 +1287,21 @@ function onKnobUp() {
 
   isDraggingKnob = false;
   knobRotor.classList.remove('dragging');
-  // Snap cleanly to the exact magnetic detent angle
   knobRotor.style.transform = `rotate(${knobAngle}deg)`;
+  triggerHaptic(14); // Crisp iOS Taptic lock-in on release!
+
   const changed = dragTempIdx !== activeIdx;
   const dir = dragTempIdx >= activeIdx ? 1 : -1;
   activeIdx = dragTempIdx;
   if (changed) {
     curTrackTitle = '';
-    saveState();
     renderDial(true);
-    if (playing) {
-      startStream(false, false, dir);
-    } else {
-      playStationSearchSweep(dir, getCurrentStation().freq);
-      fetchLiveTrackTitle();
-      document.getElementById('dot').className = 'dot';
-      document.getElementById('sigText').textContent = 'Выкл';
-    }
+    // Turning the knob on a cold/paused radio also tunes straight into the selected station!
+    startStream(false, false, dir, false);
   } else {
     renderDial(true);
     document.getElementById('dot').className = playing ? 'dot on' : 'dot';
-    document.getElementById('sigText').textContent = playing ? 'В эфире' : 'Выкл';
+    document.getElementById('sigText').textContent = playing ? 'В эфире' : (awaitingAutoplayTap ? 'Нажми ▶' : 'Выкл');
   }
 }
 
@@ -1302,7 +1328,7 @@ knobShell.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowLeft')  { e.preventDefault(); stepWave(-1); }
 });
 
-// Click directly on frequency scale to jump to nearest station
+// Click directly on frequency scale to snap to nearest station
 document.getElementById('scaleWrap').addEventListener('click', (e) => {
   const rect = e.currentTarget.getBoundingClientRect();
   const pct = ((e.clientX - rect.left) / rect.width) * 100;
@@ -1312,16 +1338,14 @@ document.getElementById('scaleWrap').addEventListener('click', (e) => {
     const d = Math.abs(freqToPercent(s.freq) - pct);
     if (d < bestDist) { bestDist = d; bestI = i; }
   });
-  if (bestI !== activeIdx) {
-    const dir = bestI > activeIdx ? 1 : -1;
+  if (bestI !== activeIdx || !playing) {
+    const dir = bestI >= activeIdx ? 1 : -1;
     knobAngle += (bestI - activeIdx) * 30;
     activeIdx = bestI;
     curTrackTitle = '';
-    saveState();
     renderDial(true);
     triggerHaptic(12);
-    if (playing) startStream(false, false, dir);
-    else { playStationSearchSweep(dir, getCurrentStation().freq); fetchLiveTrackTitle(); }
+    startStream(false, false, dir, false);
   }
 });
 
@@ -1370,7 +1394,7 @@ function updateMediaSession() {
     title: curTrackTitle || s.name,
     artist: `${s.freq.toFixed(1)} MHz · Distant Radio`
   });
-  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, 1); });
+  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, 1, false); });
   navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
   navigator.mediaSession.setActionHandler('nexttrack', () => stepWave(1));
   navigator.mediaSession.setActionHandler('previoustrack', () => stepWave(-1));
@@ -1379,15 +1403,20 @@ function updateMediaSession() {
 function togglePlay() {
   if (!playing) {
     playPowerClick(true);
-    startStream(false, false, 1);
+    startStream(false, false, 1, false);
   } else {
     playPowerClick(false);
     playing = false;
+    awaitingAutoplayTap = false;
     if (metaTimer) { clearInterval(metaTimer); metaTimer = null; }
     updateKnobVisualState();
     document.getElementById('dot').className = 'dot';
     document.getElementById('sigText').textContent = 'Выкл';
-    setTimeout(() => { if (!playing) stopAudioElements(); }, 800);
+    if (IS_IOS) {
+      pauseAllAudio();
+    } else {
+      setTimeout(() => { if (!playing) pauseAllAudio(); }, 700);
+    }
   }
 }
 
@@ -1396,15 +1425,10 @@ function stepWave(delta) {
   activeIdx = (activeIdx + delta + list.length) % list.length;
   knobAngle += delta * 30;
   curTrackTitle = '';
-  saveState();
   renderDial(true);
   playDetentTick(activeIdx, list.length);
-  if (playing) {
-    startStream(false, false, delta);
-  } else {
-    playStationSearchSweep(delta, getCurrentStation().freq);
-    fetchLiveTrackTitle();
-  }
+  triggerHaptic(12);
+  startStream(false, false, delta, false);
 }
 
 function dislikeStation() {
@@ -1418,16 +1442,17 @@ function dislikeStation() {
   if (activeIdx >= list.length - 1) activeIdx = 0;
   knobAngle += 30;
   curTrackTitle = '';
-  saveState();
+  saveHidden();
   renderDial(true);
+  triggerHaptic(14);
   showToast(`Станция «${s.name}» скрыта`);
-  if (playing) startStream(false, false, 1);
+  if (playing) startStream(false, false, 1, false);
   else fetchLiveTrackTitle();
 }
 
 function restoreHidden() {
   hiddenIds = [];
-  saveState();
+  saveHidden();
   renderDial(false);
   showToast('Все станции возвращены');
 }
@@ -1516,7 +1541,6 @@ function renderLikes() {
   }).join('');
 }
 
-// Desktop global shortcuts (Space = Play/Pause, Arrows = Tune)
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
@@ -1525,10 +1549,12 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') closeSheet();
 });
 
-knobAngle = activeIdx * 30;
+// Boot directly onto Peaceful Piano (88.4 MHz) and immediately attempt live broadcast
+activeIdx = 0;
+knobAngle = 0;
 renderDial(false);
 renderLikes();
-fetchLiveTrackTitle();
+startStream(false, false, 0, true);
 </script>
 </body>
 </html>
