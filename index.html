@@ -21,7 +21,7 @@
     --line-soft: rgba(255, 255, 255, 0.05);
     --accent: #74d3f2;
     --accent-soft: rgba(116, 211, 242, 0.11);
-    --accent-border: rgba(116, 211, 242, 0.32);
+    --accent-border: rgba(116, 211, 242, 0.34);
     --amber: #f2be54;
     --rose: #f27b90;
     --text: #eaf2f7;
@@ -30,15 +30,16 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; overscroll-behavior: none; }
   body {
-    min-height: 100dvh;
-    background: radial-gradient(circle at 50% 15%, #14212e 0%, var(--bg) 68%);
+    height: 100dvh;
+    background: radial-gradient(circle at 50% 12%, #14212e 0%, var(--bg) 68%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-             max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+             max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow: hidden;
   }
 
   /* Native invisible iOS switch kept at true native size for real Taptic Engine haptics */
@@ -57,11 +58,12 @@
   .radio {
     position: relative;
     width: 100%;
-    max-width: 400px;
+    max-width: 410px;
+    height: min(100%, 760px);
     background: var(--card);
     border: 1px solid rgba(116, 211, 242, 0.22);
     border-radius: 26px;
-    padding: 20px 18px 20px;
+    padding: 18px 16px 12px;
     box-shadow:
       0 32px 84px rgba(0, 0, 0, 0.72),
       inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -72,13 +74,15 @@
     overflow: hidden;
   }
 
-  /* Top quiet status strip */
+  /* Pinned top status strip */
   .top {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    padding: 0 2px;
   }
   .brand {
     font-size: 11px;
@@ -140,13 +144,14 @@
     background: rgba(242, 123, 144, 0.08);
   }
 
-  /* Now Playing recessed OLED card */
+  /* Pinned Now Playing recessed OLED display */
   .now-card {
+    flex-shrink: 0;
     background: var(--screen);
     border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 15px 15px 14px;
-    margin-bottom: 14px;
+    padding: 14px 14px 13px;
+    margin-bottom: 12px;
     box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
   }
   .now-top {
@@ -174,11 +179,12 @@
     overflow: hidden;
     transition: opacity 0.2s;
   }
-  .now-title.dim { opacity: 0.5; }
+  .now-title.dim { opacity: 0.52; }
   .now-sub {
     margin-top: 6px;
     font-size: 11px;
-    color: var(--muted);
+    color: var(--accent);
+    opacity: 0.85;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -195,8 +201,8 @@
     border: 1px solid var(--line);
     color: var(--muted);
     border-radius: 11px;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     font-size: 14px;
     cursor: pointer;
     display: inline-flex;
@@ -217,79 +223,102 @@
     border-color: var(--rose);
     color: #fff;
   }
-  .act-btn.swap:hover {
-    color: var(--accent);
-    border-color: var(--accent-border);
-  }
   .act-btn.dislike:hover {
     background: rgba(255, 110, 110, 0.13);
     border-color: rgba(255, 110, 110, 0.32);
     color: #ffa3a3;
   }
 
-  /* Mood Preset Buttons (each is a direct <label for="hapticSwitch"> for native iOS Taptic Engine) */
-  .moods {
+  /* Scrollable list of all 12 stations */
+  .stations-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
+    padding: 2px 2px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.14) transparent;
   }
-  .mood-btn {
+  .stations-scroll::-webkit-scrollbar { width: 4px; }
+  .stations-scroll::-webkit-scrollbar-track { background: transparent; }
+  .stations-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+  }
+
+  .station-btn {
+    flex-shrink: 0;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 15px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.032);
+    padding: 13px 14px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--line);
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   }
-  .mood-btn:active { transform: scale(0.98); }
-  .mood-btn.active {
+  .station-btn:active { transform: scale(0.985); }
+  .station-btn.active {
     background: var(--accent-soft);
     border-color: var(--accent-border);
-    box-shadow: 0 0 24px rgba(116, 211, 242, 0.09);
+    box-shadow: 0 0 22px rgba(116, 211, 242, 0.09);
   }
-  .mood-btn.awaiting {
-    border-color: rgba(116, 211, 242, 0.52);
+  .station-btn.awaiting {
+    border-color: rgba(116, 211, 242, 0.55);
     animation: pulseCard 2.2s ease-in-out infinite;
   }
   @keyframes pulseCard {
     0%, 100% { box-shadow: 0 0 0 rgba(116,211,242,0.0); }
-    50%      { box-shadow: 0 0 22px rgba(116,211,242,0.22); }
+    50%      { box-shadow: 0 0 20px rgba(116,211,242,0.22); }
   }
 
-  .mood-left { min-width: 0; flex: 1; }
-  .mood-name {
-    font-size: 15px;
+  .st-left { min-width: 0; flex: 1; }
+  .st-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .st-name {
+    font-size: 14.5px;
     font-weight: 550;
     color: var(--text);
     line-height: 1.25;
   }
-  .mood-btn.active .mood-name { color: #fff; }
-  .mood-desc {
+  .station-btn.active .st-name { color: #fff; }
+  .st-tag {
+    font-size: 10.5px;
+    color: var(--muted);
+    opacity: 0.72;
+    white-space: nowrap;
+  }
+  .st-desc {
     margin-top: 3px;
     font-size: 12px;
     color: var(--muted);
-    line-height: 1.3;
+    line-height: 1.35;
   }
-  .mood-live {
+  .st-live {
     margin-top: 5px;
     font-size: 11px;
-    color: rgba(116, 211, 242, 0.78);
+    color: rgba(116, 211, 242, 0.82);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .mood-btn:not(.active) .mood-live {
-    color: rgba(154, 178, 194, 0.65);
+  .station-btn:not(.active) .st-live {
+    color: rgba(154, 178, 194, 0.62);
   }
 
-  .mood-state {
+  .st-state {
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -301,19 +330,18 @@
     border: 1px solid var(--line);
     color: var(--muted);
   }
-  .mood-btn.active .mood-state {
+  .station-btn.active .st-state {
     background: rgba(116, 211, 242, 0.16);
     border-color: rgba(116, 211, 242, 0.42);
     color: var(--accent);
   }
-  .mood-state svg {
+  .st-state svg {
     width: 12px;
     height: 12px;
     fill: currentColor;
   }
-  .mood-state svg.icon-play { margin-left: 1px; }
+  .st-state svg.icon-play { margin-left: 1px; }
 
-  /* Subtle animated live equalizer bars when playing */
   .eq {
     display: inline-flex;
     align-items: flex-end;
@@ -473,7 +501,7 @@
 </style>
 </head>
 <body>
-<!-- Native iOS switch wired directly to all preset labels for genuine Taptic Engine feedback -->
+<!-- Native iOS switch wired directly to all station labels for genuine Taptic Engine feedback -->
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
 
 <main class="radio">
@@ -491,18 +519,17 @@
     <div class="now-top">
       <div class="now-info">
         <div class="now-lbl">В эфире</div>
-        <div id="nowTitle" class="now-title">Минималистичное пианино</div>
+        <div id="nowTitle" class="now-title">Минималистичное медленное фортепиано</div>
         <div id="nowSub" class="now-sub">Тихое пианино · Peaceful Piano</div>
       </div>
       <div class="icon-actions">
         <label id="likeBtn" for="hapticSwitch" class="act-btn like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить трек" aria-label="Нравится">♥</label>
-        <label id="swapBtn" for="hapticSwitch" class="act-btn swap" role="button" tabindex="0" onclick="nextInMood()" title="Другая волна в этом настроении" aria-label="Другая волна">↻</label>
         <label id="dislikeBtn" for="hapticSwitch" class="act-btn dislike" role="button" tabindex="0" onclick="dislikeStation()" title="Убрать эту станцию" aria-label="Скрыть станцию">✕</label>
       </div>
     </div>
   </section>
 
-  <section id="moodsList" class="moods"></section>
+  <section id="stationsList" class="stations-scroll"></section>
 
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
   <aside id="sheet" class="sheet" aria-hidden="true">
@@ -522,46 +549,104 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const MOODS = [
+const ALL_STATIONS = [
   {
-    id: 'piano',
-    name: 'Тихое пианино',
-    desc: 'Минимализм, мягкое фортепиано для фокуса',
-    stations: [
-      { id: 'peaceful_piano', name: 'Peaceful Piano', url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3', orb: 'us.peacefulpiano' },
-      { id: 'solo_piano',     name: 'Solo Piano',     url: 'https://pianosolo.streamguys1.com/live',                          orb: 'us.solopiano' },
-      { id: 'classic_piano',  name: 'Classic Piano',  url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',                 orb: 'fr.allzicclassicpiano' },
-      { id: 'klassik_piano',  name: 'Klassik Piano',  url: 'https://stream.klassikradio.de/piano/mp3-192',                    orb: 'de.klassikpiano' }
-    ]
+    id: 'peaceful_piano',
+    title: 'Тихое пианино',
+    source: 'Peaceful Piano',
+    desc: 'Минималистичное медленное фортепиано без слов — мягкий фон для фокуса',
+    url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
+    orb: 'us.peacefulpiano'
   },
   {
-    id: 'baroque',
-    name: 'Бах и барокко',
-    desc: 'Клавир, стройная геометрия, без слов',
-    stations: [
-      { id: 'pure_bach',      name: 'Pure Bach',      url: 'https://stream.klassikradio.de/purebach/mp3-192',                 orb: 'de.klassikpurebach' },
-      { id: 'ottos_baroque',  name: "Otto's Baroque", url: 'https://strm112.1.fm/baroque_mobile_mp3',                         orb: 'ch.1fmottosbaroquemusicradio' },
-      { id: 'klassik_barock', name: 'Klassik Barock', url: 'https://stream.klassikradio.de/barock/mp3-192',                   orb: 'de.klassikbarock' }
-    ]
+    id: 'solo_piano',
+    title: 'Сольный рояль',
+    source: 'Solo Piano',
+    desc: 'Живые сольные пьесы, неоклассика и тёплые современные импровизации',
+    url: 'https://pianosolo.streamguys1.com/live',
+    orb: 'us.solopiano'
   },
   {
-    id: 'calm_classic',
-    name: 'Спокойная классика',
-    desc: 'Тёплый камерный звук без суеты',
-    stations: [
-      { id: 'yc_relax',       name: 'YourClassical Relax', url: 'https://relax.stream.publicradio.org/relax.mp3',             orb: 'us.relax' },
-      { id: 'swiss_classic',  name: 'Radio Swiss Classic', url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',                 orb: 'ch.radioswissclassic' }
-    ]
+    id: 'classic_piano',
+    title: 'Французское фортепиано',
+    source: 'Classic Piano',
+    desc: 'Романтики и импрессионизм: Шопен, Дебюсси, Сати и Равель на рояле',
+    url: 'https://allzic47.ice.infomaniak.ch/allzic47.mp3',
+    orb: 'fr.allzicclassicpiano'
   },
   {
-    id: 'ambient',
-    name: 'Космос и пустота',
-    desc: 'Глубокий эмбиент, растворение в фоне',
-    stations: [
-      { id: 'ambient_pill',     name: 'Ambient Sleeping Pill', url: 'https://radio.stereoscenic.com/asp-h',                   orb: 'us.ambientsleepingpill' },
-      { id: 'somafm_drone',     name: 'Drone Zone',            url: 'https://ice1.somafm.com/dronezone-128-mp3',              fallbackUrl: 'https://ice4.somafm.com/dronezone-128-mp3',    somaJson: 'https://somafm.com/songs/dronezone.json' },
-      { id: 'somafm_deepspace', name: 'Deep Space One',        url: 'https://ice1.somafm.com/deepspaceone-128-mp3',           fallbackUrl: 'https://ice4.somafm.com/deepspaceone-128-mp3', somaJson: 'https://somafm.com/songs/deepspaceone.json' }
-    ]
+    id: 'klassik_piano',
+    title: 'Классическое пианино',
+    source: 'Klassik Piano',
+    desc: 'Известные фортепианные произведения и спокойная киномузыка',
+    url: 'https://stream.klassikradio.de/piano/mp3-192',
+    orb: 'de.klassikpiano'
+  },
+  {
+    id: 'pure_bach',
+    title: 'Чистый Бах',
+    source: 'Pure Bach',
+    desc: 'Только Иоганн Себастьян Бах: клавир, виолончель и камерные сюиты',
+    url: 'https://stream.klassikradio.de/purebach/mp3-192',
+    orb: 'de.klassikpurebach'
+  },
+  {
+    id: 'ottos_baroque',
+    title: 'Камерное барокко',
+    source: "Otto's Baroque",
+    desc: 'Вивальди, Гендель и клавесин — ровный, стройный ритм для работы',
+    url: 'https://strm112.1.fm/baroque_mobile_mp3',
+    orb: 'ch.1fmottosbaroquemusicradio'
+  },
+  {
+    id: 'klassik_barock',
+    title: 'Барочный оркестр',
+    source: 'Klassik Barock',
+    desc: 'Барочные оркестры, струнные и духовые в академическом звучании',
+    url: 'https://stream.klassikradio.de/barock/mp3-192',
+    orb: 'de.klassikbarock'
+  },
+  {
+    id: 'yc_relax',
+    title: 'Вечерняя классика',
+    source: 'YourClassical Relax',
+    desc: 'Неспешная оркестровая и камерная музыка, снимающая напряжение',
+    url: 'https://relax.stream.publicradio.org/relax.mp3',
+    orb: 'us.relax'
+  },
+  {
+    id: 'swiss_classic',
+    title: 'Швейцарская классика',
+    source: 'Radio Swiss Classic',
+    desc: 'Академическая классика без рекламы, дикторов и резких перепадов',
+    url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',
+    orb: 'ch.radioswissclassic'
+  },
+  {
+    id: 'ambient_pill',
+    title: 'Ночной эмбиент',
+    source: 'Ambient Sleeping Pill',
+    desc: 'Максимально тихие, почти невесомые звуковые полотна без ритма',
+    url: 'https://radio.stereoscenic.com/asp-h',
+    orb: 'us.ambientsleepingpill'
+  },
+  {
+    id: 'somafm_drone',
+    title: 'Далёкий эфир',
+    source: 'Drone Zone',
+    desc: 'Глубокий атмосферный дрон и текстуры в духе одиноких прогулок',
+    url: 'https://ice1.somafm.com/dronezone-128-mp3',
+    fallbackUrl: 'https://ice4.somafm.com/dronezone-128-mp3',
+    somaJson: 'https://somafm.com/songs/dronezone.json'
+  },
+  {
+    id: 'somafm_deepspace',
+    title: 'Глубокий космос',
+    source: 'Deep Space One',
+    desc: 'Тёмный космический эмбиент — медленный, просторный, гипнотический',
+    url: 'https://ice1.somafm.com/deepspaceone-128-mp3',
+    fallbackUrl: 'https://ice4.somafm.com/deepspaceone-128-mp3',
+    somaJson: 'https://somafm.com/songs/deepspaceone.json'
   }
 ];
 
@@ -573,10 +658,7 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
 
 const BASE_VOL = 0.85;
 let hiddenIds = [];
-let activeMoodId = 'piano';
-// Per-mood selected station index
-const moodStationIdx = { piano: 0, baroque: 0, calm_classic: 0, ambient: 0 };
-// Live scanned titles cache: stationId -> string
+let activeId = 'peaceful_piano';
 const liveTitles = {};
 
 let playing = false;
@@ -605,29 +687,17 @@ try {
   hiddenIds = JSON.parse(localStorage.getItem(LS_HIDDEN) || '[]');
 } catch (e) {}
 
-function getMoodById(id) {
-  return MOODS.find(m => m.id === id) || MOODS[0];
-}
-
-function getMoodStations(mood) {
-  const list = mood.stations.filter(s => !hiddenIds.includes(s.id));
-  return list.length ? list : [mood.stations[0]];
-}
-
-function getCurrentStationForMood(mood) {
-  const list = getMoodStations(mood);
-  let idx = moodStationIdx[mood.id] || 0;
-  if (idx >= list.length) idx = 0;
-  moodStationIdx[mood.id] = idx;
-  return list[idx];
-}
-
-function getCurrentMood() {
-  return getMoodById(activeMoodId);
+function getVisibleStations() {
+  const list = ALL_STATIONS.filter(s => !hiddenIds.includes(s.id));
+  return list.length ? list : [ALL_STATIONS[0]];
 }
 
 function getCurrentStation() {
-  return getCurrentStationForMood(getCurrentMood());
+  const list = getVisibleStations();
+  const found = list.find(s => s.id === activeId);
+  if (found) return found;
+  activeId = list[0].id;
+  return list[0];
 }
 
 function saveHidden() {
@@ -648,7 +718,7 @@ function androidVibrate(ms) {
   }
 }
 
-// ---- Live Track Scanner (scans what is playing across all moods in real time) ----
+// ---- Live Track Scanner for all visible stations ----
 async function fetchStationTitle(s) {
   try {
     if (s.somaJson) {
@@ -675,53 +745,57 @@ async function fetchStationTitle(s) {
   return '';
 }
 
-async function scanAllMoods() {
-  const targets = MOODS.map(m => getCurrentStationForMood(m));
-  await Promise.all(targets.map(s => fetchStationTitle(s)));
+async function scanAllStations() {
+  const list = getVisibleStations();
+  await Promise.all(list.map(s => fetchStationTitle(s)));
   renderUI();
   if (playing) updateMediaSession();
 }
 
 // ---- Render UI ----
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function renderUI() {
-  const mood = getCurrentMood();
-  const s = getCurrentStation();
-  const moodList = getMoodStations(mood);
-  const title = liveTitles[s.id];
+  const list = getVisibleStations();
+  const cur = getCurrentStation();
+  const title = liveTitles[cur.id];
 
   const nt = document.getElementById('nowTitle');
-  nt.textContent = title || mood.desc;
+  nt.textContent = title || cur.desc;
   nt.classList.toggle('dim', !title && !playing);
+  document.getElementById('nowSub').textContent = `${cur.title} · ${cur.source}`;
 
-  const countSuffix = moodList.length > 1 ? ` · ${(moodStationIdx[mood.id] || 0) + 1}/${moodList.length}` : '';
-  document.getElementById('nowSub').textContent = `${mood.name} · ${s.name}${countSuffix}`;
-  document.getElementById('swapBtn').style.display = moodList.length > 1 ? 'inline-flex' : 'none';
+  const scrollEl = document.getElementById('stationsList');
+  const prevScroll = scrollEl.scrollTop;
 
-  const container = document.getElementById('moodsList');
-  container.innerHTML = MOODS.map(m => {
-    const isAct = m.id === activeMoodId;
+  scrollEl.innerHTML = list.map(s => {
+    const isAct = s.id === cur.id;
     const isPlay = isAct && playing;
     const isWait = isAct && awaitingAutoplayTap && !playing;
-    const ms = getCurrentStationForMood(m);
-    const live = liveTitles[ms.id];
+    const live = liveTitles[s.id];
 
     const stateIcon = isPlay
       ? `<span class="eq"><i></i><i></i><i></i></span>`
       : `<svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
 
-    const liveHtml = live
-      ? `<div class="mood-live">♫ ${live.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`
-      : '';
+    const liveHtml = live ? `<div class="st-live">♫ ${escapeHtml(live)}</div>` : '';
 
-    return `<label for="hapticSwitch" class="mood-btn ${isAct ? 'active' : ''} ${isWait ? 'awaiting' : ''}" role="button" tabindex="0" onclick="selectMood('${m.id}')">
-      <div class="mood-left">
-        <div class="mood-name">${m.name}</div>
-        <div class="mood-desc">${m.desc}</div>
+    return `<label for="hapticSwitch" class="station-btn ${isAct ? 'active' : ''} ${isWait ? 'awaiting' : ''}" role="button" tabindex="0" onclick="selectStation('${s.id}')">
+      <div class="st-left">
+        <div class="st-head">
+          <div class="st-name">${escapeHtml(s.title)}</div>
+          <div class="st-tag">${escapeHtml(s.source)}</div>
+        </div>
+        <div class="st-desc">${escapeHtml(s.desc)}</div>
         ${liveHtml}
       </div>
-      <div class="mood-state">${stateIcon}</div>
+      <div class="st-state">${stateIcon}</div>
     </label>`;
   }).join('');
+
+  scrollEl.scrollTop = prevScroll;
 
   const hb = document.getElementById('hiddenBar');
   if (hiddenIds.length > 0) {
@@ -732,7 +806,7 @@ function renderUI() {
   }
 }
 
-// ---- Audio Engine (Rock-solid single element on iOS, Distant EQ on Desktop) ----
+// ---- Audio Engine (Rock-solid single element on iOS + Auto-Reconnect Watchdog) ----
 function ensureDesktopAudioContext() {
   if (IS_IOS) return;
   if (!ctx) {
@@ -797,7 +871,7 @@ function getActiveAudioEl() {
   return usingDirectEl ? directAudioEl : audioEl;
 }
 
-function scheduleReconnect(gen, reason) {
+function scheduleReconnect(gen) {
   if (gen !== playGen || !playing || userPaused) return;
   if (reconnectTimer) return;
   reconnectAttempts++;
@@ -809,20 +883,11 @@ function scheduleReconnect(gen, reason) {
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     if (gen !== playGen || !playing || userPaused) return;
-    // After 3 failed reconnects on the same stream, try fallbackUrl or next station in the same mood
     if (reconnectAttempts === 2 && s.fallbackUrl) {
       startStream(usingDirectEl, true, false, true);
     } else if (reconnectAttempts >= 4) {
-      const mood = getCurrentMood();
-      const list = getMoodStations(mood);
-      if (list.length > 1) {
-        moodStationIdx[mood.id] = ((moodStationIdx[mood.id] || 0) + 1) % list.length;
-        reconnectAttempts = 0;
-        startStream(usingDirectEl, false, false, true);
-      } else {
-        reconnectAttempts = 0;
-        startStream(usingDirectEl, false, false, true);
-      }
+      reconnectAttempts = 0;
+      startStream(usingDirectEl, false, false, true);
     } else {
       startStream(usingDirectEl, false, false, true);
     }
@@ -870,37 +935,31 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
       fallbackDirectMode = true;
       startStream(true, useFallbackUrl, false, true);
     } else {
-      scheduleReconnect(gen, 'error');
+      scheduleReconnect(gen);
     }
   };
 
-  // Critical for AIS / PublicRadio streams (Peaceful Piano): reconnect seamlessly when track boundary triggers 'ended'
+  // Seamless reconnect on AIS / PublicRadio track boundary 'ended'
   el.onended = () => {
     if (gen !== playGen || !playing || userPaused) return;
-    scheduleReconnect(gen, 'ended');
+    scheduleReconnect(gen);
   };
 
   el.onstalled = () => {
     if (gen !== playGen || !playing || userPaused) return;
-    // Give buffer 5s to recover before reconnecting
     setTimeout(() => {
       if (gen !== playGen || !playing || userPaused) return;
-      if (el.ended || el.readyState < 3 || el.paused) {
-        scheduleReconnect(gen, 'stalled');
-      }
+      if (el.ended || el.readyState < 3 || el.paused) scheduleReconnect(gen);
     }, 5000);
   };
 
-  // Detect unexpected browser pause on stream drop vs genuine external pause (e.g. phone call / AirPods)
   el.onpause = () => {
     if (gen !== playGen || !playing || userPaused) return;
     setTimeout(() => {
       if (gen !== playGen || !playing || userPaused) return;
       if (el.ended || el.readyState < 3 || el.networkState === 3) {
-        scheduleReconnect(gen, 'drop-pause');
+        scheduleReconnect(gen);
       } else if (el.paused) {
-        // Genuine system/Control Center pause: try gentle resume only if stream wasn't explicitly paused via mediaSession
-        // Sync UI cleanly if it remains paused
         playing = false;
         document.getElementById('dot').className = 'dot';
         document.getElementById('sigText').textContent = 'Пауза';
@@ -953,7 +1012,7 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
         fallbackDirectMode = true;
         startStream(true, useFallbackUrl, false, true);
       } else {
-        scheduleReconnect(gen, 'catch');
+        scheduleReconnect(gen);
       }
     });
   }
@@ -964,21 +1023,21 @@ function startStream(forceDirect, useFallbackUrl, isAutoAttempt, isReconnect) {
   });
 }
 
-// Continuous playback watchdog: catches frozen/silent stream drops between tracks
+// Continuous playback watchdog
 setInterval(() => {
   if (!playing || userPaused || reconnectTimer) return;
   const el = getActiveAudioEl();
   if (!el) return;
   if (el.ended) {
-    scheduleReconnect(playGen, 'watchdog-ended');
+    scheduleReconnect(playGen);
     return;
   }
   const t = el.currentTime;
   if (t === lastAudioTime && !el.paused) {
     stuckTicks++;
-    if (stuckTicks >= 3) { // ~7.5s frozen
+    if (stuckTicks >= 3) {
       stuckTicks = 0;
-      scheduleReconnect(playGen, 'watchdog-frozen');
+      scheduleReconnect(playGen);
     }
   } else {
     lastAudioTime = t;
@@ -989,7 +1048,7 @@ setInterval(() => {
 window.addEventListener('online', () => {
   if (playing && !userPaused) {
     const el = getActiveAudioEl();
-    if (!el || el.paused || el.ended) scheduleReconnect(playGen, 'online');
+    if (!el || el.paused || el.ended) scheduleReconnect(playGen);
   }
 });
 
@@ -999,12 +1058,12 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.mood-btn, .saved-pill, .sheet, .act-btn')) {
+    if (e.target && e.target.closest && e.target.closest('.station-btn, .saved-pill, .sheet, .act-btn')) {
       cleanup();
       return;
     }
     cleanup();
-    startStream(false, false, false);
+    startStream(false, false, false, false);
   };
   const cleanup = () => {
     firstTapArmed = false;
@@ -1036,11 +1095,10 @@ setInterval(() => {
   }
 }, 35);
 
-// ---- User Actions (all wired to real <label for="hapticSwitch"> taps) ----
-function selectMood(moodId) {
+// ---- User Actions ----
+function selectStation(stationId) {
   androidVibrate(12);
-  if (activeMoodId === moodId && playing) {
-    // Tapping the active playing mood pauses it cleanly
+  if (activeId === stationId && playing) {
     userPaused = true;
     playing = false;
     awaitingAutoplayTap = false;
@@ -1051,56 +1109,55 @@ function selectMood(moodId) {
     else setTimeout(() => { if (!playing) pauseAllAudio(); }, 650);
     return;
   }
-  activeMoodId = moodId;
+  activeId = stationId;
   startStream(false, false, false, false);
 }
 
-function nextInMood() {
-  androidVibrate(12);
-  const mood = getCurrentMood();
-  const list = getMoodStations(mood);
-  if (list.length <= 1) return;
-  moodStationIdx[mood.id] = ((moodStationIdx[mood.id] || 0) + 1) % list.length;
-  startStream(false, false, false);
+function stepStation(delta) {
+  const list = getVisibleStations();
+  const idx = Math.max(0, list.findIndex(s => s.id === activeId));
+  const next = list[(idx + delta + list.length) % list.length];
+  activeId = next.id;
+  startStream(false, false, false, false);
 }
 
 function dislikeStation() {
   androidVibrate(14);
-  const mood = getCurrentMood();
-  const list = getMoodStations(mood);
+  const list = getVisibleStations();
   if (list.length <= 1) {
-    showToast('Это единственная оставшаяся станция в этом настроении');
+    showToast('Это последняя оставшаяся станция');
     return;
   }
   const s = getCurrentStation();
+  const idx = list.findIndex(x => x.id === s.id);
   if (!hiddenIds.includes(s.id)) hiddenIds.push(s.id);
-  moodStationIdx[mood.id] = 0;
   saveHidden();
+  const nextList = getVisibleStations();
+  activeId = nextList[idx % nextList.length].id;
   renderUI();
-  showToast(`Станция «${s.name}» скрыта`);
-  if (playing) startStream(false, false, false);
-  else scanAllMoods();
+  showToast(`Станция «${s.title}» скрыта`);
+  if (playing) startStream(false, false, false, false);
 }
 
 function restoreHidden() {
   hiddenIds = [];
   saveHidden();
   renderUI();
-  scanAllMoods();
-  showToast('Все станции возвращены');
+  scanAllStations();
+  showToast('Все 12 станций возвращены');
 }
 
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
-  const mood = getCurrentMood();
   const s = getCurrentStation();
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: liveTitles[s.id] || s.name,
-    artist: `${mood.name} · Distant Radio`
+    title: liveTitles[s.id] || s.title,
+    artist: `${s.title} · Distant Radio`
   });
-  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, false); });
-  navigator.mediaSession.setActionHandler('pause', () => { if (playing) selectMood(activeMoodId); });
-  navigator.mediaSession.setActionHandler('nexttrack', () => nextInMood());
+  navigator.mediaSession.setActionHandler('play', () => { if (!playing) startStream(false, false, false, false); });
+  navigator.mediaSession.setActionHandler('pause', () => { if (playing) selectStation(activeId); });
+  navigator.mediaSession.setActionHandler('nexttrack', () => stepStation(1));
+  navigator.mediaSession.setActionHandler('previoustrack', () => stepStation(-1));
 }
 
 // ---- Saved Sheet Drawer ----
@@ -1131,8 +1188,8 @@ function likeCurrent() {
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
   const curTitle = liveTitles[s.id];
-  const title = curTitle || `${s.name} · ${dateStr} в ${timeStr}`;
-  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTitle || s.name)}`;
+  const title = curTitle || `${s.source} · ${dateStr} в ${timeStr}`;
+  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(curTitle || s.source)}`;
 
   const arr = getLikes();
   if (!arr.some(x => x.title === title)) {
@@ -1181,7 +1238,7 @@ function renderLikes() {
     return;
   }
   box.innerHTML = arr.map((x, i) => {
-    const safe = x.title.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const safe = escapeHtml(x.title);
     return `<div class="like-item">
       <a href="${x.url}" target="_blank" rel="noopener">${safe}</a>
       <button class="like-del" onclick="deleteLike(${i})" aria-label="Удалить">×</button>
@@ -1191,16 +1248,18 @@ function renderLikes() {
 
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
-  if (e.code === 'Space') { e.preventDefault(); selectMood(activeMoodId); }
+  if (e.code === 'Space') { e.preventDefault(); selectStation(activeId); }
+  if (e.code === 'ArrowDown') { e.preventDefault(); stepStation(1); }
+  if (e.code === 'ArrowUp')   { e.preventDefault(); stepStation(-1); }
   if (e.code === 'Escape') closeSheet();
 });
 
-// Boot directly onto "Тихое пианино" (Peaceful Piano) + live scan all 4 moods in background
+// Boot directly onto "Тихое пианино" (Peaceful Piano) + live scan all 12 stations
 renderUI();
 renderLikes();
-scanAllMoods();
-setInterval(scanAllMoods, 22000);
-startStream(false, false, true);
+scanAllStations();
+setInterval(scanAllStations, 25000);
+startStream(false, false, true, false);
 </script>
 </body>
 </html>
