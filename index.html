@@ -132,20 +132,20 @@
     background: rgba(242, 123, 144, 0.08);
   }
 
-  /* Clean 2-mode switcher: Эфир (Peaceful Piano) | Сборник (Минорный Бах и Ноктюрны) */
-  .mode-tabs {
+  /* 3 Pure Radio Channels */
+  .channels {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     padding: 4px;
     background: rgba(0, 0, 0, 0.34);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 15px;
     margin-bottom: 14px;
   }
-  .mode-tab {
-    height: 34px;
-    border-radius: 10px;
+  .ch-btn {
+    height: 38px;
+    border-radius: 11px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -155,9 +155,10 @@
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
   }
-  .mode-tab.active {
+  .ch-btn:active { transform: scale(0.96); }
+  .ch-btn.active {
     background: var(--accent-soft);
     color: #fff;
     box-shadow: inset 0 0 0 1px var(--accent-border);
@@ -176,14 +177,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 13px;
   }
   .station-badge {
     font-size: 11px;
-    letter-spacing: 1.3px;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
     color: var(--accent);
-    opacity: 0.85;
+    opacity: 0.88;
+    font-variant-numeric: tabular-nums;
   }
 
   .eq {
@@ -213,11 +215,11 @@
   }
 
   .now-title {
-    font-size: 18px;
+    font-size: 18.5px;
     font-weight: 500;
     color: #fff;
     line-height: 1.38;
-    min-height: 50px;
+    min-height: 52px;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -226,51 +228,21 @@
   }
   .now-title.dim { opacity: 0.48; }
   .now-sub {
-    margin-top: 10px;
+    margin-top: 11px;
     font-size: 12px;
     color: var(--muted);
     line-height: 1.4;
   }
 
-  /* Subtle progress bar (only visible in Сборник mode) */
-  .prog-wrap {
-    margin-top: 12px;
-    display: none;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .prog-wrap.show { display: flex; }
-  .prog-track {
-    height: 3px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-  }
-  .prog-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--accent);
-    border-radius: 3px;
-    transition: width 0.4s linear;
-  }
-  .prog-times {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10.5px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    opacity: 0.8;
-  }
-
-  /* Controls */
+  /* Pure Radio Controls: ONLY Play/Pause + Like (no skip!) */
   .controls {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
   }
   .btn-play {
     flex: 1;
-    height: 52px;
+    height: 54px;
     border-radius: 16px;
     background: var(--accent);
     color: #05131c;
@@ -301,14 +273,14 @@
   }
   .btn-play svg { width: 15px; height: 15px; fill: currentColor; }
 
-  .btn-icon {
-    width: 52px;
-    height: 52px;
+  .btn-like {
+    width: 54px;
+    height: 54px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--line);
-    color: var(--text);
-    font-size: 18px;
+    background: rgba(242, 123, 144, 0.10);
+    border: 1px solid rgba(242, 123, 144, 0.32);
+    color: var(--rose);
+    font-size: 19px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -318,14 +290,8 @@
     -webkit-user-select: none;
     transition: transform 0.12s, background 0.18s, color 0.18s, border-color 0.18s;
   }
-  .btn-icon:active { transform: scale(0.92); }
-  .btn-icon.next:hover { border-color: var(--accent-border); color: var(--accent); }
-  .btn-icon.like {
-    background: rgba(242, 123, 144, 0.10);
-    border-color: rgba(242, 123, 144, 0.32);
-    color: var(--rose);
-  }
-  .btn-icon.like.saved {
+  .btn-like:active { transform: scale(0.92); }
+  .btn-like.saved {
     background: rgba(242, 123, 144, 0.34);
     border-color: var(--rose);
     color: #fff;
@@ -541,22 +507,19 @@
     </div>
   </header>
 
-  <nav class="mode-tabs" role="tablist">
-    <label id="tabRadio" for="hapticSwitch" class="mode-tab active" role="tab" onclick="switchMode('radio')">Эфир · Пианино</label>
-    <label id="tabCollection" for="hapticSwitch" class="mode-tab" role="tab" onclick="switchMode('collection')">Сборник · Минор</label>
+  <nav class="channels" role="tablist">
+    <label id="chPiano" for="hapticSwitch" class="ch-btn active" role="tab" onclick="selectChannel('piano')">Пианино</label>
+    <label id="chMinor" for="hapticSwitch" class="ch-btn" role="tab" onclick="selectChannel('minor')">Минор</label>
+    <label id="chAtmo"  for="hapticSwitch" class="ch-btn" role="tab" onclick="selectChannel('atmosphere')">Атмосфера</label>
   </nav>
 
   <section class="screen">
     <div class="screen-head">
-      <div id="stationBadge" class="station-badge">Тихое пианино</div>
+      <div id="stationBadge" class="station-badge">88.4 MHz · Тихое пианино</div>
       <div id="eqBars" class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
     <div id="nowTitle" class="now-title dim">Peaceful Piano</div>
     <div id="nowSub" class="now-sub">Только спокойное сольное фортепиано · без слов и оркестров</div>
-    <div id="progWrap" class="prog-wrap">
-      <div class="prog-track"><div id="progFill" class="prog-fill"></div></div>
-      <div class="prog-times"><span id="timeCur">0:00</span><span id="timeDur">0:00</span></div>
-    </div>
   </section>
 
   <section class="controls">
@@ -564,8 +527,7 @@
       <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
       <span id="playText">Слушать</span>
     </label>
-    <label id="nextBtn" for="hapticSwitch" class="btn-icon next" style="display:none" role="button" tabindex="0" onclick="nextCollectionTrack()" title="Следующая пьеса" aria-label="Следующая">⏭</label>
-    <label id="likeBtn" for="hapticSwitch" class="btn-icon like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</label>
+    <label id="likeBtn" for="hapticSwitch" class="btn-like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить композицию" aria-label="Нравится">♥</label>
   </section>
 
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
@@ -602,16 +564,38 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const RADIO = {
-  name: 'Peaceful Piano',
-  url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
-  orb: 'us.peacefulpiano'
+const CHANNELS = {
+  piano: {
+    id: 'piano',
+    type: 'stream',
+    badge: '88.4 MHz · Тихое пианино',
+    fallbackTitle: 'Peaceful Piano',
+    desc: 'Только спокойное сольное фортепиано · без слов и оркестров',
+    url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
+    orb: 'us.peacefulpiano'
+  },
+  minor: {
+    id: 'minor',
+    type: 'collection',
+    badge: '94.2 MHz · Минорный сборник',
+    fallbackTitle: 'Минорный Бах и Ноктюрны',
+    desc: 'Непрерывный поток: минорный Бах, ноктюрны Шопена и Сати на рояле'
+  },
+  atmosphere: {
+    id: 'atmosphere',
+    type: 'stream',
+    badge: '101.6 MHz · Атмосфера',
+    fallbackTitle: 'Klassik Dreams',
+    desc: 'Тёплая кинематографичная атмосфера для чтения и прогулок · без слов',
+    url: 'https://stream.klassikradio.de/dreams/mp3-192',
+    orb: 'de.klassikdreams'
+  }
 };
 
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_MODE    = 'distant_radio_mode_v1';
+const LS_CHANNEL = 'distant_radio_channel_v1';
 const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
@@ -631,13 +615,13 @@ const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
 })();
 
 const BASE_VOL = 0.85;
-let mode = 'radio'; // 'radio' | 'collection'
+let activeChId = 'piano';
 try {
-  const savedMode = localStorage.getItem(LS_MODE);
-  if (savedMode === 'radio' || savedMode === 'collection') mode = savedMode;
+  const saved = localStorage.getItem(LS_CHANNEL);
+  if (saved && CHANNELS[saved]) activeChId = saved;
 } catch (e) {}
 
-let radioTrackTitle = '';
+const liveTitles = {};
 let collectionTracks = [];
 let shuffledOrder = [];
 let colPos = 0;
@@ -664,12 +648,6 @@ let toastTimer = null;
 
 function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-function fmtTime(sec) {
-  if (!isFinite(sec) || sec < 0) return '0:00';
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -709,17 +687,24 @@ async function loadCollectionManifest() {
   } catch (e) {}
 }
 
+function getActiveChannel() {
+  return CHANNELS[activeChId] || CHANNELS.piano;
+}
+
 function getActiveDisplayTitle() {
-  if (mode === 'collection') {
+  const ch = getActiveChannel();
+  if (ch.type === 'collection') {
     const tr = getCurrentCollectionTrack();
-    return tr ? tr.title : 'Загрузка сборника...';
+    return tr ? tr.title : ch.fallbackTitle;
   }
-  return radioTrackTitle || 'Peaceful Piano';
+  return liveTitles[ch.id] || ch.fallbackTitle;
 }
 
 function renderPlayerUI() {
-  document.getElementById('tabRadio').classList.toggle('active', mode === 'radio');
-  document.getElementById('tabCollection').classList.toggle('active', mode === 'collection');
+  const ch = getActiveChannel();
+  document.getElementById('chPiano').classList.toggle('active', activeChId === 'piano');
+  document.getElementById('chMinor').classList.toggle('active', activeChId === 'minor');
+  document.getElementById('chAtmo').classList.toggle('active', activeChId === 'atmosphere');
 
   const btn = document.getElementById('playBtn');
   const icon = document.getElementById('playIcon');
@@ -728,8 +713,6 @@ function renderPlayerUI() {
   const nt = document.getElementById('nowTitle');
   const sub = document.getElementById('nowSub');
   const badge = document.getElementById('stationBadge');
-  const nextBtn = document.getElementById('nextBtn');
-  const progWrap = document.getElementById('progWrap');
 
   btn.classList.toggle('playing', playing);
   btn.classList.toggle('awaiting', awaitingAutoplayTap && !playing);
@@ -743,33 +726,28 @@ function renderPlayerUI() {
     txt.textContent = 'Слушать';
   }
 
-  if (mode === 'collection') {
+  badge.textContent = ch.badge;
+  const title = getActiveDisplayTitle();
+  nt.textContent = title;
+  nt.classList.toggle('dim', !playing && title === ch.fallbackTitle);
+  if (ch.type === 'collection') {
     const tr = getCurrentCollectionTrack();
-    badge.textContent = `Сборник · ${colPos + 1} / ${collectionTracks.length || 46}`;
-    nt.textContent = tr ? tr.title : 'Минорный Бах и Ноктюрны';
-    nt.classList.toggle('dim', !tr);
-    sub.textContent = tr ? tr.sub : 'Сольный рояль · без оркестров';
-    nextBtn.style.display = 'inline-flex';
-    progWrap.classList.add('show');
+    sub.textContent = tr ? tr.sub : ch.desc;
   } else {
-    badge.textContent = 'Тихое пианино';
-    nt.textContent = radioTrackTitle || 'Peaceful Piano';
-    nt.classList.toggle('dim', !radioTrackTitle && !playing);
-    sub.textContent = 'Только спокойное сольное фортепиано · без слов и оркестров';
-    nextBtn.style.display = 'none';
-    progWrap.classList.remove('show');
+    sub.textContent = ch.desc;
   }
 }
 
-async function fetchLiveTitle() {
+async function fetchStreamTitle(ch) {
+  if (!ch || ch.type !== 'stream' || !ch.orb) return;
   try {
-    const r = await fetch(`https://scraper2.onlineradiobox.com/${RADIO.orb}`, { cache: 'no-store' });
+    const r = await fetch(`https://scraper2.onlineradiobox.com/${ch.orb}`, { cache: 'no-store' });
     const d = await r.json();
     if (d && d.title) {
       const cleaned = String(d.title).trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
-      if (cleaned && cleaned !== radioTrackTitle && !/advert|commercial/i.test(cleaned)) {
-        radioTrackTitle = cleaned;
-        if (mode === 'radio') {
+      if (cleaned && cleaned !== liveTitles[ch.id] && !/advert|commercial/i.test(cleaned)) {
+        liveTitles[ch.id] = cleaned;
+        if (activeChId === ch.id) {
           renderPlayerUI();
           if (playing) updateMediaSession();
         }
@@ -840,6 +818,14 @@ function pauseAllAudio() {
   }
 }
 
+function advanceMinorAutomatically() {
+  if (!collectionTracks.length) return;
+  colPos++;
+  if (colPos >= shuffledOrder.length) buildShuffleOrder();
+  renderPlayerUI();
+  startStream(false, false, false);
+}
+
 function scheduleReconnect(gen) {
   if (gen !== playGen || !playing || userPaused || reconnectTimer) return;
   reconnectAttempts++;
@@ -849,8 +835,8 @@ function scheduleReconnect(gen) {
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     if (gen !== playGen || !playing || userPaused) return;
-    if (mode === 'collection' && reconnectAttempts >= 2) {
-      advanceCollection(1, false);
+    if (getActiveChannel().type === 'collection' && reconnectAttempts >= 2) {
+      advanceMinorAutomatically();
     } else {
       startStream(usingDirectEl, false, true);
     }
@@ -858,10 +844,12 @@ function scheduleReconnect(gen) {
 }
 
 function startStream(forceDirect, isAutoAttempt, isReconnect) {
-  if (mode === 'collection' && !collectionTracks.length) {
+  const ch = getActiveChannel();
+  if (ch.type === 'collection' && !collectionTracks.length) {
     loadCollectionManifest().then(() => { if (collectionTracks.length) startStream(forceDirect, isAutoAttempt, isReconnect); });
     return;
   }
+
   const gen = ++playGen;
   if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
@@ -876,9 +864,9 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
   currentFade = IS_IOS ? BASE_VOL : 0.0;
   renderPlayerUI();
 
-  const targetUrl = mode === 'collection' ? getCurrentCollectionTrack().url : RADIO.url;
+  const targetUrl = ch.type === 'collection' ? getCurrentCollectionTrack().url : ch.url;
   document.getElementById('dot').className = 'dot tuning';
-  document.getElementById('sigText').textContent = isReconnect ? 'Переподключение...' : (mode === 'collection' ? 'Загрузка...' : 'Подключение...');
+  document.getElementById('sigText').textContent = isReconnect ? 'Переподключение...' : 'Подключение...';
 
   const useDirect = Boolean(forceDirect || fallbackDirectMode);
   usingDirectEl = useDirect;
@@ -899,11 +887,8 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
   };
   el.onended = () => {
     if (gen !== playGen || !playing || userPaused) return;
-    if (mode === 'collection') {
-      advanceCollection(1, true);
-    } else {
-      scheduleReconnect(gen);
-    }
+    if (getActiveChannel().type === 'collection') advanceMinorAutomatically();
+    else scheduleReconnect(gen);
   };
   el.onstalled = () => {
     if (gen !== playGen || !playing || userPaused) return;
@@ -917,7 +902,7 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
     setTimeout(() => {
       if (gen !== playGen || !playing || userPaused) return;
       if (el.ended) {
-        if (mode === 'collection') advanceCollection(1, true);
+        if (getActiveChannel().type === 'collection') advanceMinorAutomatically();
         else scheduleReconnect(gen);
       } else if (el.readyState < 3 || el.networkState === 3) {
         scheduleReconnect(gen);
@@ -938,7 +923,7 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
       awaitingAutoplayTap = false;
       reconnectAttempts = 0;
       document.getElementById('dot').className = 'dot on';
-      document.getElementById('sigText').textContent = mode === 'collection' ? 'Играет' : 'В эфире';
+      document.getElementById('sigText').textContent = 'В эфире';
       renderPlayerUI();
       updateMediaSession();
 
@@ -975,34 +960,17 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
     });
   }
 
-  if (mode === 'radio') fetchLiveTitle();
+  if (ch.type === 'stream') fetchStreamTitle(ch);
 }
 
-function switchMode(newMode) {
+function selectChannel(chId) {
   androidVibrate(12);
-  if (mode === newMode) return;
-  mode = newMode;
-  try { localStorage.setItem(LS_MODE, mode); } catch (e) {}
-  document.getElementById('progFill').style.width = '0%';
-  document.getElementById('timeCur').textContent = '0:00';
-  document.getElementById('timeDur').textContent = '0:00';
+  if (!CHANNELS[chId]) return;
+  if (activeChId === chId && playing) return;
+  activeChId = chId;
+  try { localStorage.setItem(LS_CHANNEL, activeChId); } catch (e) {}
   renderPlayerUI();
   startStream(false, false, false);
-}
-
-function advanceCollection(delta, keepPlaying) {
-  if (!collectionTracks.length) return;
-  colPos += delta;
-  if (colPos >= shuffledOrder.length) buildShuffleOrder();
-  if (colPos < 0) colPos = shuffledOrder.length - 1;
-  document.getElementById('progFill').style.width = '0%';
-  renderPlayerUI();
-  if (keepPlaying || playing) startStream(false, false, false);
-}
-
-function nextCollectionTrack() {
-  androidVibrate(12);
-  advanceCollection(1, true);
 }
 
 function togglePlay() {
@@ -1017,15 +985,14 @@ function togglePlay() {
     if (IS_IOS) pauseAllAudio();
     else setTimeout(() => { if (!playing) pauseAllAudio(); }, 650);
   } else {
-    // Resume current collection track cleanly from current position if already loaded
     const el = getActiveAudioEl();
-    if (mode === 'collection' && el && el.src && !el.ended && el.readyState >= 2) {
+    if (getActiveChannel().type === 'collection' && el && el.src && !el.ended && el.readyState >= 2) {
       playing = true;
       userPaused = false;
       currentFade = IS_IOS ? BASE_VOL : 0.0;
       el.play().then(() => {
         document.getElementById('dot').className = 'dot on';
-        document.getElementById('sigText').textContent = 'Играет';
+        document.getElementById('sigText').textContent = 'В эфире';
         renderPlayerUI();
       }).catch(() => startStream(false, false, false));
     } else {
@@ -1034,23 +1001,12 @@ function togglePlay() {
   }
 }
 
-// Progress bar updater + watchdog
-setInterval(() => {
-  const el = getActiveAudioEl();
-  if (mode === 'collection' && el && isFinite(el.duration) && el.duration > 0) {
-    const pct = Math.min(100, (el.currentTime / el.duration) * 100);
-    document.getElementById('progFill').style.width = pct.toFixed(1) + '%';
-    document.getElementById('timeCur').textContent = fmtTime(el.currentTime);
-    document.getElementById('timeDur').textContent = fmtTime(el.duration);
-  }
-}, 500);
-
 setInterval(() => {
   if (!playing || userPaused || reconnectTimer) return;
   const el = getActiveAudioEl();
   if (!el) return;
   if (el.ended) {
-    if (mode === 'collection') advanceCollection(1, true);
+    if (getActiveChannel().type === 'collection') advanceMinorAutomatically();
     else scheduleReconnect(playGen);
     return;
   }
@@ -1077,7 +1033,7 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('#playBtn, #nextBtn, #likeBtn, .mode-tab, .saved-pill, .sheet')) {
+    if (e.target && e.target.closest && e.target.closest('#playBtn, #likeBtn, .ch-btn, .saved-pill, .sheet')) {
       cleanup(); return;
     }
     cleanup();
@@ -1114,20 +1070,15 @@ setInterval(() => {
 
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
-  const tr = mode === 'collection' ? getCurrentCollectionTrack() : null;
+  const ch = getActiveChannel();
   navigator.mediaSession.metadata = new MediaMetadata({
     title: getActiveDisplayTitle(),
-    artist: mode === 'collection' ? (tr ? tr.sub : 'Минорный Бах и Ноктюрны') : 'Тихое пианино · Distant Radio'
+    artist: `${ch.badge} · Distant Radio`
   });
   navigator.mediaSession.setActionHandler('play', () => { if (!playing) togglePlay(); });
   navigator.mediaSession.setActionHandler('pause', () => { if (playing) togglePlay(); });
-  if (mode === 'collection') {
-    navigator.mediaSession.setActionHandler('nexttrack', () => advanceCollection(1, true));
-    navigator.mediaSession.setActionHandler('previoustrack', () => advanceCollection(-1, true));
-  } else {
-    navigator.mediaSession.setActionHandler('nexttrack', null);
-    navigator.mediaSession.setActionHandler('previoustrack', null);
-  }
+  navigator.mediaSession.setActionHandler('nexttrack', null);
+  navigator.mediaSession.setActionHandler('previoustrack', null);
 }
 
 // ---- Likes + Cross-Platform Cloud Sync (iPhone / Mac / PS4) ----
@@ -1302,7 +1253,7 @@ function likeCurrent() {
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
   const curTitle = getActiveDisplayTitle();
-  const title = curTitle || `Peaceful Piano · ${dateStr} в ${timeStr}`;
+  const title = curTitle || `${getActiveChannel().fallbackTitle} · ${dateStr} в ${timeStr}`;
   const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
 
   saveDeleted(getDeleted().filter(t => t !== title));
@@ -1378,20 +1329,27 @@ function renderLikes() {
 window.addEventListener('keydown', (e) => {
   if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-  if (e.code === 'ArrowRight' && mode === 'collection') { e.preventDefault(); nextCollectionTrack(); }
   if (e.code === 'Escape') closeSheet();
 });
 
 renderPlayerUI();
 renderLikes();
 updateSyncUI();
-fetchLiveTitle();
+fetchStreamTitle(CHANNELS.piano);
+fetchStreamTitle(CHANNELS.atmosphere);
 pullAndMergeCloudSync(false);
 loadCollectionManifest().then(() => startStream(false, true, false));
-setInterval(fetchLiveTitle, 12000);
+setInterval(() => {
+  const ch = getActiveChannel();
+  if (ch.type === 'stream') fetchStreamTitle(ch);
+}, 12000);
 setInterval(() => pullAndMergeCloudSync(false), 45000);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { fetchLiveTitle(); pullAndMergeCloudSync(false); }
+  if (!document.hidden) {
+    const ch = getActiveChannel();
+    if (ch.type === 'stream') fetchStreamTitle(ch);
+    pullAndMergeCloudSync(false);
+  }
 });
 </script>
 </body>
