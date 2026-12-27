@@ -870,9 +870,9 @@
 </head>
 <body>
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
-<!-- Silent WAV loop keeps iOS AVAudioSession active in background, unlocks silent switch, and powers native AirPlay picker
-     while 100% of actual audio is decoded & processed inside Web Audio API so HomePod Mini NEVER bypasses our radio DSP! -->
-<audio id="keepAliveAudio" loop playsinline preload="auto" x-webkit-airplay="allow" style="display:none"></audio>
+<!-- On iOS, pipes the processed Web Audio MediaStream (with full radio grit & interference!) through an HTML5 <audio> bridge
+     so Apple AirPlay / HomePod Mini receives the REAL radio sound instead of silence or raw MP3 bypass! -->
+<audio id="airplayBridge" autoplay playsinline x-webkit-airplay="allow" style="display:none"></audio>
 
 <main class="radio">
   <header class="top">
@@ -1116,22 +1116,11 @@ let reconnectTimer = null;
 let reconnectAttempts = 0;
 let toastTimer = null;
 
-// Keep-alive silent WAV element for iOS background audio, silent-switch unlock, Lock Screen & AirPlay picker
-const keepAliveEl = document.getElementById('keepAliveAudio');
-(function initSilentKeepAlive() {
-  // Build a tiny 2-second silent 8kHz 8-bit mono WAV in memory
-  const numSamples = 16000;
-  const buf = new ArrayBuffer(44 + numSamples);
-  const v = new DataView(buf);
-  const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  wr(0, 'RIFF'); v.setUint32(4, 36 + numSamples, true); wr(8, 'WAVE');
-  wr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
-  wr(36, 'data'); v.setUint32(40, numSamples, true);
-  new Uint8Array(buf, 44).fill(128); // 8-bit unsigned silence = 0x80
-  const blob = new Blob([buf], { type: 'audio/wav' });
-  keepAliveEl.src = URL.createObjectURL(blob);
-})();
+// HTML5 <audio> AirPlay Bridge (on iOS carries the live processed MediaStream from Web Audio to HomePod Mini & Lock Screen!)
+const airplayBridgeEl = document.getElementById('airplayBridge');
+let useMediaStreamBridge = false;
+let streamDestNode = null;
+let masterBus = null;
 
 // ---- Pure Web Audio Vintage Distant Radio DSP Graph ----
 // Because 100% of audio is decoded via fetch() + decodeAudioData() and rendered directly inside AudioContext,
@@ -1480,6 +1469,9 @@ function ensureAudioContext() {
       if (playing && !userPaused && ctx && ctx.state !== 'running') {
         ctx.resume().catch(() => {});
       }
+      if (playing && !userPaused && useMediaStreamBridge && airplayBridgeEl && airplayBridgeEl.paused) {
+        airplayBridgeEl.play().catch(() => {});
+      }
     };
   }
   if (ctx.state !== 'running') {
@@ -1490,6 +1482,27 @@ function ensureAudioContext() {
     graphBuilt = true;
     dspInputNode = ctx.createGain();
     dspInputNode.gain.value = 1.0;
+
+    // Unified Master Bus (combines processed music/podcast + radio static + crackle)
+    masterBus = ctx.createGain();
+    masterBus.gain.value = 1.0;
+
+    // On iOS Safari: route masterBus -> MediaStreamAudioDestinationNode -> <audio id="airplayBridge">.srcObject
+    // so iOS AirPlay / HomePod Mini streams our PROCESSED radio audio (not silence and not raw bypassed MP3)!
+    if (IS_IOS && typeof ctx.createMediaStreamDestination === 'function' && airplayBridgeEl) {
+      try {
+        streamDestNode = ctx.createMediaStreamDestination();
+        masterBus.connect(streamDestNode);
+        airplayBridgeEl.srcObject = streamDestNode.stream;
+        useMediaStreamBridge = true;
+      } catch (e) {
+        useMediaStreamBridge = false;
+        masterBus.connect(ctx.destination);
+      }
+    } else {
+      useMediaStreamBridge = false;
+      masterBus.connect(ctx.destination);
+    }
 
     // 1. Steep 36 dB/oct Highpass strips modern hi-fi / HomePod Mini deep bass
     hp1 = ctx.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 560; hp1.Q.value = 0.85;
@@ -1575,9 +1588,9 @@ function ensureAudioContext() {
     dspInputNode.connect(dspDryGain);
     dspDryGain.connect(sigGain);
 
-    sigGain.connect(ctx.destination);
+    sigGain.connect(masterBus);
 
-    // 8. Living Narrow-Band Radio Carrier Air & Static Pops (routed inside AudioContext so it plays on HomePod!)
+    // 8. Living Narrow-Band Radio Carrier Air & Static Pops (routed into masterBus so it plays on HomePod!)
     const sr = ctx.sampleRate;
     const sBuf = ctx.createBuffer(1, sr * 5, sr);
     const sCh = sBuf.getChannelData(0);
@@ -1600,7 +1613,7 @@ function ensureAudioContext() {
     radioStaticGain.gain.value = 0.0;
     sSrc.connect(radioStaticFilter);
     radioStaticFilter.connect(radioStaticGain);
-    radioStaticGain.connect(ctx.destination);
+    radioStaticGain.connect(masterBus);
     sSrc.start();
 
     const cSrc = ctx.createBufferSource();
@@ -1614,7 +1627,7 @@ function ensureAudioContext() {
     radioCrackleGain.gain.value = 0.0;
     cSrc.connect(cFilter);
     cFilter.connect(radioCrackleGain);
-    radioCrackleGain.connect(ctx.destination);
+    radioCrackleGain.connect(masterBus);
     cSrc.start();
   }
 }
@@ -1880,24 +1893,26 @@ async function startWebAudioStream(isAutoAttempt, isReconnect) {
   renderDialUI();
   setSignalVisual('tuning');
 
-  // Start silent WAV keep-alive synchronously on user gesture (keeps iOS background, silent-switch, Lock Screen & AirPlay working!)
-  try {
-    const kp = keepAliveEl.play();
-    if (kp && typeof kp.catch === 'function') {
-      kp.catch((err) => {
-        if (isAutoAttempt && err && err.name === 'NotAllowedError') {
-          if (gen !== playGen) return;
-          stopScheduledAudio(true);
-          playing = false;
-          isTuning = false;
-          awaitingAutoplayTap = true;
-          setSignalVisual('off');
-          renderDialUI();
-          armFirstTapAutoStart();
-        }
-      });
-    }
-  } catch (e) {}
+  // Start AirPlay MediaStream bridge synchronously on user gesture (routes processed Web Audio to HomePod Mini & iOS Lock Screen!)
+  if (useMediaStreamBridge && airplayBridgeEl) {
+    try {
+      const kp = airplayBridgeEl.play();
+      if (kp && typeof kp.catch === 'function') {
+        kp.catch((err) => {
+          if (isAutoAttempt && err && err.name === 'NotAllowedError') {
+            if (gen !== playGen) return;
+            stopScheduledAudio(true);
+            playing = false;
+            isTuning = false;
+            awaitingAutoplayTap = true;
+            setSignalVisual('off');
+            renderDialUI();
+            armFirstTapAutoStart();
+          }
+        });
+      }
+    } catch (e) {}
+  }
 
   // If browser blocked AudioContext on unprompted page-load autoplay, cleanly wait for first tap
   if (isAutoAttempt && ctx && ctx.state !== 'running') {
@@ -1988,7 +2003,7 @@ async function startWebAudioStream(isAutoAttempt, isReconnect) {
             if (gen !== playGen || !playing || userPaused) return;
             persistActivePodProgress(true);
             stopScheduledAudio(true);
-            try { keepAliveEl.pause(); } catch (e) {}
+            if (useMediaStreamBridge && airplayBridgeEl) try { airplayBridgeEl.pause(); } catch (e) {}
             playing = false;
             isTuning = false;
             setSignalVisual('off');
@@ -2111,13 +2126,14 @@ function setVolIdx(idx) {
 function updateWirelessRouteUI() {
   const btn = document.getElementById('routeBtn');
   if (!btn) return;
-  btn.classList.toggle('active', Boolean(keepAliveEl && keepAliveEl.webkitCurrentPlaybackTargetIsWireless));
+  btn.classList.toggle('active', Boolean(airplayBridgeEl && airplayBridgeEl.webkitCurrentPlaybackTargetIsWireless));
 }
-if (keepAliveEl && keepAliveEl.addEventListener) {
-  keepAliveEl.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+if (airplayBridgeEl && airplayBridgeEl.addEventListener) {
+  airplayBridgeEl.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
     updateWirelessRouteUI();
-    if (playing && !userPaused && ctx && ctx.state !== 'running') {
-      ctx.resume().catch(() => {});
+    if (playing && !userPaused) {
+      if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+      if (useMediaStreamBridge && airplayBridgeEl.paused) airplayBridgeEl.play().catch(() => {});
     }
   });
 }
@@ -2135,11 +2151,14 @@ async function openAudioRoutePicker() {
     return;
   }
 
-  // 2. Native Apple Safari / iPhone AirPlay & Bluetooth Route Picker on silent keep-alive element!
-  // Because keepAliveEl plays only silent WAV, iOS routes the entire Web Audio session (with full radio DSP!) to HomePod Mini!
-  if (keepAliveEl && typeof keepAliveEl.webkitShowPlaybackTargetPicker === 'function') {
+  // 2. Native Apple Safari / iPhone AirPlay & Bluetooth Route Picker on the live processed MediaStream bridge!
+  ensureAudioContext();
+  if (airplayBridgeEl && typeof airplayBridgeEl.webkitShowPlaybackTargetPicker === 'function') {
     try {
-      keepAliveEl.webkitShowPlaybackTargetPicker();
+      if (useMediaStreamBridge && playing && airplayBridgeEl.paused) {
+        airplayBridgeEl.play().catch(() => {});
+      }
+      airplayBridgeEl.webkitShowPlaybackTargetPicker();
       return;
     } catch (e) {}
   }
@@ -2181,7 +2200,7 @@ function togglePlay() {
     setTimeout(() => {
       if (!playing) {
         stopScheduledAudio(true);
-        try { keepAliveEl.pause(); } catch (e) {}
+        if (useMediaStreamBridge && airplayBridgeEl) try { airplayBridgeEl.pause(); } catch (e) {}
       }
     }, 260);
   } else {
@@ -2737,6 +2756,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     persistActivePodProgress(false);
   } else {
+    if (playing && !userPaused) {
+      if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+      if (useMediaStreamBridge && airplayBridgeEl && airplayBridgeEl.paused) {
+        airplayBridgeEl.play().catch(() => {});
+      }
+    }
     if (mode === 'radio') fetchPianoTitle();
     pullAndMergeCloudSync(false);
   }
