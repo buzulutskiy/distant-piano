@@ -892,9 +892,8 @@
 </head>
 <body>
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
-<audio id="corsAudio" crossorigin="anonymous" playsinline preload="none" x-webkit-airplay="deny" disableRemotePlayback style="display:none"></audio>
+<audio id="corsAudio" crossorigin="anonymous" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
 <audio id="directAudio" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
-<audio id="airplayProxy" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
 
 <main class="radio">
   <header class="top">
@@ -1133,8 +1132,6 @@ let driftPhase = 0.0;
 
 const audioEl = document.getElementById('corsAudio');
 const directAudioEl = document.getElementById('directAudio');
-const airplayProxyEl = document.getElementById('airplayProxy');
-try { audioEl.disableRemotePlayback = true; } catch (e) {}
 let usingDirectEl = false;
 let playGen = 0;
 let activeMediaUrl = '';
@@ -1475,8 +1472,14 @@ function ensureAudioContext() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
+    // On iOS Safari, switching to HomePod (AirPlay) or Bluetooth moves ctx.state to 'interrupted' (not 'suspended')!
+    ctx.onstatechange = () => {
+      if (playing && !userPaused && ctx && ctx.state !== 'running') {
+        ctx.resume().catch(() => {});
+      }
+    };
   }
-  if (ctx.state === 'suspended') {
+  if (ctx.state !== 'running') {
     ctx.resume().catch(() => {});
   }
 
@@ -1869,11 +1872,13 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
 
   // Cache-bust radio stream on reconnect so Safari never replays a stale ended buffer
   el.src = (!isPod && isReconnect) ? `${targetUrl}?r=${Date.now()}` : targetUrl;
+  // Explicit load() resets iOS CoreMedia when switching between live radio stream and seekable podcast MP3!
+  try { el.load(); } catch (e) {}
   const p = el.play();
   if (p && typeof p.then === 'function') {
     p.then(() => {
       if (gen !== playGen || !playing) return;
-      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
       awaitingAutoplayTap = false;
       isTuning = false;
       reconnectAttempts = 0;
@@ -1882,7 +1887,7 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
       renderDialUI();
       updateMediaSession();
 
-      // Multi-sample 6-second analyser check (prevents false CORS fallback during quiet piano pauses!)
+      // Multi-sample analyser check: handles quiet piano pauses AND iOS 'interrupted' AudioContext on AirPlay!
       if (!useDirect && analyser) {
         silenceSamples = 0;
         silenceMaxPeak = 0;
@@ -1892,8 +1897,10 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
           if (gen !== playGen || !playing || !analyser) {
             clearInterval(silenceCheckTimer); silenceCheckTimer = null; return;
           }
-          if (ctx && ctx.state !== 'running') return;
           if (el.paused) return;
+          if (ctx && ctx.state !== 'running') {
+            ctx.resume().catch(() => {});
+          }
           const buf = new Uint8Array(analyser.fftSize);
           analyser.getByteTimeDomainData(buf);
           for (let i = 0; i < buf.length; i++) {
@@ -1902,13 +1909,12 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
           }
           silenceSamples++;
           if (silenceMaxPeak >= 2) {
-            // Confirmed real Web Audio DSP signal flowing!
             clearInterval(silenceCheckTimer); silenceCheckTimer = null; return;
           }
           const advanced = (el.currentTime || 0) - silenceStartTime;
-          if (silenceSamples >= 35 && advanced >= 4.0) {
+          // If audio is advancing for 4s (or ctx stuck interrupted for 5s) with zero analyser output, fallback cleanly so sound ALWAYS plays!
+          if ((silenceSamples >= 25 && advanced >= 3.5) || silenceSamples >= 35) {
             clearInterval(silenceCheckTimer); silenceCheckTimer = null;
-            noCorsUrls.add(targetUrl);
             startStream(true, false, true);
           }
         }, 180);
@@ -2073,9 +2079,14 @@ function updateWirelessRouteUI() {
   btn.classList.toggle('active', isWireless);
 }
 
-for (const el of [audioEl, directAudioEl, airplayProxyEl]) {
+for (const el of [audioEl, directAudioEl]) {
   if (el && el.addEventListener) {
-    el.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', updateWirelessRouteUI);
+    el.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+      updateWirelessRouteUI();
+      if (playing && !userPaused && ctx && ctx.state !== 'running') {
+        ctx.resume().catch(() => {});
+      }
+    });
   }
 }
 
@@ -2093,12 +2104,12 @@ async function openAudioRoutePicker() {
   }
 
   // 2. Native Apple Safari / iPhone PWA AirPlay & Bluetooth Route Picker!
-  // Use airplayProxyEl (with x-webkit-airplay="allow") so iOS routes system audio without
-  // detaching corsAudio out of Web Audio DSP (so our radio effect stays alive on HomePod Mini!)
-  const pickerEl = (airplayProxyEl && typeof airplayProxyEl.webkitShowPlaybackTargetPicker === 'function')
-    ? airplayProxyEl
-    : (getActiveAudioEl() || audioEl);
+  const pickerEl = getActiveAudioEl() || audioEl;
   if (pickerEl && typeof pickerEl.webkitShowPlaybackTargetPicker === 'function') {
+    if (!pickerEl.src) {
+      const pod = mode === 'podcast' ? getActivePodcast() : null;
+      pickerEl.src = pod ? pod.url : PIANO_WAVE.url;
+    }
     try {
       pickerEl.webkitShowPlaybackTargetPicker();
       return;
