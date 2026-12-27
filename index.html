@@ -263,10 +263,7 @@
     color: var(--amber);
     font-size: 13px;
   }
-  .band-tag {
-    text-align: right;
-    min-width: 0;
-  }
+  .band-tag { text-align: right; min-width: 0; }
   .band-name {
     font-size: 13px;
     font-weight: 500;
@@ -387,13 +384,29 @@
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
+  .speed-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: border-color 0.16s, color 0.16s, background 0.16s;
+  }
+  .speed-pill.fast {
+    color: var(--amber);
+    border-color: var(--amber-border);
+    background: var(--amber-soft);
+  }
 
   /* Tactile Hardware Control Deck */
   .deck {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
   .hw-btn {
     height: 50px;
@@ -466,70 +479,26 @@
     color: #fff;
   }
 
-  /* Compact Sound Bar: Acoustic Space Chips + Desktop Volume */
-  .sound-strip {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 8px 9px;
-    margin-bottom: 14px;
-    border-radius: 14px;
-    background: rgba(4, 8, 13, 0.56);
-    border: 1px solid var(--line-soft);
-  }
-  .space-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-    width: 100%;
-  }
-  .space-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 30px;
-    padding: 0 6px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 11.5px;
-    font-weight: 500;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    white-space: nowrap;
-    transition: all 0.16s ease;
-  }
-  .space-chip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.16); }
-  .space-chip:active { transform: scale(0.95); }
-  .space-chip.on {
-    color: var(--accent);
-    background: var(--accent-soft);
-    border-color: var(--accent-border);
-    font-weight: 600;
-    box-shadow: 0 0 12px rgba(116, 211, 242, 0.14);
-  }
-  .vol-row {
+  /* Compact Desktop Volume Strip (automatically hidden on iPhone where side buttons control volume) */
+  .vol-strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding-top: 6px;
-    border-top: 1px solid var(--line-soft);
+    gap: 8px;
+    padding: 7px 10px;
+    margin-bottom: 14px;
+    border-radius: 13px;
+    background: rgba(4, 8, 13, 0.56);
+    border: 1px solid var(--line-soft);
   }
   .vol-lbl {
     font-size: 10.5px;
     letter-spacing: 1px;
     text-transform: uppercase;
     color: var(--muted);
-    padding-left: 3px;
+    padding-left: 2px;
   }
-  .vol-group {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
+  .vol-group { display: flex; align-items: center; gap: 4px; }
   .vol-chip {
     height: 26px;
     padding: 0 8px;
@@ -549,14 +518,10 @@
     border-color: var(--accent-border);
     font-weight: 600;
   }
-  body.is-ios .vol-row { display: none; }
+  body.is-ios .vol-strip { display: none; }
 
   /* Podcasts Shelf */
-  .pod-section {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+  .pod-section { display: flex; flex-direction: column; gap: 8px; }
   .pod-header {
     display: flex;
     align-items: center;
@@ -570,15 +535,8 @@
     color: var(--muted);
     font-weight: 600;
   }
-  .pod-sec-hint {
-    font-size: 10.5px;
-    color: rgba(118, 142, 159, 0.72);
-  }
-  .pod-list {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
+  .pod-sec-hint { font-size: 10.5px; color: rgba(118, 142, 159, 0.72); }
+  .pod-list { display: flex; flex-direction: column; gap: 7px; }
   .pod-card {
     position: relative;
     width: 100%;
@@ -766,11 +724,7 @@
     color: var(--amber);
     line-height: 1;
   }
-  .timer-big-sub {
-    margin-top: 3px;
-    font-size: 11px;
-    color: var(--muted);
-  }
+  .timer-big-sub { margin-top: 3px; font-size: 11px; color: var(--muted); }
   .timer-live-btns { display: flex; align-items: center; gap: 6px; }
   .timer-mini-btn {
     height: 32px;
@@ -988,7 +942,8 @@
 </head>
 <body>
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
-<audio id="airplayBridge" autoplay playsinline x-webkit-airplay="allow" style="display:none"></audio>
+<!-- Pure untouched native HTML5 audio: bit-perfect original quality, instant AirPlay 2 on HomePod Mini, full Lock Screen & background support! -->
+<audio id="player" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
 
 <main class="radio">
   <header class="top">
@@ -1027,7 +982,7 @@
 
     <div class="now-block">
       <div id="nowTitle" class="now-title dim">Peaceful Piano</div>
-      <div id="nowSub" class="now-sub">Только спокойное сольное фортепиано · без слов и оркестров</div>
+      <div id="nowSub" class="now-sub">Только спокойное сольное фортепиано · оригинальное звучание</div>
     </div>
 
     <div id="podProgressWrap" class="pod-progress-wrap">
@@ -1039,6 +994,7 @@
       </div>
       <div class="pod-meta-row">
         <span id="podTimeCur">0:00</span>
+        <button id="speedBtn" class="speed-pill" type="button" onclick="cycleSpeed()" title="Скорость подкаста">1×</button>
         <span id="podTimeDur">0:00</span>
       </div>
     </div>
@@ -1054,22 +1010,14 @@
     <label id="likeBtn" for="hapticSwitch" class="hw-btn hw-like" role="button" tabindex="0" onclick="likeCurrent()" title="Сохранить композицию или закладку" aria-label="Нравится">♥</label>
   </section>
 
-  <section class="sound-strip">
-    <div class="space-row" role="group" aria-label="Акустическое пространство">
-      <label id="sp_hall" for="hapticSwitch" class="space-chip on" role="button" tabindex="0" onclick="setSpace('hall')" title="Объём деревянного концертного зала для рояля">Зал</label>
-      <label id="sp_cozy" for="hapticSwitch" class="space-chip" role="button" tabindex="0" onclick="setSpace('cozy')" title="Тёплая гостиная с роялем и едва заметной пластинкой">Уют</label>
-      <label id="sp_night" for="hapticSwitch" class="space-chip" role="button" tabindex="0" onclick="setSpace('night')" title="Мягкий ночной бархат для тихого прослушивания и чтения">Ночь</label>
-      <label id="sp_pure" for="hapticSwitch" class="space-chip" role="button" tabindex="0" onclick="setSpace('pure')" title="100% оригинальный звук без обработки">Чистый</label>
-    </div>
-    <div class="vol-row">
-      <span class="vol-lbl">Звук</span>
-      <div class="vol-group" id="volGroup" aria-label="Громкость">
-        <button class="vol-chip" type="button" data-vi="0" onclick="setVolIdx(0)">25%</button>
-        <button class="vol-chip" type="button" data-vi="1" onclick="setVolIdx(1)">45%</button>
-        <button class="vol-chip" type="button" data-vi="2" onclick="setVolIdx(2)">65%</button>
-        <button class="vol-chip" type="button" data-vi="3" onclick="setVolIdx(3)">85%</button>
-        <button class="vol-chip" type="button" data-vi="4" onclick="setVolIdx(4)">100%</button>
-      </div>
+  <section class="vol-strip">
+    <span class="vol-lbl">Громкость</span>
+    <div class="vol-group" id="volGroup" aria-label="Громкость">
+      <button class="vol-chip" type="button" data-vi="0" onclick="setVolIdx(0)">25%</button>
+      <button class="vol-chip" type="button" data-vi="1" onclick="setVolIdx(1)">45%</button>
+      <button class="vol-chip" type="button" data-vi="2" onclick="setVolIdx(2)">65%</button>
+      <button class="vol-chip" type="button" data-vi="3" onclick="setVolIdx(3)">85%</button>
+      <button class="vol-chip" type="button" data-vi="4" onclick="setVolIdx(4)">100%</button>
     </div>
   </section>
 
@@ -1093,7 +1041,7 @@
   <div id="timerStatusBox" class="timer-status-box">
     <div>
       <div id="timerBigVal" class="timer-big">30:00</div>
-      <div class="timer-big-sub">в конце музыка плавно утихнет</div>
+      <div class="timer-big-sub">в конце музыка остановится</div>
     </div>
     <div class="timer-live-btns">
       <button class="timer-mini-btn" type="button" onclick="extendTimer(5)">+5 мин</button>
@@ -1153,7 +1101,7 @@ const PIANO_WAVE = {
   freq: 88.4,
   name: 'Тихое пианино',
   fallbackTitle: 'Peaceful Piano',
-  desc: 'Только спокойное сольное фортепиано · без слов и оркестров',
+  desc: 'Только спокойное сольное фортепиано · оригинальное звучание',
   url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3',
   orb: 'us.peacefulpiano'
 };
@@ -1165,7 +1113,6 @@ const DEFAULT_PODCASTS = [
     show: 'Дизайн Прост',
     date: 'авг 2026',
     durationSec: 1198,
-    totalBytes: 19178066,
     url: 'https://cdn.mave.digital/storage/podcasts/67aad346-f439-48c2-9bbe-ea1a8b7f2448/episodes/9f904abf-d4e5-4dc1-9853-6bc5ba081e23.mp3'
   },
   {
@@ -1174,7 +1121,6 @@ const DEFAULT_PODCASTS = [
     show: 'Дизайн Прост',
     date: 'авг 2026',
     durationSec: 3632,
-    totalBytes: 58126846,
     url: 'https://cdn.mave.digital/storage/podcasts/67aad346-f439-48c2-9bbe-ea1a8b7f2448/episodes/5493b787-0977-4374-835d-78124c361fa6.mp3'
   },
   {
@@ -1183,7 +1129,6 @@ const DEFAULT_PODCASTS = [
     show: 'make sense',
     date: 'окт 2026',
     durationSec: 3202,
-    totalBytes: 51238282,
     url: 'https://cdn.mave.digital/storage/podcasts/b87b02b4-70a4-45d9-ba5d-f40ae4667d44/episodes/1ba63a71-5075-4b89-b0e6-79b99cb56b7a.mp3'
   },
   {
@@ -1192,7 +1137,6 @@ const DEFAULT_PODCASTS = [
     show: 'Дизайн Прост',
     date: 'ноя 2026',
     durationSec: 3012,
-    totalBytes: 48203146,
     url: 'https://cdn.mave.digital/storage/podcasts/67aad346-f439-48c2-9bbe-ea1a8b7f2448/episodes/76b91c51-164e-4abf-a39d-9ec2037d197c.mp3'
   }
 ];
@@ -1200,23 +1144,16 @@ const DEFAULT_PODCASTS = [
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_SPACE   = 'distant_radio_acoustic_space_v1';
 const LS_VOL_IDX = 'distant_radio_vol_idx_v1';
 const LS_POD_POS = 'distant_radio_pod_pos_v1';
+const LS_SPEED   = 'distant_radio_pod_speed_v1';
 const LS_TMR_MIN = 'distant_radio_timer_min_v1';
 const LS_TMR_SND = 'distant_radio_timer_chime_v1';
 const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
-const SPACES = ['hall', 'cozy', 'night', 'pure'];
-const SPACE_TOAST = {
-  hall:  'Зал · объём деревянного концертного зала для рояля',
-  cozy:  'Уют · тёплая комната + деликатная пластинка',
-  night: 'Ночь · мягкий бархат и глубина на тихой громкости',
-  pure:  'Чистый звук · без обработки'
-};
-
 const VOL_STEPS = [0.25, 0.45, 0.65, 0.85, 1.00];
+const SPEED_STEPS = [1.0, 1.2, 1.5];
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1234,16 +1171,16 @@ if (IS_IOS) document.body.classList.add('is-ios');
   } catch (e) {}
 })();
 
-let activeSpace = 'hall';
-try {
-  const sp = localStorage.getItem(LS_SPACE);
-  if (sp && SPACES.includes(sp)) activeSpace = sp;
-} catch (e) {}
-
 let volIdx = 3; // Default 85%
 try {
   const sv = parseInt(localStorage.getItem(LS_VOL_IDX) || '3', 10);
   if (sv >= 0 && sv < VOL_STEPS.length) volIdx = sv;
+} catch (e) {}
+
+let podSpeedIdx = 0;
+try {
+  const sp = parseInt(localStorage.getItem(LS_SPEED) || '0', 10);
+  if (sp >= 0 && sp < SPEED_STEPS.length) podSpeedIdx = sp;
 } catch (e) {}
 
 let mode = 'radio'; // 'radio' | 'podcast'
@@ -1272,43 +1209,19 @@ let playing = false;
 let isTuning = false;
 let awaitingAutoplayTap = false;
 let userPaused = false;
-let currentFade = 0.0;
 let isScrubbing = false;
 let lastPodPauseAt = 0;
 
-let podStartSec = 0;
-let podClockOriginCtx = 0;
-let podClockActive = false;
-
+const player = document.getElementById('player');
 let playGen = 0;
-let activeAbort = null;
-let activeSources = new Set();
-let nextScheduleTime = 0;
+let activeMediaUrl = '';
+let pendingSeekSec = null;
 let reconnectTimer = null;
 let reconnectAttempts = 0;
+let lastAudioTime = -1;
+let stuckTicks = 0;
 let toastTimer = null;
-
-// HTML5 <audio> AirPlay Bridge for iOS HomePod Mini
-const airplayBridgeEl = document.getElementById('airplayBridge');
-let useMediaStreamBridge = false;
-let streamDestNode = null;
-let masterBus = null;
-
-// ---- Audiophile Classical Piano & HomePod Mini Acoustic Space Engine ----
-// 4 instant spaces (zero distortion, zero mud; automatically adapts for spoken podcasts!):
-//   1. 'hall'  — Wooden Concert Hall (1.65s rich stereo decay + 22ms pre-delay + HomePod anti-boxiness EQ + string air!)
-//   2. 'cozy'  — Intimate Wooden Salon (0.72s warm early reflections + subtle barely-there real vinyl.mp3 aura)
-//   3. 'night' — Velvet Night Piano (Fletcher-Munson warm bass bloom + soft hammer transient smoothing + dark lush tail)
-//   4. 'pure'  — 100% Untouched Direct Bypass
-let ctx = null, graphBuilt = false;
-let musicInput = null, musicAnalyser = null, rmsBuf = null;
-let vinylMixBus = null, vinylGain = null;
-let vinylLoaded = false, vinylLoading = false;
-let eqBody = null, eqDebox = null, eqHammer = null, eqAir = null, eqSilkLp = null;
-let hallWetGain = null, salonWetGain = null, nightWetGain = null, drySpaceGain = null;
-let glueComp = null;
-let spaceWetGain = null, spacePureGain = null, sigGain = null;
-let smoothRms = 0.02;
+let chimeCtx = null;
 
 function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1333,6 +1246,7 @@ function androidVibrate(ms) {
 }
 
 function getBaseVol() { return VOL_STEPS[volIdx] || 0.85; }
+function getPodSpeed() { return SPEED_STEPS[podSpeedIdx] || 1.0; }
 function getActivePodcast() {
   if (!activePodId) return null;
   return podcasts.find(p => p.id === activePodId) || null;
@@ -1347,26 +1261,17 @@ function getPodState(pod) {
   const pct = dur > 0 ? Math.min(100, Math.round((pos / dur) * 100)) : 0;
   return { pos, dur, pct, done: Boolean(bm.done) };
 }
-function getLivePodTime() {
-  const pod = getActivePodcast();
-  if (!pod) return 0;
-  if (playing && podClockActive && ctx) {
-    const elapsed = Math.max(0, ctx.currentTime - podClockOriginCtx);
-    return Math.min(pod.durationSec || 999999, podStartSec + elapsed);
-  }
-  return getPodState(pod).pos;
-}
 function persistActivePodProgress(markDone) {
   if (mode !== 'podcast') return;
   const pod = getActivePodcast();
   if (!pod) return;
   const prev = podBookmarks[pod.id] || {};
-  const dur = prev.dur || pod.durationSec || 0;
+  const dur = (isFinite(player.duration) && player.duration > 30) ? player.duration : (prev.dur || pod.durationSec || 0);
   if (markDone) {
     podBookmarks[pod.id] = { pos: 0, dur, done: true };
-  } else {
-    const pos = getLivePodTime();
-    const done = dur > 0 && pos >= dur - 10;
+  } else if (activeMediaUrl === pod.url && isFinite(player.currentTime) && player.currentTime >= 0) {
+    const pos = player.currentTime;
+    const done = dur > 0 && pos >= dur - 12;
     podBookmarks[pod.id] = { pos: done ? 0 : pos, dur, done };
   }
   savePodBookmarksToStorage();
@@ -1377,8 +1282,7 @@ async function loadPodcastsManifest() {
     const r = await fetch('podcasts.json', { cache: 'no-cache' });
     const arr = await r.json();
     if (Array.isArray(arr) && arr.length) {
-      const byId = new Map(DEFAULT_PODCASTS.map(p => [p.id, p]));
-      podcasts = arr.map(p => ({ ...byId.get(p.id), ...p }));
+      podcasts = arr;
       renderPodcastList();
       if (mode === 'podcast') renderDialUI();
     }
@@ -1419,8 +1323,8 @@ function updatePodScrubberVisual() {
   const pod = getActivePodcast();
   if (!pod) return;
   const st = getPodState(pod);
-  const dur = st.dur || pod.durationSec || 0;
-  const cur = getLivePodTime();
+  const dur = (activeMediaUrl === pod.url && isFinite(player.duration) && player.duration > 30) ? player.duration : st.dur;
+  const cur = (activeMediaUrl === pod.url && isFinite(player.currentTime) && player.readyState >= 1) ? player.currentTime : st.pos;
   const pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
 
   document.getElementById('podFill').style.width = pct.toFixed(2) + '%';
@@ -1428,13 +1332,14 @@ function updatePodScrubberVisual() {
   document.getElementById('podTimeCur').textContent = formatTime(cur);
   document.getElementById('podTimeDur').textContent = formatTime(dur);
   document.getElementById('freqVal').innerHTML = `PODCAST<span>${Math.round(pct)}%</span>`;
+
+  const sp = getPodSpeed();
+  const spBtn = document.getElementById('speedBtn');
+  spBtn.textContent = sp === 1 ? '1×' : (sp + '×');
+  spBtn.classList.toggle('fast', sp > 1);
 }
 
-function renderSoundStripUI() {
-  for (const sp of SPACES) {
-    const el = document.getElementById('sp_' + sp);
-    if (el) el.classList.toggle('on', sp === activeSpace);
-  }
+function renderVolumeUI() {
   document.querySelectorAll('#volGroup .vol-chip').forEach((b) => {
     const idx = parseInt(b.getAttribute('data-vi'), 10);
     b.classList.toggle('on', idx === volIdx);
@@ -1447,14 +1352,13 @@ function renderPodcastList() {
   box.innerHTML = podcasts.map((pod) => {
     const isAct = (mode === 'podcast' && activePodId === pod.id);
     const st = getPodState(pod);
-    const livePct = isAct && st.dur > 0 ? Math.min(100, Math.round((getLivePodTime() / st.dur) * 100)) : st.pct;
     const mins = Math.max(1, Math.round((st.dur || pod.durationSec || 0) / 60));
     let badgeText = '▶';
     let badgeCls = 'pod-badge';
     if (isAct && playing) {
-      badgeText = '● ' + (livePct > 0 ? livePct + '%' : 'Эфир');
+      badgeText = '● ' + (st.pct > 0 ? st.pct + '%' : 'Эфир');
     } else if (isAct) {
-      badgeText = '❚❚ ' + livePct + '%';
+      badgeText = '❚❚ ' + st.pct + '%';
     } else if (st.done) {
       badgeText = '✓';
       badgeCls += ' done';
@@ -1462,7 +1366,7 @@ function renderPodcastList() {
       badgeText = st.pct + '%';
       badgeCls += ' has-prog';
     }
-    const barW = st.done ? 100 : livePct;
+    const barW = st.done ? 100 : st.pct;
     return `<label for="hapticSwitch" class="pod-card${isAct ? ' active' : ''}" role="button" tabindex="0" onclick="selectPodcast('${pod.id}')">
       <div class="pod-info">
         <div class="pod-title">${escapeHtml(pod.title)}</div>
@@ -1542,636 +1446,209 @@ async function fetchPianoTitle() {
   } catch (e) {}
 }
 
-// Physically modeled stereo acoustic space impulse generator (ECM / Deutsche Grammophon classical style!)
-// Uses genuine early reflections + frequency-dependent wooden RT60 damping so HomePod Mini blooms into a wide room!
-function makeAcousticImpulse(audioCtx, durationSec, preDelayMs, decayExp, hfDamp, earlyTapList) {
-  const sr = audioCtx.sampleRate;
-  const len = Math.floor(sr * durationSec);
-  const preSamples = Math.floor((sr * preDelayMs) / 1000);
-  const buf = audioCtx.createBuffer(2, len, sr);
-
-  for (let c = 0; c < 2; c++) {
-    const ch = buf.getChannelData(c);
-
-    // 1. Crisp distinct early reflections from wooden walls/ceiling (gives instant physical room size!)
-    for (let t = 0; t < earlyTapList.length; t++) {
-      const tap = earlyTapList[t];
-      // Slight L/R arrival asymmetry creates gorgeous spaciousness
-      const ms = tap.ms + (c === 1 ? tap.lrShift : 0);
-      const idx = Math.floor((sr * ms) / 1000);
-      if (idx >= 0 && idx < len - 16) {
-        const sign = ((t + c) % 2 === 0) ? 1 : -1;
-        // Soft 0.4ms wooden-wall reflection kernel
-        for (let k = 0; k < 12; k++) {
-          ch[idx + k] += sign * tap.gain * Math.exp(-k * 0.35);
-        }
-      }
-    }
-
-    // 2. Smooth lush diffuse tail with progressive high-frequency air absorption (warm wooden decay!)
-    let lp1 = 0, lp2 = 0;
-    for (let i = preSamples; i < len; i++) {
-      const p = (i - preSamples) / Math.max(1, len - preSamples);
-      const attack = Math.min(1, (i - preSamples) / (sr * 0.035));
-      const env = attack * Math.pow(1 - p, decayExp);
-      const w = Math.random() * 2 - 1;
-      // Air absorbs high frequencies faster as the tail decays -> zero metallic ring!
-      const coeff = Math.min(0.96, hfDamp + p * (0.95 - hfDamp));
-      lp1 = lp1 * coeff + w * (1 - coeff);
-      lp2 = lp2 * (coeff * 0.85) + lp1 * (1 - coeff * 0.85);
-      ch[i] += lp2 * env * 0.68;
-    }
-  }
-  return buf;
-}
-
-function makeConcertHallImpulse(audioCtx) {
-  return makeAcousticImpulse(audioCtx, 1.75, 22, 2.7, 0.56, [
-    { ms: 14, lrShift: 1.8, gain: 0.28 },
-    { ms: 23, lrShift: -2.1, gain: 0.24 },
-    { ms: 33, lrShift: 2.6, gain: 0.20 },
-    { ms: 46, lrShift: -1.9, gain: 0.16 },
-    { ms: 61, lrShift: 3.1, gain: 0.12 },
-    { ms: 79, lrShift: -2.4, gain: 0.09 }
-  ]);
-}
-
-function makeCozySalonImpulse(audioCtx) {
-  return makeAcousticImpulse(audioCtx, 0.72, 13, 3.1, 0.68, [
-    { ms: 9,  lrShift: 1.2, gain: 0.30 },
-    { ms: 17, lrShift: -1.5, gain: 0.22 },
-    { ms: 26, lrShift: 1.9, gain: 0.15 },
-    { ms: 38, lrShift: -1.3, gain: 0.10 }
-  ]);
-}
-
-function makeVelvetNightImpulse(audioCtx) {
-  return makeAcousticImpulse(audioCtx, 1.25, 18, 2.9, 0.82, [
-    { ms: 12, lrShift: 1.5, gain: 0.22 },
-    { ms: 24, lrShift: -1.8, gain: 0.16 },
-    { ms: 39, lrShift: 2.2, gain: 0.11 }
-  ]);
-}
-
-// Fetch & start the REAL recorded turntable groove sample (`vinyl.mp3` — zero synthetic rain!)
-async function loadRealVinylSample() {
-  if (vinylLoaded || vinylLoading || !ctx || !vinylGain) return;
-  vinylLoading = true;
-  try {
-    const r = await fetch('vinyl.mp3', { cache: 'force-cache' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const ab = await r.arrayBuffer();
-    const buf = await ctx.decodeAudioData(ab);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    src.connect(vinylGain);
-    src.start(0);
-    vinylLoaded = true;
-  } catch (e) {
-    // Non-fatal: music still plays cleanly if offline/missing
-  } finally {
-    vinylLoading = false;
-  }
-}
-
-function ensureAudioContext() {
-  try {
-    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
-      navigator.audioSession.type = 'playback';
-    }
-  } catch (e) {}
-  if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    ctx = new AC();
-    ctx.onstatechange = () => {
-      if (playing && !userPaused && ctx && ctx.state !== 'running') {
-        ctx.resume().catch(() => {});
-      }
-      if (playing && !userPaused && useMediaStreamBridge && airplayBridgeEl && airplayBridgeEl.paused) {
-        airplayBridgeEl.play().catch(() => {});
-      }
-    };
-  }
-  if (ctx.state !== 'running') {
-    ctx.resume().catch(() => {});
-  }
-
-  if (!graphBuilt) {
-    graphBuilt = true;
-
-    masterBus = ctx.createGain();
-    masterBus.gain.value = 1.0;
-
-    // On iOS Safari: route through MediaStreamAudioDestinationNode -> <audio id="airplayBridge">.srcObject
-    // so HomePod Mini receives the real adaptive vinyl audio instead of raw bypassed MP3!
-    if (IS_IOS && typeof ctx.createMediaStreamDestination === 'function' && airplayBridgeEl) {
-      try {
-        streamDestNode = ctx.createMediaStreamDestination();
-        masterBus.connect(streamDestNode);
-        airplayBridgeEl.srcObject = streamDestNode.stream;
-        useMediaStreamBridge = true;
-      } catch (e) {
-        useMediaStreamBridge = false;
-        masterBus.connect(ctx.destination);
-      }
-    } else {
-      useMediaStreamBridge = false;
-      masterBus.connect(ctx.destination);
-    }
-
-    // 1. Music input + real-time RMS loudness analyser (for adaptive vinyl tracking!)
-    musicInput = ctx.createGain();
-    musicInput.gain.value = 1.0;
-    musicAnalyser = ctx.createAnalyser();
-    musicAnalyser.fftSize = 512;
-    rmsBuf = new Float32Array(musicAnalyser.fftSize);
-    musicInput.connect(musicAnalyser);
-
-    // 2. Shared Vinyl Mix Bus (combines pure music + real recorded turntable groove BEFORE shared analog warmth & glue!)
-    vinylMixBus = ctx.createGain();
-    vinylMixBus.gain.value = 1.0;
-    musicInput.connect(vinylMixBus);
-
-    vinylGain = ctx.createGain();
-    vinylGain.gain.value = 0.0;
-    const vinylSoftLp = ctx.createBiquadFilter();
-    vinylSoftLp.type = 'lowpass';
-    vinylSoftLp.frequency.value = 2600; // Deep velvety warmth, never sharp or intrusive
-    vinylSoftLp.Q.value = 0.6;
-    vinylGain.connect(vinylSoftLp);
-    vinylSoftLp.connect(vinylMixBus);
-
-    // 3. HomePod Mini Classical Piano Mastering EQ (zero distortion, expands perceived speaker size!)
-    // - eqBody: rich wooden soundboard warmth (160 Hz)
-    // - eqDebox: removes small-enclosure boxiness (~420 Hz) so HomePod breathes freely!
-    // - eqHammer: softens sharp upper-mid hammer strikes in Night mode (~2.4 kHz)
-    // - eqAir: delicate acoustic string shimmer & key-touch air (~8.5 kHz)
-    // - eqSilkLp: optional velvety top-end roll-off
-    eqBody = ctx.createBiquadFilter(); eqBody.type = 'lowshelf'; eqBody.frequency.value = 165; eqBody.gain.value = 2.2;
-    eqDebox = ctx.createBiquadFilter(); eqDebox.type = 'peaking'; eqDebox.frequency.value = 420; eqDebox.Q.value = 1.15; eqDebox.gain.value = -1.8;
-    eqHammer = ctx.createBiquadFilter(); eqHammer.type = 'peaking'; eqHammer.frequency.value = 2400; eqHammer.Q.value = 0.9; eqHammer.gain.value = 0.0;
-    eqAir = ctx.createBiquadFilter(); eqAir.type = 'highshelf'; eqAir.frequency.value = 8500; eqAir.gain.value = 2.4;
-    eqSilkLp = ctx.createBiquadFilter(); eqSilkLp.type = 'lowpass'; eqSilkLp.frequency.value = 18000; eqSilkLp.Q.value = 0.55;
-
-    // 4. Three Dedicated Parallel Stereo Spaces (smooth clickless crossfade between Hall / Cozy Salon / Velvet Night!)
-    const hallConv = ctx.createConvolver(); hallConv.buffer = makeConcertHallImpulse(ctx);
-    const salonConv = ctx.createConvolver(); salonConv.buffer = makeCozySalonImpulse(ctx);
-    const nightConv = ctx.createConvolver(); nightConv.buffer = makeVelvetNightImpulse(ctx);
-
-    drySpaceGain = ctx.createGain(); drySpaceGain.gain.value = 0.86;
-    hallWetGain  = ctx.createGain(); hallWetGain.gain.value  = 0.34;
-    salonWetGain = ctx.createGain(); salonWetGain.gain.value = 0.0;
-    nightWetGain = ctx.createGain(); nightWetGain.gain.value = 0.0;
-
-    // Gentle audiophile mastering compressor (keeps quiet passages clear on HomePod, tames sudden peaks at night)
-    glueComp = ctx.createDynamicsCompressor();
-    glueComp.threshold.value = -22;
-    glueComp.knee.value = 22;
-    glueComp.ratio.value = 1.7;
-    glueComp.attack.value = 0.022;
-    glueComp.release.value = 0.24;
-
-    spaceWetGain  = ctx.createGain(); spaceWetGain.gain.value  = activeSpace === 'pure' ? 0.0 : 1.0;
-    spacePureGain = ctx.createGain(); spacePureGain.gain.value = activeSpace === 'pure' ? 1.0 : 0.0;
-    sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
-
-    // Wire EQ -> 3 Parallel Acoustic Spaces + Direct -> Mastering Compressor -> Output
-    vinylMixBus.connect(eqBody);
-    eqBody.connect(eqDebox);
-    eqDebox.connect(eqHammer);
-    eqHammer.connect(eqAir);
-    eqAir.connect(eqSilkLp);
-
-    eqSilkLp.connect(drySpaceGain); drySpaceGain.connect(glueComp);
-    eqSilkLp.connect(hallConv);     hallConv.connect(hallWetGain);   hallWetGain.connect(glueComp);
-    eqSilkLp.connect(salonConv);    salonConv.connect(salonWetGain); salonWetGain.connect(glueComp);
-    eqSilkLp.connect(nightConv);    nightConv.connect(nightWetGain); nightWetGain.connect(glueComp);
-
-    glueComp.connect(spaceWetGain);
-    spaceWetGain.connect(sigGain);
-
-    // 100% Untouched Pure Direct Bypass
-    musicInput.connect(spacePureGain);
-    spacePureGain.connect(sigGain);
-
-    sigGain.connect(masterBus);
-    applySpaceRouting(true);
-  }
-
-  loadRealVinylSample();
-}
-
-function applySpaceRouting(immediate) {
-  if (!ctx || !spaceWetGain || !spacePureGain) return;
-  const now = ctx.currentTime;
-  const tc = immediate ? 0.01 : 0.14;
-  const isPod = (mode === 'podcast');
-  const sp = activeSpace;
-
-  const isPure = (sp === 'pure');
-  spaceWetGain.gain.setTargetAtTime(isPure ? 0.0 : 1.0, now, tc);
-  spacePureGain.gain.setTargetAtTime(isPure ? 1.0 : 0.0, now, tc);
-
-  if (isPure) {
-    if (vinylGain) vinylGain.gain.setTargetAtTime(0.0, now, 0.08);
-    return;
-  }
-
-  // Adapt reverb & EQ gently for spoken podcasts (keeps voices intimate & intelligible, never "in a cathedral"!)
-  if (sp === 'hall') {
-    eqBody.frequency.setTargetAtTime(165, now, tc);
-    eqBody.gain.setTargetAtTime(isPod ? 1.2 : 2.3, now, tc);
-    eqDebox.gain.setTargetAtTime(isPod ? -1.4 : -2.0, now, tc);
-    eqHammer.gain.setTargetAtTime(0.0, now, tc);
-    eqAir.gain.setTargetAtTime(isPod ? 1.5 : 2.6, now, tc);
-    eqSilkLp.frequency.setTargetAtTime(18000, now, tc);
-
-    drySpaceGain.gain.setTargetAtTime(isPod ? 0.94 : 0.84, now, tc);
-    hallWetGain.gain.setTargetAtTime(isPod ? 0.07 : 0.36, now, tc);
-    salonWetGain.gain.setTargetAtTime(0.0, now, tc);
-    nightWetGain.gain.setTargetAtTime(0.0, now, tc);
-
-    glueComp.threshold.setTargetAtTime(-20, now, tc);
-    glueComp.ratio.setTargetAtTime(1.6, now, tc);
-  } else if (sp === 'cozy') {
-    eqBody.frequency.setTargetAtTime(185, now, tc);
-    eqBody.gain.setTargetAtTime(isPod ? 1.4 : 2.0, now, tc);
-    eqDebox.gain.setTargetAtTime(-1.4, now, tc);
-    eqHammer.gain.setTargetAtTime(-0.6, now, tc);
-    eqAir.gain.setTargetAtTime(0.5, now, tc);
-    eqSilkLp.frequency.setTargetAtTime(13200, now, tc);
-
-    drySpaceGain.gain.setTargetAtTime(isPod ? 0.95 : 0.88, now, tc);
-    hallWetGain.gain.setTargetAtTime(0.0, now, tc);
-    salonWetGain.gain.setTargetAtTime(isPod ? 0.06 : 0.24, now, tc);
-    nightWetGain.gain.setTargetAtTime(0.0, now, tc);
-
-    glueComp.threshold.setTargetAtTime(-22, now, tc);
-    glueComp.ratio.setTargetAtTime(1.8, now, tc);
-  } else if (sp === 'night') {
-    // Velvet Night: Fletcher-Munson warm bass bloom for quiet listening + soft hammer attacks + dark lush tail
-    eqBody.frequency.setTargetAtTime(130, now, tc);
-    eqBody.gain.setTargetAtTime(isPod ? 1.8 : 3.2, now, tc);
-    eqDebox.gain.setTargetAtTime(-1.6, now, tc);
-    eqHammer.gain.setTargetAtTime(isPod ? -1.0 : -2.6, now, tc);
-    eqAir.gain.setTargetAtTime(-1.8, now, tc);
-    eqSilkLp.frequency.setTargetAtTime(isPod ? 11500 : 8800, now, tc);
-
-    drySpaceGain.gain.setTargetAtTime(isPod ? 0.94 : 0.84, now, tc);
-    hallWetGain.gain.setTargetAtTime(0.0, now, tc);
-    salonWetGain.gain.setTargetAtTime(0.0, now, tc);
-    nightWetGain.gain.setTargetAtTime(isPod ? 0.06 : 0.30, now, tc);
-
-    // Stronger gentle leveling so quiet late-night notes stay audible without loud spikes!
-    glueComp.threshold.setTargetAtTime(-28, now, tc);
-    glueComp.ratio.setTargetAtTime(2.6, now, tc);
-  }
-}
-
-function setSpace(sp) {
-  androidVibrate(12);
-  if (!SPACES.includes(sp)) return;
-  activeSpace = sp;
-  try { localStorage.setItem(LS_SPACE, activeSpace); } catch (e) {}
-  renderSoundStripUI();
-  applySpaceRouting(false);
-  showToast(SPACE_TOAST[sp] || '');
-}
-
-function cycleSpace() {
-  const idx = SPACES.indexOf(activeSpace);
-  setSpace(SPACES[(idx + 1) % SPACES.length]);
-}
-
-// ---- MP3 Frame Slicer (Zero-dependency MPEG1/MPEG2 Layer III frame boundary parser) ----
-const MPEG1_BR = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0];
-const MPEG2_BR = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160,0];
-const MPEG1_SR = [44100, 48000, 32000, 0];
-const MPEG2_SR = [22050, 24000, 16000, 0];
-
-function parseMp3Header(buf, pos) {
-  if (pos + 4 > buf.length) return null;
-  const b0 = buf[pos], b1 = buf[pos + 1], b2 = buf[pos + 2];
-  if (b0 !== 0xFF || (b1 & 0xE0) !== 0xE0) return null;
-  const ver = (b1 >> 3) & 3;
-  const lay = (b1 >> 1) & 3;
-  if ((ver !== 3 && ver !== 2) || lay !== 1) return null;
-  const brIdx = (b2 >> 4) & 0xF;
-  const srIdx = (b2 >> 2) & 3;
-  const pad   = (b2 >> 1) & 1;
-  const br = (ver === 3 ? MPEG1_BR[brIdx] : MPEG2_BR[brIdx]) * 1000;
-  const sr = (ver === 3 ? MPEG1_SR[srIdx] : MPEG2_SR[srIdx]);
-  if (!br || !sr) return null;
-  const mult = (ver === 3) ? 144 : 72;
-  const samples = (ver === 3) ? 1152 : 576;
-  const size = Math.floor((mult * br) / sr) + pad;
-  if (size < 24 || size > 2880) return null;
-  return { size, sr, samples };
-}
-
-function concatBytes(a, b) {
-  if (!a || !a.length) return b;
-  if (!b || !b.length) return a;
-  const out = new Uint8Array(a.length + b.length);
-  out.set(a, 0);
-  out.set(b, a.length);
-  return out;
-}
-
-function extractMp3Frames(buf) {
-  const frames = [];
-  let pos = 0;
-
-  if (buf.length >= 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) {
-    const id3Size = 10 + (((buf[6] & 0x7f) << 21) | ((buf[7] & 0x7f) << 14) | ((buf[8] & 0x7f) << 7) | (buf[9] & 0x7f));
-    if (id3Size > buf.length) return { frames, rest: buf };
-    pos = id3Size;
-  }
-
-  while (pos + 4 <= buf.length) {
-    const h = parseMp3Header(buf, pos);
-    if (!h) { pos++; continue; }
-    if (pos + h.size + 4 > buf.length) break;
-    const nextH = parseMp3Header(buf, pos + h.size);
-    if (!nextH) { pos++; continue; }
-    frames.push({ bytes: buf.slice(pos, pos + h.size), sr: h.sr, samples: h.samples });
-    pos += h.size;
-  }
-
-  return { frames, rest: buf.slice(pos) };
-}
-
-function stopScheduledAudio(abortFetch) {
-  if (abortFetch && activeAbort) {
-    try { activeAbort.abort(); } catch (e) {}
-    activeAbort = null;
-  }
-  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-  for (const s of activeSources) {
-    try { s.onended = null; s.stop(); s.disconnect(); } catch (e) {}
-  }
-  activeSources.clear();
-  nextScheduleTime = 0;
-  podClockActive = false;
+// ---- Pure Native Direct Playback (100% original audio, native AirPlay 2 on HomePod Mini!) ----
+function clearPlayerHandlers() {
+  player.onerror = null;
+  player.onended = null;
+  player.onstalled = null;
+  player.onpause = null;
+  player.onloadedmetadata = null;
+  player.oncanplay = null;
+  player.ontimeupdate = null;
 }
 
 function scheduleReconnect(gen) {
   if (gen !== playGen || !playing || userPaused || reconnectTimer) return;
   reconnectAttempts++;
   setSignalVisual('tuning');
-  const delay = reconnectAttempts === 1 ? 350 : Math.min(4000, reconnectAttempts * 900);
+  const delay = reconnectAttempts === 1 ? 350 : Math.min(4000, reconnectAttempts * 1000);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     if (gen !== playGen || !playing || userPaused) return;
-    startWebAudioStream(false, true);
+    startPlayback(false, true);
   }, delay);
 }
 
-async function decodeAndScheduleChunk(gen, prevFrames, coreFrames, nextFrames, isFirstChunk) {
-  if (gen !== playGen || !playing || userPaused || !ctx || !musicInput) return;
-  const all = prevFrames.concat(coreFrames, nextFrames);
-  let totalBytes = 0;
-  for (let i = 0; i < all.length; i++) totalBytes += all[i].bytes.length;
-  const merged = new Uint8Array(totalBytes);
-  let off = 0;
-  for (let i = 0; i < all.length; i++) {
-    merged.set(all[i].bytes, off);
-    off += all[i].bytes.length;
-  }
-
-  let audioBuf = null;
+function startPlayback(isAutoAttempt, isReconnect) {
   try {
-    audioBuf = await ctx.decodeAudioData(merged.buffer);
-  } catch (e) {
-    return;
-  }
-  if (gen !== playGen || !playing || userPaused || !audioBuf) return;
-
-  let prevSec = 0, coreSec = 0, nextSec = 0;
-  for (let i = 0; i < prevFrames.length; i++) prevSec += prevFrames[i].samples / prevFrames[i].sr;
-  for (let i = 0; i < coreFrames.length; i++) coreSec += coreFrames[i].samples / coreFrames[i].sr;
-  for (let i = 0; i < nextFrames.length; i++) nextSec += nextFrames[i].samples / nextFrames[i].sr;
-
-  const nominalTotal = prevSec + coreSec + nextSec;
-  const encoderPad = Math.max(0, audioBuf.duration - nominalTotal);
-  const XFADE = 0.014;
-
-  let trimOffset = Math.max(0, prevSec + encoderPad * 0.5 - (isFirstChunk ? 0 : XFADE * 0.5));
-  let playDur = coreSec + (isFirstChunk ? 0 : XFADE);
-  if (trimOffset + playDur > audioBuf.duration) {
-    playDur = Math.max(0.05, audioBuf.duration - trimOffset);
-  }
-
-  const now = ctx.currentTime;
-  const startAt = (!nextScheduleTime || nextScheduleTime < now + 0.025)
-    ? (now + 0.06)
-    : (nextScheduleTime - XFADE);
-
-  const src = ctx.createBufferSource();
-  src.buffer = audioBuf;
-
-  const chunkGain = ctx.createGain();
-  if (isFirstChunk) {
-    chunkGain.gain.setValueAtTime(0.0, startAt);
-    chunkGain.gain.linearRampToValueAtTime(1.0, startAt + 0.04);
-  } else {
-    chunkGain.gain.setValueAtTime(0.0, startAt);
-    chunkGain.gain.linearRampToValueAtTime(1.0, startAt + XFADE);
-  }
-  const fadeOutStart = Math.max(startAt + XFADE, startAt + playDur - XFADE);
-  chunkGain.gain.setValueAtTime(1.0, fadeOutStart);
-  chunkGain.gain.linearRampToValueAtTime(0.0, startAt + playDur);
-
-  src.connect(chunkGain);
-  chunkGain.connect(musicInput);
-
-  activeSources.add(src);
-  src.onended = () => {
-    activeSources.delete(src);
-    try { src.disconnect(); chunkGain.disconnect(); } catch (e) {}
-  };
-
-  src.start(startAt, trimOffset, playDur);
-  nextScheduleTime = startAt + playDur;
-
-  if (isFirstChunk) {
-    if (mode === 'podcast') {
-      podClockOriginCtx = startAt;
-      podClockActive = true;
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
     }
-    awaitingAutoplayTap = false;
-    isTuning = false;
-    reconnectAttempts = 0;
-    setSignalVisual('on');
-    renderDialUI();
-    updateMediaSession();
-  }
-}
+  } catch (e) {}
 
-async function startWebAudioStream(isAutoAttempt, isReconnect) {
   const isPod = (mode === 'podcast');
   let targetUrl = '';
   let pod = null;
-  let fetchHeaders = {};
 
   if (isPod) {
     pod = getActivePodcast();
     if (!pod) return;
     targetUrl = pod.url;
-    const st = getPodState(pod);
-    let startSec = 0;
-    if (!isReconnect && !st.done && st.pos > 8) {
-      startSec = Math.max(0, st.pos - 5);
-    } else if (isReconnect) {
-      startSec = Math.max(0, st.pos);
-    }
-    podStartSec = startSec;
-    const totalB = pod.totalBytes || (pod.durationSec * 16000);
-    if (startSec > 1 && pod.durationSec > 10 && totalB > 0) {
-      const byteOff = Math.max(0, Math.min(totalB - 32768, Math.floor((startSec / pod.durationSec) * totalB)));
-      fetchHeaders['Range'] = `bytes=${byteOff}-`;
-    }
   } else {
-    targetUrl = isReconnect ? `${PIANO_WAVE.url}?r=${Date.now()}` : PIANO_WAVE.url;
+    targetUrl = PIANO_WAVE.url;
   }
 
   const gen = ++playGen;
-  stopScheduledAudio(true);
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   if (!isReconnect) reconnectAttempts = 0;
 
-  ensureAudioContext();
   playing = true;
   isTuning = true;
   userPaused = false;
   awaitingAutoplayTap = false;
-  currentFade = 0.0;
-  applySpaceRouting(true);
+  lastAudioTime = -1;
+  stuckTicks = 0;
+  activeMediaUrl = targetUrl;
   renderDialUI();
   setSignalVisual('tuning');
 
-  if (useMediaStreamBridge && airplayBridgeEl) {
-    try {
-      const kp = airplayBridgeEl.play();
-      if (kp && typeof kp.catch === 'function') {
-        kp.catch((err) => {
-          if (isAutoAttempt && err && err.name === 'NotAllowedError') {
-            if (gen !== playGen) return;
-            stopScheduledAudio(true);
-            playing = false;
-            isTuning = false;
-            awaitingAutoplayTap = true;
-            setSignalVisual('off');
-            renderDialUI();
-            armFirstTapAutoStart();
-          }
-        });
-      }
-    } catch (e) {}
+  pendingSeekSec = null;
+  if (isPod && pod) {
+    const st = getPodState(pod);
+    if (!st.done && st.pos > 8) {
+      pendingSeekSec = Math.max(0, st.pos - 5);
+    } else if (st.done) {
+      pendingSeekSec = 0;
+    }
   }
 
-  if (isAutoAttempt && ctx && ctx.state !== 'running') {
-    try { await ctx.resume(); } catch (e) {}
-    if (ctx.state !== 'running') {
-      if (gen !== playGen) return;
-      stopScheduledAudio(true);
+  clearPlayerHandlers();
+  if (!IS_IOS) player.volume = getBaseVol();
+  player.playbackRate = isPod ? getPodSpeed() : 1.0;
+
+  const tryApplyInitialSeek = () => {
+    if (gen !== playGen) return;
+    if (isPod) {
+      if (pendingSeekSec !== null && isFinite(player.duration) && player.duration > 10) {
+        const dest = Math.max(0, Math.min(player.duration - 2, pendingSeekSec));
+        pendingSeekSec = null;
+        if (dest > 0.5) {
+          try { player.currentTime = dest; } catch (e) {}
+        }
+      }
+      updatePodScrubberVisual();
+    }
+  };
+
+  player.onloadedmetadata = tryApplyInitialSeek;
+  player.oncanplay = tryApplyInitialSeek;
+  player.ontimeupdate = () => {
+    if (gen !== playGen || mode !== 'podcast' || isScrubbing) return;
+    updatePodScrubberVisual();
+  };
+
+  player.onerror = () => {
+    if (gen !== playGen || !playing || userPaused) return;
+    scheduleReconnect(gen);
+  };
+  player.onended = () => {
+    if (gen !== playGen || !playing || userPaused) return;
+    if (mode === 'podcast') {
+      persistActivePodProgress(true);
       playing = false;
       isTuning = false;
-      awaitingAutoplayTap = true;
       setSignalVisual('off');
       renderDialUI();
-      armFirstTapAutoStart();
+      showToast('Подкаст дослушан ✓');
+    } else {
+      scheduleReconnect(gen);
+    }
+  };
+  player.onstalled = () => {
+    if (gen !== playGen || !playing || userPaused) return;
+    setTimeout(() => {
+      if (gen !== playGen || !playing || userPaused) return;
+      if (player.ended || player.readyState < 3 || player.paused) scheduleReconnect(gen);
+    }, 6000);
+  };
+  player.onpause = () => {
+    if (gen !== playGen || !playing || userPaused) return;
+    if (mode === 'podcast') {
+      lastPodPauseAt = Date.now();
+      persistActivePodProgress(false);
+      setTimeout(() => {
+        if (gen !== playGen || !playing || userPaused) return;
+        if (player.ended) {
+          persistActivePodProgress(true);
+          playing = false;
+          isTuning = false;
+          setSignalVisual('off');
+          renderDialUI();
+        } else if (player.readyState < 3 || player.networkState === 3) {
+          scheduleReconnect(gen);
+        } else if (player.paused) {
+          playing = false;
+          isTuning = false;
+          setSignalVisual('off');
+          renderDialUI();
+        }
+      }, 450);
       return;
     }
-  }
 
-  const ctrl = new AbortController();
-  activeAbort = ctrl;
+    // Live Peaceful Piano stream NEVER stops itself on track boundaries:
+    // immediately resume or reconnect cleanly with cache-buster!
+    setTimeout(() => {
+      if (gen !== playGen || !playing || userPaused || mode !== 'radio') return;
+      if (player.ended || player.readyState < 2 || player.networkState === 3) {
+        scheduleReconnect(gen);
+        return;
+      }
+      if (player.paused) {
+        const rp = player.play();
+        if (rp && typeof rp.catch === 'function') {
+          rp.catch((err) => {
+            if (gen !== playGen || !playing || userPaused) return;
+            if (err && err.name === 'NotAllowedError') {
+              playing = false;
+              isTuning = false;
+              awaitingAutoplayTap = true;
+              setSignalVisual('off');
+              renderDialUI();
+              armFirstTapAutoStart();
+            } else {
+              scheduleReconnect(gen);
+            }
+          });
+        }
+        setTimeout(() => {
+          if (gen !== playGen || !playing || userPaused || mode !== 'radio') return;
+          if (player.paused || player.ended) scheduleReconnect(gen);
+        }, 900);
+      }
+    }, 180);
+  };
+
+  player.src = (!isPod && isReconnect) ? `${targetUrl}?r=${Date.now()}` : targetUrl;
+  try { player.load(); } catch (e) {}
+  const p = player.play();
+  if (p && typeof p.then === 'function') {
+    p.then(() => {
+      if (gen !== playGen || !playing) return;
+      awaitingAutoplayTap = false;
+      isTuning = false;
+      reconnectAttempts = 0;
+      player.playbackRate = isPod ? getPodSpeed() : 1.0;
+      setSignalVisual('on');
+      renderDialUI();
+      updateMediaSession();
+    }).catch((err) => {
+      if (gen !== playGen || !playing) return;
+      if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'NotAllowedError') {
+        playing = false;
+        isTuning = false;
+        awaitingAutoplayTap = true;
+        setSignalVisual('off');
+        renderDialUI();
+        armFirstTapAutoStart();
+        return;
+      }
+      scheduleReconnect(gen);
+    });
+  }
 
   if (!isPod) fetchPianoTitle();
-
-  try {
-    const resp = await fetch(targetUrl, {
-      headers: fetchHeaders,
-      mode: 'cors',
-      cache: 'no-store',
-      signal: ctrl.signal
-    });
-    if (!resp.ok || !resp.body) throw new Error('HTTP ' + resp.status);
-
-    if (isPod && pod) {
-      const cr = resp.headers.get('content-range');
-      if (cr && cr.includes('/')) {
-        const tot = parseInt(cr.split('/')[1], 10);
-        if (tot > 100000) pod.totalBytes = tot;
-      } else {
-        const cl = parseInt(resp.headers.get('content-length') || '0', 10);
-        if (cl > 100000 && !fetchHeaders['Range']) pod.totalBytes = cl;
-      }
-    }
-
-    const reader = resp.body.getReader();
-    let byteCarry = new Uint8Array(0);
-    let frameQueue = [];
-    let prevTail = [];
-    let firstChunkSent = false;
-    const OVERLAP = 3;
-
-    while (gen === playGen && playing && !userPaused) {
-      while (gen === playGen && playing && !userPaused && ctx && nextScheduleTime - ctx.currentTime > 5.5) {
-        await new Promise(r => setTimeout(r, 220));
-      }
-      if (gen !== playGen || !playing || userPaused) break;
-
-      const { value, done } = await reader.read();
-      if (value && value.length) {
-        byteCarry = concatBytes(byteCarry, value);
-        const { frames, rest } = extractMp3Frames(byteCarry);
-        byteCarry = rest;
-        for (let i = 0; i < frames.length; i++) frameQueue.push(frames[i]);
-      }
-
-      const coreTarget = firstChunkSent ? 68 : 22;
-      while (frameQueue.length >= coreTarget + OVERLAP && gen === playGen && playing && !userPaused) {
-        const core = frameQueue.splice(0, coreTarget);
-        const nextHead = frameQueue.slice(0, OVERLAP);
-        const isFirst = !firstChunkSent;
-        firstChunkSent = true;
-        await decodeAndScheduleChunk(gen, prevTail, core, nextHead, isFirst);
-        prevTail = core.slice(-OVERLAP);
-      }
-
-      if (done) {
-        if (frameQueue.length > 0 && gen === playGen && playing && !userPaused) {
-          const core = frameQueue.splice(0, frameQueue.length);
-          await decodeAndScheduleChunk(gen, prevTail, core, [], !firstChunkSent);
-        }
-        if (gen !== playGen || !playing || userPaused) break;
-
-        if (isPod) {
-          const remMs = Math.max(0, (nextScheduleTime - (ctx ? ctx.currentTime : 0)) * 1000);
-          setTimeout(() => {
-            if (gen !== playGen || !playing || userPaused) return;
-            persistActivePodProgress(true);
-            stopScheduledAudio(true);
-            if (useMediaStreamBridge && airplayBridgeEl) try { airplayBridgeEl.pause(); } catch (e) {}
-            playing = false;
-            isTuning = false;
-            setSignalVisual('off');
-            renderDialUI();
-            showToast('Подкаст дослушан ✓');
-          }, remMs + 150);
-        } else {
-          scheduleReconnect(gen);
-        }
-        break;
-      }
-    }
-  } catch (err) {
-    if (gen !== playGen || !playing || userPaused) return;
-    if (err && err.name === 'AbortError') return;
-    scheduleReconnect(gen);
-  }
 }
 
 function tuneToPiano() {
@@ -2180,7 +1657,7 @@ function tuneToPiano() {
   if (mode === 'podcast') persistActivePodProgress(false);
   mode = 'radio';
   renderDialUI();
-  startWebAudioStream(false, false);
+  startPlayback(false, false);
 }
 
 function selectPodcast(podId) {
@@ -2204,7 +1681,7 @@ function selectPodcast(podId) {
   }
 
   renderDialUI();
-  startWebAudioStream(false, false);
+  startPlayback(false, false);
   if (!st.done && st.pos > 8) {
     showToast(`Продолжаем с ${formatTime(Math.max(0, st.pos - 5))} (−5с)`);
   }
@@ -2215,17 +1692,21 @@ function seekPodcast(deltaSec) {
   androidVibrate(10);
   const pod = getActivePodcast();
   if (!pod) return;
-  const st = getPodState(pod);
-  const dur = st.dur || pod.durationSec || 3600;
-  const cur = getLivePodTime();
-  const dest = Math.max(0, Math.min(dur - 2, cur + deltaSec));
-  podBookmarks[pod.id] = { pos: dest, dur, done: false };
-  savePodBookmarksToStorage();
-  podStartSec = dest;
-  podClockActive = false;
-  updatePodScrubberVisual();
-  renderPodcastList();
-  if (playing) startWebAudioStream(false, true);
+  if (activeMediaUrl === pod.url && isFinite(player.duration) && player.duration > 0) {
+    const dest = Math.max(0, Math.min(player.duration - 1, player.currentTime + deltaSec));
+    try { player.currentTime = dest; } catch (e) {}
+    persistActivePodProgress(false);
+    updatePodScrubberVisual();
+    updateMediaSessionPosition();
+    renderPodcastList();
+  } else {
+    const st = getPodState(pod);
+    const dest = Math.max(0, Math.min((st.dur || pod.durationSec || 3600) - 1, st.pos + deltaSec));
+    podBookmarks[pod.id] = { pos: dest, dur: st.dur || pod.durationSec, done: false };
+    savePodBookmarksToStorage();
+    updatePodScrubberVisual();
+    renderPodcastList();
+  }
 }
 
 function seekPodcastToFrac(frac) {
@@ -2234,22 +1715,79 @@ function seekPodcastToFrac(frac) {
   if (!pod) return;
   const f = Math.max(0, Math.min(1, frac));
   const st = getPodState(pod);
-  const dur = st.dur || pod.durationSec || 0;
+  const dur = (activeMediaUrl === pod.url && isFinite(player.duration) && player.duration > 30) ? player.duration : st.dur;
   if (!dur) return;
-  const dest = Math.max(0, Math.min(dur - 2, f * dur));
+  const dest = Math.max(0, Math.min(dur - 1, f * dur));
+  if (activeMediaUrl === pod.url && player.readyState >= 1) {
+    try { player.currentTime = dest; } catch (e) {}
+  }
   podBookmarks[pod.id] = { pos: dest, dur, done: false };
   savePodBookmarksToStorage();
-  podStartSec = dest;
-  podClockActive = false;
   updatePodScrubberVisual();
+  updateMediaSessionPosition();
   renderPodcastList();
+}
+
+function cycleSpeed() {
+  androidVibrate(10);
+  podSpeedIdx = (podSpeedIdx + 1) % SPEED_STEPS.length;
+  try { localStorage.setItem(LS_SPEED, String(podSpeedIdx)); } catch (e) {}
+  const sp = getPodSpeed();
+  if (mode === 'podcast') player.playbackRate = sp;
+  updatePodScrubberVisual();
+  updateMediaSessionPosition();
+  showToast(`Скорость подкаста: ${sp}×`);
 }
 
 function setVolIdx(idx) {
   if (idx < 0 || idx >= VOL_STEPS.length) return;
   volIdx = idx;
   try { localStorage.setItem(LS_VOL_IDX, String(volIdx)); } catch (e) {}
-  renderSoundStripUI();
+  if (!IS_IOS) player.volume = getBaseVol();
+  renderVolumeUI();
+}
+
+function togglePlay() {
+  androidVibrate(14);
+  if (playing) {
+    userPaused = true;
+    playing = false;
+    isTuning = false;
+    awaitingAutoplayTap = false;
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (mode === 'podcast') {
+      lastPodPauseAt = Date.now();
+      persistActivePodProgress(false);
+    }
+    setSignalVisual('off');
+    renderDialUI();
+    try { player.pause(); } catch (e) {}
+  } else {
+    if (mode === 'podcast') {
+      const pod = getActivePodcast();
+      if (pod && activeMediaUrl === pod.url && player.readyState >= 1 && !player.ended) {
+        playing = true;
+        userPaused = false;
+        isTuning = false;
+        awaitingAutoplayTap = false;
+        if (lastPodPauseAt > 0 && (Date.now() - lastPodPauseAt) > 4000 && player.currentTime > 8) {
+          try { player.currentTime = Math.max(0, player.currentTime - 5); } catch (e) {}
+          showToast('↺ −5с для контекста');
+        }
+        player.playbackRate = getPodSpeed();
+        if (!IS_IOS) player.volume = getBaseVol();
+        player.play().then(() => {
+          setSignalVisual('on');
+          renderDialUI();
+          updateMediaSession();
+        }).catch(() => startPlayback(false, false));
+        return;
+      }
+      startPlayback(false, false);
+    } else {
+      startPlayback(false, false);
+    }
+  }
 }
 
 // ---- Session / Relax Timer (15 · 25 · 30 · 45 · 60 min) ----
@@ -2275,38 +1813,38 @@ function closeAllSheets() {
 }
 
 function playWarmSessionChime() {
-  ensureAudioContext();
-  if (!ctx || !masterBus) return;
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
-  if (useMediaStreamBridge && airplayBridgeEl && airplayBridgeEl.paused) {
-    airplayBridgeEl.play().catch(() => {});
-  }
-  const now = ctx.currentTime + 0.04;
-  const notes = [
-    { f: 523.25, t: 0.0,  dur: 2.2, g: 0.22 },
-    { f: 1046.5, t: 0.0,  dur: 1.1, g: 0.05 },
-    { f: 392.00, t: 0.42, dur: 2.8, g: 0.24 },
-    { f: 783.99, t: 0.42, dur: 1.4, g: 0.05 }
-  ];
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 1800;
-  lp.connect(masterBus);
-
-  const volScale = getBaseVol();
-  for (const n of notes) {
-    const osc = ctx.createOscillator();
-    const gn = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(n.f, now + n.t);
-    gn.gain.setValueAtTime(0.0001, now + n.t);
-    gn.gain.linearRampToValueAtTime(n.g * volScale, now + n.t + 0.035);
-    gn.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.dur);
-    osc.connect(gn);
-    gn.connect(lp);
-    osc.start(now + n.t);
-    osc.stop(now + n.t + n.dur + 0.05);
-  }
+  try {
+    if (!chimeCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      chimeCtx = new AC();
+    }
+    if (chimeCtx.state !== 'running') chimeCtx.resume().catch(() => {});
+    const now = chimeCtx.currentTime + 0.04;
+    const notes = [
+      { f: 523.25, t: 0.0,  dur: 2.2, g: 0.22 },
+      { f: 1046.5, t: 0.0,  dur: 1.1, g: 0.05 },
+      { f: 392.00, t: 0.42, dur: 2.8, g: 0.24 },
+      { f: 783.99, t: 0.42, dur: 1.4, g: 0.05 }
+    ];
+    const lp = chimeCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1800;
+    lp.connect(chimeCtx.destination);
+    const volScale = getBaseVol();
+    for (const n of notes) {
+      const osc = chimeCtx.createOscillator();
+      const gn = chimeCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gn.gain.setValueAtTime(0.0001, now + n.t);
+      gn.gain.linearRampToValueAtTime(n.g * volScale, now + n.t + 0.035);
+      gn.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.dur);
+      osc.connect(gn);
+      gn.connect(lp);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.dur + 0.05);
+    }
+  } catch (e) {}
 }
 
 function previewTimerChime() { androidVibrate(10); playWarmSessionChime(); }
@@ -2325,7 +1863,7 @@ function startSessionTimer(mins) {
   try { localStorage.setItem(LS_TMR_MIN, String(mins)); } catch (e) {}
   renderTimerUI();
   closeAllSheets();
-  if (!playing) startWebAudioStream(false, false);
+  if (!playing) startPlayback(false, false);
   showToast(`Таймер на ${mins} мин · ${timerChimeOn ? 'плавно + сигнал' : 'плавно в тишину'}`);
 }
 function extendTimer(addMins) {
@@ -2339,6 +1877,7 @@ function extendTimer(addMins) {
 function cancelTimer() {
   androidVibrate(10);
   timerEndAt = 0;
+  if (!IS_IOS) player.volume = getBaseVol();
   renderTimerUI();
   showToast('Таймер отключён');
 }
@@ -2351,32 +1890,18 @@ function finishSessionTimer() {
     playing = false;
     isTuning = false;
     awaitingAutoplayTap = false;
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     if (mode === 'podcast') {
       lastPodPauseAt = Date.now();
       persistActivePodProgress(false);
     }
     setSignalVisual('off');
     renderDialUI();
-    stopScheduledAudio(true);
+    try { player.pause(); } catch (e) {}
+    if (!IS_IOS) player.volume = getBaseVol();
   }
-  if (timerChimeOn) {
-    playWarmSessionChime();
-    setTimeout(() => {
-      if (!playing && useMediaStreamBridge && airplayBridgeEl) {
-        try { airplayBridgeEl.pause(); } catch (e) {}
-      }
-    }, 3600);
-  } else if (useMediaStreamBridge && airplayBridgeEl) {
-    try { airplayBridgeEl.pause(); } catch (e) {}
-  }
+  if (timerChimeOn) playWarmSessionChime();
   showToast(`Сессия завершена · ${mins} мин`);
-}
-function getTimerFadeMultiplier(nowMs) {
-  if (!timerEndAt) return 1.0;
-  const rem = timerEndAt - nowMs;
-  if (rem <= 0) return 0.0;
-  if (rem < 15000) return Math.max(0.0, rem / 15000);
-  return 1.0;
 }
 function renderTimerUI() {
   const pill = document.getElementById('timerPill');
@@ -2401,26 +1926,21 @@ function renderTimerUI() {
   if (slBtn) slBtn.classList.toggle('on', !timerChimeOn);
 }
 
-// ---- One-Tap AirPlay / Bluetooth Speaker Picker ----
+// ---- Native AirPlay 2 / Bluetooth Speaker Picker (HomePod Mini, Yandex Alice) ----
 function updateWirelessRouteUI() {
   const btn = document.getElementById('routeBtn');
   if (!btn) return;
-  btn.classList.toggle('active', Boolean(airplayBridgeEl && airplayBridgeEl.webkitCurrentPlaybackTargetIsWireless));
+  btn.classList.toggle('active', Boolean(player.webkitCurrentPlaybackTargetIsWireless));
 }
-if (airplayBridgeEl && airplayBridgeEl.addEventListener) {
-  airplayBridgeEl.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
-    updateWirelessRouteUI();
-    if (playing && !userPaused) {
-      if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
-      if (useMediaStreamBridge && airplayBridgeEl.paused) airplayBridgeEl.play().catch(() => {});
-    }
-  });
+if (player.addEventListener) {
+  player.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', updateWirelessRouteUI);
 }
 
 async function openAudioRoutePicker() {
   androidVibrate(12);
   const btn = document.getElementById('routeBtn');
 
+  // 1. Native macOS Distant Radio.app AVRoutePickerView bridge
   if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pickAudioOutput) {
     const r = btn ? btn.getBoundingClientRect() : { left: window.innerWidth - 80, top: 20, width: 30, height: 28 };
     window.webkit.messageHandlers.pickAudioOutput.postMessage({
@@ -2429,23 +1949,24 @@ async function openAudioRoutePicker() {
     return;
   }
 
-  ensureAudioContext();
-  if (airplayBridgeEl && typeof airplayBridgeEl.webkitShowPlaybackTargetPicker === 'function') {
+  // 2. Native Apple Safari / iPhone AirPlay 2 & Bluetooth Route Picker directly on <audio>
+  if (typeof player.webkitShowPlaybackTargetPicker === 'function') {
+    if (!player.src) {
+      const pod = mode === 'podcast' ? getActivePodcast() : null;
+      player.src = pod ? pod.url : PIANO_WAVE.url;
+    }
     try {
-      if (useMediaStreamBridge && playing && airplayBridgeEl.paused) {
-        airplayBridgeEl.play().catch(() => {});
-      }
-      airplayBridgeEl.webkitShowPlaybackTargetPicker();
+      player.webkitShowPlaybackTargetPicker();
       return;
     } catch (e) {}
   }
 
+  // 3. Chromium / Arc / Brave setSinkId output selector
   if (navigator.mediaDevices && typeof navigator.mediaDevices.selectAudioOutput === 'function') {
     try {
-      ensureAudioContext();
       const dev = await navigator.mediaDevices.selectAudioOutput();
-      if (dev && dev.deviceId) {
-        if (ctx && typeof ctx.setSinkId === 'function') await ctx.setSinkId(dev.deviceId);
+      if (dev && dev.deviceId && typeof player.setSinkId === 'function') {
+        await player.setSinkId(dev.deviceId);
         if (btn) btn.classList.add('active');
         showToast('Колонка: ' + (dev.label || 'выбрана'));
         return;
@@ -2458,34 +1979,6 @@ async function openAudioRoutePicker() {
   showToast(IS_IOS
     ? 'Открой Пункт управления → иконка AirPlay (HomePod / Алиса)'
     : 'Выбери HomePod или Алису в меню «Звук» macOS');
-}
-
-function togglePlay() {
-  androidVibrate(14);
-  if (playing) {
-    userPaused = true;
-    playing = false;
-    isTuning = false;
-    awaitingAutoplayTap = false;
-    if (mode === 'podcast') {
-      lastPodPauseAt = Date.now();
-      persistActivePodProgress(false);
-    }
-    setSignalVisual('off');
-    renderDialUI();
-    setTimeout(() => {
-      if (!playing) {
-        stopScheduledAudio(true);
-        if (useMediaStreamBridge && airplayBridgeEl) try { airplayBridgeEl.pause(); } catch (e) {}
-      }
-    }, 260);
-  } else {
-    if (mode === 'podcast' && lastPodPauseAt > 0 && (Date.now() - lastPodPauseAt) > 4000) {
-      const pod = getActivePodcast();
-      if (pod && getPodState(pod).pos > 8) showToast('↺ −5с для контекста');
-    }
-    startWebAudioStream(false, false);
-  }
 }
 
 (function wirePodScrubber() {
@@ -2505,78 +1998,58 @@ function togglePlay() {
     if (!isScrubbing) return;
     seekPodcastToFrac(calcFrac(e.clientX));
   });
-  const endScrub = () => {
-    if (!isScrubbing) return;
-    isScrubbing = false;
-    if (mode === 'podcast' && playing) startWebAudioStream(false, true);
-  };
+  const endScrub = () => { isScrubbing = false; };
   bar.addEventListener('pointerup', endScrub);
   bar.addEventListener('pointercancel', endScrub);
 })();
 
-// ---- 50ms Adaptive Vinyl Envelope Follower + Smooth Master Fade + Timer ----
+// Timer countdown + smooth 15-second desktop fade-out
 setInterval(() => {
-  const nowMs = Date.now();
-  const timerMul = getTimerFadeMultiplier(nowMs);
-  if (timerEndAt > 0 && nowMs >= timerEndAt) {
-    finishSessionTimer();
-    return;
-  }
-
-  const target = playing ? getBaseVol() : 0.0;
-  const step = 0.05;
-  if (Math.abs(currentFade - target) <= step) currentFade = target;
-  else currentFade += (currentFade < target ? step : -step);
-
-  if (sigGain && ctx) {
-    const now = ctx.currentTime;
-    sigGain.gain.setTargetAtTime(Math.max(0, Math.min(1, currentFade * timerMul)), now, 0.045);
-
-    // Real vinyl aura plays ONLY in 'cozy' space (whisper-subtle behind the melody);
-    // 'hall' & 'night' stay 100% pure acoustic concert/velvet spaces with zero surface noise!
-    if (vinylGain && musicAnalyser && rmsBuf) {
-      if (!playing || isTuning || activeSpace !== 'cozy') {
-        vinylGain.gain.setTargetAtTime(0.0, now, 0.14);
-      } else {
-        musicAnalyser.getFloatTimeDomainData(rmsBuf);
-        let sq = 0;
-        for (let i = 0; i < rmsBuf.length; i++) sq += rmsBuf[i] * rmsBuf[i];
-        const rms = Math.sqrt(sq / rmsBuf.length);
-        smoothRms += (rms - smoothRms) * 0.08;
-
-        const isPod = (mode === 'podcast');
-        const floor = isPod ? 0.008 : 0.012;
-        const lift  = Math.min(isPod ? 0.012 : 0.018, smoothRms * (isPod ? 0.10 : 0.18));
-        vinylGain.gain.setTargetAtTime(floor + lift, now, 0.22);
+  if (timerEndAt > 0) {
+    const rem = timerEndAt - Date.now();
+    if (rem <= 0) {
+      finishSessionTimer();
+    } else {
+      renderTimerUI();
+      if (!IS_IOS && playing && rem < 15000) {
+        player.volume = Math.max(0, Math.min(1, getBaseVol() * (rem / 15000)));
       }
     }
   }
-}, 50);
+}, 250);
 
-// Podcast progress UI ticker + live timer readout
-setInterval(() => {
-  if (mode === 'podcast' && playing && !isScrubbing) updatePodScrubberVisual();
-  if (timerEndAt > 0) {
-    if (Date.now() >= timerEndAt) finishSessionTimer();
-    else renderTimerUI();
-  }
-}, 500);
-
+// Playback watchdog + podcast auto-bookmark saver
 setInterval(() => {
   if (mode === 'podcast' && playing) {
     persistActivePodProgress(false);
     renderPodcastList();
     updateMediaSessionPosition();
   }
-  if (!playing || userPaused || reconnectTimer || isTuning) return;
-  if (ctx && nextScheduleTime > 0 && ctx.currentTime > nextScheduleTime + 2.5) {
-    scheduleReconnect(playGen);
+  if (!playing || userPaused || reconnectTimer) return;
+  if (player.ended || (mode === 'radio' && player.paused)) {
+    if (mode === 'podcast') {
+      persistActivePodProgress(true);
+      playing = false;
+      setSignalVisual('off');
+      renderDialUI();
+    } else {
+      scheduleReconnect(playGen);
+    }
+    return;
+  }
+  const t = player.currentTime;
+  if (t === lastAudioTime && !player.paused) {
+    stuckTicks++;
+    if (stuckTicks >= 4) { stuckTicks = 0; scheduleReconnect(playGen); }
+  } else {
+    lastAudioTime = t;
+    stuckTicks = 0;
   }
 }, 2500);
 
 window.addEventListener('online', () => {
-  if (playing && !userPaused) {
-    if (!ctx || nextScheduleTime <= ctx.currentTime) scheduleReconnect(playGen);
+  if (playing && !userPaused && (player.paused || player.ended)) {
+    scheduleReconnect(playGen);
   }
 });
 window.addEventListener('pagehide', () => persistActivePodProgress(false));
@@ -2587,11 +2060,11 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.hw-btn, .back-piano-btn, .saved-pill, .route-btn, .timer-pill, .sheet, .pod-card, .space-chip, .vol-chip')) {
+    if (e.target && e.target.closest && e.target.closest('.hw-btn, .back-piano-btn, .saved-pill, .route-btn, .timer-pill, .sheet, .pod-card, .vol-chip')) {
       cleanup(); return;
     }
     cleanup();
-    startWebAudioStream(false, false);
+    startPlayback(false, false);
   };
   const cleanup = () => {
     firstTapArmed = false;
@@ -2608,13 +2081,12 @@ function updateMediaSessionPosition() {
     try { navigator.mediaSession.setPositionState(null); } catch (e) {}
     return;
   }
-  const pod = getActivePodcast();
-  if (!pod || !pod.durationSec) return;
+  if (!isFinite(player.duration) || player.duration <= 0) return;
   try {
     navigator.mediaSession.setPositionState({
-      duration: pod.durationSec,
-      playbackRate: 1.0,
-      position: Math.min(pod.durationSec, Math.max(0, getLivePodTime()))
+      duration: player.duration,
+      playbackRate: player.playbackRate || 1.0,
+      position: Math.min(player.duration, Math.max(0, player.currentTime || 0))
     });
   } catch (e) {}
 }
@@ -2633,9 +2105,11 @@ function updateMediaSession() {
     navigator.mediaSession.setActionHandler('seekforward', () => seekPodcast(30));
     try {
       navigator.mediaSession.setActionHandler('seekto', (details) => {
-        if (pod && details && typeof details.seekTime === 'number' && pod.durationSec > 0) {
-          seekPodcastToFrac(details.seekTime / pod.durationSec);
-          if (playing) startWebAudioStream(false, true);
+        if (details && typeof details.seekTime === 'number') {
+          player.currentTime = details.seekTime;
+          persistActivePodProgress(false);
+          updatePodScrubberVisual();
+          updateMediaSessionPosition();
         }
       });
     } catch (e) {}
@@ -2835,7 +2309,7 @@ function likeCurrent() {
   let url = '';
   if (mode === 'podcast') {
     const pod = getActivePodcast();
-    const pos = getLivePodTime();
+    const pos = (activeMediaUrl === pod?.url && isFinite(player.currentTime) && player.readyState >= 1) ? player.currentTime : (pod ? getPodState(pod).pos : 0);
     title = pod ? `${pod.title} [${formatTime(pos)}]` : `Подкаст · ${dateStr} ${timeStr}`;
     url = pod ? pod.url : `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
   } else {
@@ -2919,12 +2393,11 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space')      { e.preventDefault(); togglePlay(); }
   if (e.code === 'ArrowRight' && mode === 'podcast') { e.preventDefault(); seekPodcast(30); }
   if (e.code === 'ArrowLeft'  && mode === 'podcast') { e.preventDefault(); seekPodcast(-30); }
-  if (e.code === 'KeyD')       { e.preventDefault(); cycleSpace(); }
   if (e.code === 'KeyL')       { e.preventDefault(); likeCurrent(); }
   if (e.code === 'Escape')     closeAllSheets();
 });
 
-renderSoundStripUI();
+renderVolumeUI();
 renderTimerUI();
 renderDialUI();
 renderLikes();
@@ -2932,7 +2405,7 @@ updateSyncUI();
 fetchPianoTitle();
 pullAndMergeCloudSync(false);
 loadPodcastsManifest();
-startWebAudioStream(true, false);
+startPlayback(true, false);
 setInterval(() => {
   if (mode === 'radio') fetchPianoTitle();
 }, 12000);
@@ -2941,12 +2414,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     persistActivePodProgress(false);
   } else {
-    if (playing && !userPaused) {
-      if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
-      if (useMediaStreamBridge && airplayBridgeEl && airplayBridgeEl.paused) {
-        airplayBridgeEl.play().catch(() => {});
-      }
-    }
     if (mode === 'radio') fetchPianoTitle();
     pullAndMergeCloudSync(false);
   }
