@@ -157,6 +157,10 @@
     background: var(--amber);
     box-shadow: 0 0 6px rgba(242, 190, 84, 0.52);
   }
+  .sig-meter.weak i:nth-child(-n+2) {
+    background: var(--amber);
+    box-shadow: 0 0 7px rgba(242, 190, 84, 0.55);
+  }
   .sig-meter.tuning i:nth-child(-n+2) {
     background: var(--amber);
     box-shadow: 0 0 6px rgba(242, 190, 84, 0.5);
@@ -1182,8 +1186,15 @@ let ctx = null, graphBuilt = false;
 let srcNode = null, hp1 = null, hp2 = null, lp1 = null, midPeak = null, presenceDip = null;
 let preDrive = null, gritShaper = null, postDrive = null, lpPost = null;
 let amGritGain = null, amModDepth = null;
+let distDry = null, distWet = null;
 let dspWetGain = null, dspDryGain = null, sigGain = null, analyser = null;
 let tuneStaticGain = null, tuneStaticFilter = null;
+
+// Organic non-repeating distant radio reception state (1.0 = steady clear reception, 0.0 = signal fading/losing lock)
+let reception = 0.94;
+let recEvent = null;
+let nextRecEventAt = Date.now() + 8000;
+let isPulseTuning = false;
 
 let silenceCheckTimer = null;
 let reconnectTimer = null;
@@ -1579,8 +1590,8 @@ function ensureAudioContext() {
     // 7. Physical Distance Convolution (short warm distant room/cabinet reflection)
     const conv = ctx.createConvolver();
     conv.buffer = makeDistantRoomImpulse(ctx);
-    const distDry = ctx.createGain(); distDry.gain.value = 0.76;
-    const distWet = ctx.createGain(); distWet.gain.value = 0.34;
+    distDry = ctx.createGain(); distDry.gain.value = 0.84;
+    distWet = ctx.createGain(); distWet.gain.value = 0.22;
 
     dspWetGain = ctx.createGain(); dspWetGain.gain.value = dspEnabled ? 1.0 : 0.0;
     dspDryGain = ctx.createGain(); dspDryGain.gain.value = dspEnabled ? 0.0 : 1.0;
@@ -1656,23 +1667,18 @@ function applyDspRouting(immediate) {
   const tc = immediate ? 0.01 : 0.08;
   dspWetGain.gain.setTargetAtTime(dspEnabled ? 1.0 : 0.0, now, tc);
   dspDryGain.gain.setTargetAtTime(dspEnabled ? 0.0 : 1.0, now, tc);
-
-  // Tailor in-signal grit slightly for speech clarity vs solo piano warmth
-  if (preDrive && postDrive && amModDepth && midPeak) {
-    const isPod = (mode === 'podcast');
-    preDrive.gain.setTargetAtTime(isPod ? 1.38 : 1.56, now, 0.06);
-    postDrive.gain.setTargetAtTime(isPod ? 0.80 : 0.74, now, 0.06);
-    amModDepth.gain.setTargetAtTime(isPod ? 0.68 : 0.82, now, 0.06);
-    midPeak.gain.setTargetAtTime(isPod ? 4.8 : 5.6, now, 0.06);
+  if (!dspEnabled && tuneStaticGain) {
+    tuneStaticGain.gain.setTargetAtTime(0.0, now, 0.05);
   }
 }
 
-// Brief analog tuning swoop ONLY during switch, then drops completely to 0.0 (no background hiss!)
+// Brief analog tuning swoop ONLY during switch, then drops completely to 0.0
 function pulseTuningClick(up) {
   if (!dspEnabled) return;
   ensureAudioContext();
   if (!ctx || !tuneStaticGain || !tuneStaticFilter) return;
   const now = ctx.currentTime;
+  isPulseTuning = true;
   tuneStaticFilter.frequency.cancelScheduledValues(now);
   tuneStaticFilter.frequency.setValueAtTime(up ? 1050 : 2100, now);
   tuneStaticFilter.frequency.exponentialRampToValueAtTime(up ? 2050 : 1100, now + 0.30);
@@ -1681,6 +1687,7 @@ function pulseTuningClick(up) {
   tuneStaticGain.gain.setValueAtTime(0.0, now);
   tuneStaticGain.gain.linearRampToValueAtTime(0.042, now + 0.08);
   tuneStaticGain.gain.linearRampToValueAtTime(0.0, now + 0.38);
+  setTimeout(() => { isPulseTuning = false; }, 420);
 }
 
 function getActiveAudioEl() { return usingDirectEl ? directAudioEl : audioEl; }
@@ -2102,18 +2109,92 @@ function togglePlay() {
   bar.addEventListener('pointercancel', endScrub);
 })();
 
-// Continuous Ionospheric Signal Breathing (Modulates the actual recording's tone & distance, ZERO background hiss!)
-setInterval(() => {
-  driftPhase += 0.019;
-  const iono = 0.5 + 0.5 * Math.sin(driftPhase * 0.72) * Math.cos(driftPhase * 0.31);
-  const fadeLevel = dspEnabled ? (0.86 + 0.14 * iono) : 1.0;
+// Schedule irregular, realistic radio reception events (mostly steady, occasionally drifting or briefly losing signal)
+function stepOrganicReception(nowMs) {
+  driftPhase += 0.014;
+  // Non-repeating slow atmospheric wander (0.86..1.00 during good reception)
+  const slowWave =
+    0.50 * Math.sin(driftPhase * 0.43) +
+    0.32 * Math.sin(driftPhase * 1.13 + 1.7) +
+    0.18 * Math.cos(driftPhase * 2.31 + 0.4);
+  let targetRec = 0.93 + slowWave * 0.07;
 
+  if (!playing || !dspEnabled || isTuning) {
+    recEvent = null;
+    reception += (0.95 - reception) * 0.12;
+    return reception;
+  }
+
+  if (!recEvent && nowMs >= nextRecEventAt) {
+    const r = Math.random();
+    if (r < 0.46) {
+      // Gentle uneven wave drift (2.5 - 6.0 sec)
+      recEvent = { type: 'dip', start: nowMs, dur: 2500 + Math.random() * 3500, depth: 0.28 + Math.random() * 0.22 };
+    } else if (r < 0.78) {
+      // Noticeable brief signal loss / fade into distance (2.0 - 4.4 sec)
+      recEvent = { type: 'fade', start: nowMs, dur: 2000 + Math.random() * 2400, depth: 0.54 + Math.random() * 0.28 };
+    } else {
+      // Quick uneven interference flutter / snag (0.45 - 1.1 sec)
+      recEvent = { type: 'glitch', start: nowMs, dur: 450 + Math.random() * 650, depth: 0.48 + Math.random() * 0.30 };
+    }
+  }
+
+  if (recEvent) {
+    const p = (nowMs - recEvent.start) / recEvent.dur;
+    if (p >= 1.0) {
+      recEvent = null;
+      // Stay mostly clear & calm for 13 - 34 seconds before the next uneven moment
+      nextRecEventAt = nowMs + 13000 + Math.random() * 21000;
+    } else {
+      // Asymmetric smooth envelope + slight uneven jitter near the trough (feels genuinely analog, never robotic)
+      const shaped = Math.pow(Math.sin(Math.PI * p), recEvent.type === 'glitch' ? 0.75 : 1.15);
+      const jitter = 0.82 + 0.30 * Math.sin(p * 19.0 + driftPhase * 3.0);
+      targetRec -= recEvent.depth * shaped * Math.max(0.45, Math.min(1.15, jitter));
+    }
+  }
+
+  targetRec = Math.max(0.14, Math.min(1.0, targetRec));
+  // Smooth slew so transitions feel physical (slightly faster on glitches, smoother on fades)
+  const slew = (recEvent && recEvent.type === 'glitch') ? 0.34 : 0.14;
+  reception += (targetRec - reception) * slew;
+  return reception;
+}
+
+// Continuous Organic Reception Engine:
+// Signal is mostly calm & clear-distant, then unevenly drifts, briefly loses signal, rasps & recovers!
+setInterval(() => {
+  const nowMs = Date.now();
+  const rec = stepOrganicReception(nowMs);
+  const loss = dspEnabled ? Math.max(0, Math.min(1, 1.0 - rec)) : 0.0;
+  const isPod = (mode === 'podcast');
+
+  // Reflect live reception strength on the 5-LED hardware meter
   if (playing && !isTuning) {
-    const bars = (mode === 'podcast' || !dspEnabled) ? 's5' : (iono > 0.65 ? 's5' : (iono > 0.28 ? 's4' : 's3'));
-    const cls = mode === 'podcast' ? ('sig-meter pod ' + bars) : ('sig-meter ' + bars);
+    let bars = 's5';
+    let weakCls = '';
+    if (!dspEnabled) {
+      bars = 's5';
+    } else if (rec > 0.84) {
+      bars = 's5';
+    } else if (rec > 0.68) {
+      bars = 's4';
+    } else if (rec > 0.50) {
+      bars = 's3';
+    } else if (rec > 0.34) {
+      bars = 's2';
+      weakCls = ' weak';
+    } else {
+      bars = 's1';
+      weakCls = ' weak';
+    }
+    const cls = (isPod ? 'sig-meter pod ' : 'sig-meter ') + bars + weakCls;
     const m = document.getElementById('sigMeter');
     if (m.className !== cls) m.className = cls;
   }
+
+  // Volume fade + organic signal-loss dip (gentler on podcasts so words never drop out)
+  const maxDip = isPod ? 0.22 : 0.34;
+  const fadeLevel = dspEnabled ? (1.0 - loss * maxDip) : 1.0;
 
   const target = playing ? getBaseVol() : 0.0;
   const step = 0.036;
@@ -2122,12 +2203,42 @@ setInterval(() => {
 
   const g = Math.max(0, Math.min(1, currentFade * fadeLevel));
   if (!usingDirectEl && sigGain && ctx) {
-    sigGain.gain.setTargetAtTime(g, ctx.currentTime, 0.045);
-    if (lp1 && dspEnabled) {
-      // Gently breathe receiver high-frequency distance:
-      // Piano: 1950 <-> 2450 Hz (warm distant upright); Podcasts: 2450 <-> 2950 Hz (distant radio voice, crisp speech)
-      const baseLp = mode === 'podcast' ? 2450 : 1950;
-      lp1.frequency.setTargetAtTime(baseLp + iono * 500, ctx.currentTime, 0.22);
+    const now = ctx.currentTime;
+    sigGain.gain.setTargetAtTime(g, now, 0.045);
+
+    if (dspEnabled) {
+      // 1. High-frequency distance shifts unevenly as reception weakens
+      const clearLp = isPod ? 3300 : 2850;
+      const lostLp  = isPod ? 1650 : 1220;
+      if (lp1) lp1.frequency.setTargetAtTime(clearLp - loss * (clearLp - lostLp), now, 0.09);
+
+      // 2. In-signal rasp/grit wakes up organically during signal dips (almost clean when reception is strong!)
+      const driveMin = isPod ? 1.06 : 1.10;
+      const driveMax = isPod ? 2.15 : 2.50;
+      const drive = driveMin + Math.pow(loss, 0.85) * (driveMax - driveMin);
+      const comp  = 0.96 - Math.pow(loss, 0.85) * (isPod ? 0.32 : 0.38);
+      if (preDrive)  preDrive.gain.setTargetAtTime(drive, now, 0.07);
+      if (postDrive) postDrive.gain.setTargetAtTime(comp, now, 0.07);
+
+      // 3. AM carrier flutter & micro-crackle inside the recording itself intensifies on weak reception
+      const amMin = isPod ? 0.06 : 0.09;
+      const amMax = isPod ? 0.88 : 1.18;
+      if (amModDepth) amModDepth.gain.setTargetAtTime(amMin + Math.pow(loss, 0.9) * (amMax - amMin), now, 0.07);
+
+      // 4. Midrange radio-horn focus tightens when signal weakens
+      if (midPeak) midPeak.gain.setTargetAtTime((isPod ? 3.2 : 3.6) + loss * 3.8, now, 0.10);
+
+      // 5. Sound physically recedes farther back into space during signal loss
+      if (distWet && distDry) {
+        distWet.gain.setTargetAtTime(0.20 + loss * 0.30, now, 0.12);
+        distDry.gain.setTargetAtTime(0.84 - loss * 0.22, now, 0.12);
+      }
+
+      // 6. Zero hiss during normal reception; only a tiny whisper of real receiver static if signal drops deeply
+      if (tuneStaticGain && !isPulseTuning) {
+        const faintStatic = (playing && loss > 0.28) ? Math.pow(loss - 0.28, 1.7) * 0.026 : 0.0;
+        tuneStaticGain.gain.setTargetAtTime(faintStatic, now, 0.09);
+      }
     }
   } else if (usingDirectEl && directAudioEl && !IS_IOS) {
     directAudioEl.volume = g;
