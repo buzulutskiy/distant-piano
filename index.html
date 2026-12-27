@@ -1234,8 +1234,8 @@
 
   <section class="sound-strip">
     <div class="dsp-controls">
-      <label id="dspToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="cycleDspMode()" title="Переключить режим радио">
-        <span class="dot"></span><span id="dspLabel">Радио · хриплое</span>
+      <label id="dspToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="cycleDspMode()" title="Переключить режим звука">
+        <span class="dot"></span><span id="dspLabel">Тёплый эфир</span>
       </label>
       <label id="tuneOpenBtn" for="hapticSwitch" class="tune-btn" role="button" tabindex="0" onclick="openTuneSheet()" title="Тонкая настройка эфира под себя" aria-label="Настроить эфир">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -1303,9 +1303,9 @@
     </div>
   </div>
   <div class="preset-row">
-    <button id="prRadio" class="preset-pill" type="button" onclick="applyPreset('radio')">Хриплое</button>
-    <button id="prSoft" class="preset-pill" type="button" onclick="applyPreset('soft')">Мягкое</button>
+    <button id="prWarm" class="preset-pill" type="button" onclick="applyPreset('warm')">Тёплый эфир</button>
     <button id="prClean" class="preset-pill" type="button" onclick="applyPreset('clean')">Чистый</button>
+    <button id="prRadio" class="preset-pill" type="button" onclick="applyPreset('radio')">Ретро</button>
     <button class="preset-pill test" type="button" onclick="triggerTestFade()" title="Проверить провал волны прямо сейчас">⚡ Провал</button>
   </div>
   <div class="sliders-box">
@@ -1440,8 +1440,8 @@ const DEFAULT_PODCASTS = [
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_DSP     = 'distant_radio_dsp_mode_v3';
-const LS_TUNE    = 'distant_radio_tune_params_v1';
+const LS_DSP     = 'distant_radio_dsp_mode_v4';
+const LS_TUNE    = 'distant_radio_tune_params_v2';
 const LS_VOL_IDX = 'distant_radio_vol_idx_v1';
 const LS_POD_POS = 'distant_radio_pod_pos_v1';
 const LS_TMR_MIN = 'distant_radio_timer_min_v1';
@@ -1450,16 +1450,17 @@ const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
 const DSP_PRESETS = {
-  radio: { tone: 82, rasp: 75, crackle: 55, drift: 70, distance: 68, muffle: 72 },
-  soft:  { tone: 42, rasp: 25, crackle: 18, drift: 42, distance: 38, muffle: 35 },
-  clean: { tone: 0,  rasp: 0,  crackle: 0,  drift: 0,  distance: 0,  muffle: 0  }
+  // Pure, unspoiled piano/voice + delicate warm vinyl/ether air & gentle wave breathing on background!
+  warm:  { tone: 0,  rasp: 0,  crackle: 24, drift: 34, distance: 16, muffle: 14 },
+  clean: { tone: 0,  rasp: 0,  crackle: 0,  drift: 0,  distance: 0,  muffle: 0  },
+  radio: { tone: 76, rasp: 64, crackle: 48, drift: 66, distance: 62, muffle: 68 }
 };
-const DSP_MODES = ['radio', 'soft', 'clean'];
+const DSP_MODES = ['warm', 'clean', 'radio'];
 const DSP_META = {
-  radio:  { label: 'Радио · хриплое', toast: 'Настоящее радио: хрипота и помехи' },
-  soft:   { label: 'Эфир · мягкий',   toast: 'Мягкий дальний эфир' },
-  custom: { label: 'Свой эфир',       toast: 'Твои настройки эфира' },
-  clean:  { label: 'Звук · чистый',   toast: 'Чистый звук без обработки' }
+  warm:   { label: 'Тёплый эфир', toast: 'Чистый рояль + лёгкий фон и дыхание волны' },
+  clean:  { label: 'Чистый звук', toast: '100% чистый звук без эффектов' },
+  radio:  { label: 'Ретро-радио', toast: 'Винтажное радио с хрипотой и помехами' },
+  custom: { label: 'Свой эфир',   toast: 'Твои настройки эфира' }
 };
 
 const VOL_STEPS = [0.25, 0.45, 0.65, 0.85, 1.00];
@@ -1479,13 +1480,13 @@ const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
   } catch (e) {}
 })();
 
-let dspMode = 'radio';
+let dspMode = 'warm';
 try {
   const sd = localStorage.getItem(LS_DSP);
   if (sd && DSP_META[sd]) dspMode = sd;
 } catch (e) {}
 
-let tune = { ...DSP_PRESETS[dspMode === 'custom' ? 'radio' : dspMode] };
+let tune = { ...DSP_PRESETS[dspMode === 'custom' ? 'warm' : dspMode] };
 try {
   const savedTune = JSON.parse(localStorage.getItem(LS_TUNE) || 'null');
   if (savedTune && typeof savedTune === 'object') {
@@ -1497,7 +1498,7 @@ try {
   }
 } catch (e) {}
 let lastNonCleanTune = { ...tune };
-if (Object.values(lastNonCleanTune).every(v => v === 0)) lastNonCleanTune = { ...DSP_PRESETS.radio };
+if (Object.values(lastNonCleanTune).every(v => v === 0)) lastNonCleanTune = { ...DSP_PRESETS.warm };
 
 function isDspOn() {
   if (dspMode === 'clean') return false;
@@ -1570,6 +1571,7 @@ let ctx = null, graphBuilt = false;
 let dspInputNode = null;
 let hp1 = null, hp2 = null, hp3 = null, lp1 = null, bodyPeak = null, midPeak = null, presenceDip = null;
 let preDrive = null, gritShaper = null, postDrive = null, lpPost = null;
+let gritWetGain = null, gritBypassGain = null;
 let amGritGain = null, amModDepth = null;
 let lDir = null, lX = null, rDir = null, rX = null;
 let distDry = null, distWet = null;
@@ -1731,12 +1733,12 @@ function renderTuneSlidersUI() {
     if (sl && Number(sl.value) !== tune[k]) sl.value = String(tune[k]);
     if (vl) vl.textContent = tune[k] + '%';
   }
-  const prR = document.getElementById('prRadio');
-  const prS = document.getElementById('prSoft');
+  const prW = document.getElementById('prWarm');
   const prC = document.getElementById('prClean');
-  if (prR) prR.classList.toggle('on', dspMode === 'radio');
-  if (prS) prS.classList.toggle('on', dspMode === 'soft');
+  const prR = document.getElementById('prRadio');
+  if (prW) prW.classList.toggle('on', dspMode === 'warm');
   if (prC) prC.classList.toggle('on', dspMode === 'clean');
+  if (prR) prR.classList.toggle('on', dspMode === 'radio');
 }
 
 function renderPodcastList() {
@@ -1980,45 +1982,47 @@ function ensureAudioContext() {
     presenceDip = ctx.createBiquadFilter(); presenceDip.type = 'peaking';
     presenceDip.frequency.value = 3100; presenceDip.Q.value = 1.0; presenceDip.gain.value = -9.0;
 
-    // 4. In-Signal Vintage Rasp & Saturation (the actual piano/voice rasps warmly!)
-    preDrive = ctx.createGain(); preDrive.gain.value = 1.90;
+    // 4. In-Signal Vintage Rasp & Saturation WITH true clean parallel bypass (when rasp === 0%, piano stays 100% pure!)
+    preDrive = ctx.createGain(); preDrive.gain.value = 1.0;
     gritShaper = ctx.createWaveShaper();
     gritShaper.curve = makeTransistorGritCurve();
     gritShaper.oversample = '2x';
-    postDrive = ctx.createGain(); postDrive.gain.value = 0.70;
-    lpPost = ctx.createBiquadFilter(); lpPost.type = 'lowpass'; lpPost.frequency.value = 2600; lpPost.Q.value = 0.85;
+    postDrive = ctx.createGain(); postDrive.gain.value = 0.85;
+    gritWetGain = ctx.createGain(); gritWetGain.gain.value = 0.0;
+    gritBypassGain = ctx.createGain(); gritBypassGain.gain.value = 1.0;
+    lpPost = ctx.createBiquadFilter(); lpPost.type = 'lowpass'; lpPost.frequency.value = 12000; lpPost.Q.value = 0.7;
 
-    // 5. AM Carrier Micro-Flutter & Dropouts modulating the ACTUAL signal
+    // 5. AM Carrier Micro-Flutter & Dropouts modulating the ACTUAL signal (0.0 depth when rasp === 0%!)
     amGritGain = ctx.createGain();
     amGritGain.gain.value = 1.0;
     const amSrc = ctx.createBufferSource();
     amSrc.buffer = makeSignalGritModBuffer(ctx);
     amSrc.loop = true;
     amModDepth = ctx.createGain();
-    amModDepth.gain.value = 0.48;
+    amModDepth.gain.value = 0.0;
     amSrc.connect(amModDepth);
     amModDepth.connect(amGritGain.gain);
     amSrc.start();
 
-    // 6. 100% Pure Mono Narrowing (collapses HomePod 360° hi-fi field to a single distant radio speaker!)
+    // 6. Stereo -> Mono Narrowing (100% stereo when distance === 0%)
     const splitter = ctx.createChannelSplitter(2);
     const merger = ctx.createChannelMerger(2);
-    lDir = ctx.createGain(); lDir.gain.value = 0.50;
-    lX   = ctx.createGain(); lX.gain.value   = 0.50;
-    rDir = ctx.createGain(); rDir.gain.value = 0.50;
-    rX   = ctx.createGain(); rX.gain.value   = 0.50;
+    lDir = ctx.createGain(); lDir.gain.value = 0.92;
+    lX   = ctx.createGain(); lX.gain.value   = 0.08;
+    rDir = ctx.createGain(); rDir.gain.value = 0.92;
+    rX   = ctx.createGain(); rX.gain.value   = 0.08;
 
     // 7. Distant Cabinet Space Convolution
     const conv = ctx.createConvolver();
     conv.buffer = makeDistantRoomImpulse(ctx);
-    distDry = ctx.createGain(); distDry.gain.value = 0.70;
-    distWet = ctx.createGain(); distWet.gain.value = 0.38;
+    distDry = ctx.createGain(); distDry.gain.value = 0.92;
+    distWet = ctx.createGain(); distWet.gain.value = 0.10;
 
     dspWetGain = ctx.createGain(); dspWetGain.gain.value = isDspOn() ? 1.0 : 0.0;
     dspDryGain = ctx.createGain(); dspDryGain.gain.value = isDspOn() ? 0.0 : 1.0;
     sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
 
-    // Wet Radio Path
+    // Wet Radio Path (with true distortion bypass when rasp === 0%)
     dspInputNode.connect(hp1);
     hp1.connect(hp2);
     hp2.connect(hp3);
@@ -2026,10 +2030,17 @@ function ensureAudioContext() {
     lp1.connect(bodyPeak);
     bodyPeak.connect(midPeak);
     midPeak.connect(presenceDip);
+
+    // Parallel distortion branch vs 100% pure crystal branch
     presenceDip.connect(preDrive);
     preDrive.connect(gritShaper);
     gritShaper.connect(postDrive);
-    postDrive.connect(lpPost);
+    postDrive.connect(gritWetGain);
+    gritWetGain.connect(lpPost);
+
+    presenceDip.connect(gritBypassGain);
+    gritBypassGain.connect(lpPost);
+
     lpPost.connect(amGritGain);
 
     amGritGain.connect(splitter);
@@ -2079,8 +2090,8 @@ function ensureAudioContext() {
     cSrc.loop = true;
     const cFilter = ctx.createBiquadFilter();
     cFilter.type = 'bandpass';
-    cFilter.frequency.value = 1850;
-    cFilter.Q.value = 0.95;
+    cFilter.frequency.value = 1420;
+    cFilter.Q.value = 0.85;
     radioCrackleGain = ctx.createGain();
     radioCrackleGain.gain.value = 0.0;
     cSrc.connect(cFilter);
@@ -2104,17 +2115,17 @@ function applyDspRouting(immediate) {
   dspDryGain.gain.setTargetAtTime(on ? 0.0 : 1.0, now, tc);
 
   if (hp1 && hp2 && hp3 && bodyPeak && presenceDip && lpPost && lDir && lX && rDir && rX) {
-    // Logarithmic smooth high-pass sweep (30 Hz -> 640 Hz)
-    const hpFreq = 30 * Math.pow(640 / 30, toneF);
+    // When tone === 0%, HP sits at 18 Hz so full warm piano low-end is 100% untouched!
+    const hpFreq = toneF < 0.01 ? 18 : (26 * Math.pow(640 / 26, toneF));
     hp1.frequency.setTargetAtTime(hpFreq, now, tc);
-    hp2.frequency.setTargetAtTime(hpFreq * 0.92, now, tc);
-    hp3.frequency.setTargetAtTime(toneF > 0.2 ? (hpFreq * 0.84) : 25, now, tc);
+    hp2.frequency.setTargetAtTime(toneF < 0.01 ? 18 : hpFreq * 0.92, now, tc);
+    hp3.frequency.setTargetAtTime(toneF > 0.25 ? (hpFreq * 0.84) : 18, now, tc);
 
     bodyPeak.gain.setTargetAtTime(toneF * 5.6, now, tc);
     presenceDip.gain.setTargetAtTime(-toneF * 10.5, now, tc);
 
-    // Post-saturation LP (16 kHz -> 2.15 kHz)
-    const postLp = 16000 * Math.pow(2150 / 16000, mufF);
+    // Post-LP (18 kHz transparent -> 2.15 kHz muffled)
+    const postLp = mufF < 0.01 ? 18000 : (18000 * Math.pow(2150 / 18000, mufF));
     lpPost.frequency.setTargetAtTime(postLp, now, tc);
 
     // Stereo -> 100% Mono smoothly with distance slider (0% = full stereo, 100% = pure mono)
@@ -2592,14 +2603,12 @@ function applyPreset(name) {
 function cycleDspMode() {
   androidVibrate(12);
   if (dspMode === 'custom') {
-    // Quick A/B compare: custom -> clean
     dspMode = 'clean';
     tune = { ...DSP_PRESETS.clean };
   } else if (dspMode === 'clean') {
-    // Return to custom if user tuned sliders, else radio
+    const matchesWarm  = Object.keys(DSP_PRESETS.warm).every(k => lastNonCleanTune[k] === DSP_PRESETS.warm[k]);
     const matchesRadio = Object.keys(DSP_PRESETS.radio).every(k => lastNonCleanTune[k] === DSP_PRESETS.radio[k]);
-    const matchesSoft  = Object.keys(DSP_PRESETS.soft).every(k => lastNonCleanTune[k] === DSP_PRESETS.soft[k]);
-    dspMode = matchesRadio ? 'radio' : (matchesSoft ? 'soft' : 'custom');
+    dspMode = matchesWarm ? 'warm' : (matchesRadio ? 'radio' : 'custom');
     tune = { ...lastNonCleanTune };
   } else {
     const idx = DSP_MODES.indexOf(dspMode);
@@ -2611,7 +2620,7 @@ function cycleDspMode() {
   saveTuneState();
   renderSoundStripUI();
   applyDspRouting(false);
-  showToast((DSP_META[dspMode] || DSP_META.radio).toast);
+  showToast((DSP_META[dspMode] || DSP_META.warm).toast);
 }
 
 function onSliderChange(key, rawVal) {
@@ -3058,29 +3067,35 @@ setInterval(() => {
     sigGain.gain.setTargetAtTime(g, now, 0.04);
 
     if (on) {
-      // 1. Muffle / bandwidth LP (logarithmic 14kHz -> 1.45kHz for piano / 1.8kHz for podcast, dipping deeper on fades)
+      // 1. Muffle / bandwidth LP (18 kHz pure -> 1.45 kHz muffled; gently softens into fog on wave dips)
       const minClearLp = isPod ? 1850 : 1450;
-      const clearLp = 14000 * Math.pow(minClearLp / 14000, mufF);
-      const lostLp  = Math.max(850, clearLp * (0.48 + (1 - driftF) * 0.30));
-      if (lp1) lp1.frequency.setTargetAtTime(clearLp - loss * (clearLp - lostLp), now, 0.08);
+      const clearLp = mufF < 0.01 ? 18000 : (18000 * Math.pow(minClearLp / 18000, mufF));
+      const dipTargetLp = raspF < 0.05 ? Math.max(2400, clearLp * 0.42) : Math.max(850, clearLp * (0.48 + (1 - driftF) * 0.30));
+      if (lp1) lp1.frequency.setTargetAtTime(clearLp - loss * (clearLp - dipTargetLp), now, 0.08);
 
-      // 2. Rasp / in-signal analog distortion (0% = clean linear ~0.48 preDrive; 100% = rich gritty 2.7 -> 4.3 on fades!)
-      const driveBase = 0.46 + raspF * (isPod ? 1.85 : 2.20);
-      const driveSurge = loss * (0.35 + raspF * 1.65);
-      const drive = driveBase + driveSurge;
-      // Smooth gain compensation so turning rasp up doesn't blast volume
-      const comp = Math.min(2.1, 1.0 / (0.55 + Math.pow(drive, 0.72) * 0.62));
-      if (preDrive)  preDrive.gain.setTargetAtTime(drive, now, 0.06);
-      if (postDrive) postDrive.gain.setTargetAtTime(comp, now, 0.06);
+      // 2. True-bypass Rasp / distortion: at 0% the piano is 100% crystal pure even during wave fades!
+      if (gritWetGain && gritBypassGain) {
+        const wetMix = Math.min(1.0, raspF * 1.15);
+        gritWetGain.gain.setTargetAtTime(wetMix, now, 0.06);
+        gritBypassGain.gain.setTargetAtTime(1.0 - wetMix, now, 0.06);
+      }
+      if (raspF > 0.01) {
+        const driveBase = 0.72 + raspF * (isPod ? 1.65 : 1.95);
+        const driveSurge = loss * raspF * 1.55;
+        const drive = driveBase + driveSurge;
+        const comp = Math.min(1.8, 1.0 / (0.55 + Math.pow(drive, 0.72) * 0.62));
+        if (preDrive)  preDrive.gain.setTargetAtTime(drive, now, 0.06);
+        if (postDrive) postDrive.gain.setTargetAtTime(comp, now, 0.06);
+      }
 
-      // 3. AM carrier micro-flutter & grain inside the signal
-      const amBase = raspF * (isPod ? 0.48 : 0.62);
-      const amSurge = loss * (0.25 + raspF * 1.15);
+      // 3. AM carrier micro-flutter (strictly 0.0 when rasp === 0% so pure piano never wobbles/rasps!)
+      const amBase = raspF * (isPod ? 0.44 : 0.56);
+      const amSurge = loss * raspF * 1.10;
       if (amModDepth) amModDepth.gain.setTargetAtTime(amBase + amSurge, now, 0.06);
 
-      // 4. Radio speaker midrange focus
+      // 4. Radio speaker midrange focus (strictly 0 dB when tone === 0%!)
       const midBase = toneF * (isPod ? 8.2 : 9.8);
-      if (midPeak) midPeak.gain.setTargetAtTime(midBase + loss * 3.5 * (0.3 + toneF * 0.7), now, 0.09);
+      if (midPeak) midPeak.gain.setTargetAtTime(midBase + (toneF > 0.02 ? loss * 3.5 * toneF : 0), now, 0.09);
 
       // 5. Physical distance / distant cabinet reverb
       const wetBase = distF * 0.55;
