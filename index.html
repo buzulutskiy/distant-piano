@@ -466,26 +466,31 @@
     color: #fff;
   }
 
-  /* Compact Sound Bar: Vinyl Toggle + Volume Presets */
+  /* Compact Sound Bar: Acoustic Space Chips + Desktop Volume */
   .sound-strip {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 8px 9px;
     margin-bottom: 14px;
     border-radius: 14px;
     background: rgba(4, 8, 13, 0.56);
     border: 1px solid var(--line-soft);
   }
-  .dsp-chip {
+  .space-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    width: 100%;
+  }
+  .space-chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 28px;
-    padding: 0 11px;
+    justify-content: center;
+    height: 30px;
+    padding: 0 6px;
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.035);
     border: 1px solid var(--line);
     color: var(--muted);
     font-size: 11.5px;
@@ -496,22 +501,29 @@
     white-space: nowrap;
     transition: all 0.16s ease;
   }
-  .dsp-chip:active { transform: scale(0.95); }
-  .dsp-chip .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #475b6b;
-    transition: background 0.2s, box-shadow 0.2s;
-  }
-  .dsp-chip.on {
+  .space-chip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.16); }
+  .space-chip:active { transform: scale(0.95); }
+  .space-chip.on {
     color: var(--accent);
     background: var(--accent-soft);
     border-color: var(--accent-border);
+    font-weight: 600;
+    box-shadow: 0 0 12px rgba(116, 211, 242, 0.14);
   }
-  .dsp-chip.on .dot {
-    background: var(--accent);
-    box-shadow: 0 0 7px var(--accent);
+  .vol-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .vol-lbl {
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-left: 3px;
   }
   .vol-group {
     display: flex;
@@ -519,8 +531,8 @@
     gap: 4px;
   }
   .vol-chip {
-    height: 28px;
-    padding: 0 7px;
+    height: 26px;
+    padding: 0 8px;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid transparent;
@@ -537,6 +549,7 @@
     border-color: var(--accent-border);
     font-weight: 600;
   }
+  body.is-ios .vol-row { display: none; }
 
   /* Podcasts Shelf */
   .pod-section {
@@ -1042,15 +1055,21 @@
   </section>
 
   <section class="sound-strip">
-    <label id="vinylToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="toggleVinyl()" title="Переключить адаптивный эффект живой пластинки">
-      <span class="dot"></span><span id="vinylLabel">Пластинка</span>
-    </label>
-    <div class="vol-group" id="volGroup" aria-label="Громкость">
-      <button class="vol-chip" type="button" data-vi="0" onclick="setVolIdx(0)">25%</button>
-      <button class="vol-chip" type="button" data-vi="1" onclick="setVolIdx(1)">45%</button>
-      <button class="vol-chip" type="button" data-vi="2" onclick="setVolIdx(2)">65%</button>
-      <button class="vol-chip" type="button" data-vi="3" onclick="setVolIdx(3)">85%</button>
-      <button class="vol-chip" type="button" data-vi="4" onclick="setVolIdx(4)">100%</button>
+    <div class="space-row" role="group" aria-label="Акустическое пространство">
+      <label id="sp_hall" for="hapticSwitch" class="space-chip on" role="button" tabindex="0" onclick="setSpace('hall')" title="Объём деревянного концертного зала для рояля">Зал</label>
+      <label id="sp_cozy" for="hapticSwitch" class="space-chip" role="button" tabindex="0" onclick="setSpace('cozy')" title="Тёплая гостиная с роялем и едва заметной пластинкой">Уют</label>
+      <label id="sp_night" for="hapticSwitch" class="space-chip" role="button" tabindex="0" onclick="setSpace('night')" title="Мягкий ночной бархат для тихого прослушивания и чтения">Ночь</label>
+      <label id="sp_pure" for="hapticSwitch" class="space-chip" role="button" tabindex="0" onclick="setSpace('pure')" title="100% оригинальный звук без обработки">Чистый</label>
+    </div>
+    <div class="vol-row">
+      <span class="vol-lbl">Звук</span>
+      <div class="vol-group" id="volGroup" aria-label="Громкость">
+        <button class="vol-chip" type="button" data-vi="0" onclick="setVolIdx(0)">25%</button>
+        <button class="vol-chip" type="button" data-vi="1" onclick="setVolIdx(1)">45%</button>
+        <button class="vol-chip" type="button" data-vi="2" onclick="setVolIdx(2)">65%</button>
+        <button class="vol-chip" type="button" data-vi="3" onclick="setVolIdx(3)">85%</button>
+        <button class="vol-chip" type="button" data-vi="4" onclick="setVolIdx(4)">100%</button>
+      </div>
     </div>
   </section>
 
@@ -1181,7 +1200,7 @@ const DEFAULT_PODCASTS = [
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_VINYL   = 'distant_radio_real_vinyl_v1';
+const LS_SPACE   = 'distant_radio_acoustic_space_v1';
 const LS_VOL_IDX = 'distant_radio_vol_idx_v1';
 const LS_POD_POS = 'distant_radio_pod_pos_v1';
 const LS_TMR_MIN = 'distant_radio_timer_min_v1';
@@ -1189,11 +1208,20 @@ const LS_TMR_SND = 'distant_radio_timer_chime_v1';
 const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
+const SPACES = ['hall', 'cozy', 'night', 'pure'];
+const SPACE_TOAST = {
+  hall:  'Зал · объём деревянного концертного зала для рояля',
+  cozy:  'Уют · тёплая комната + деликатная пластинка',
+  night: 'Ночь · мягкий бархат и глубина на тихой громкости',
+  pure:  'Чистый звук · без обработки'
+};
+
 const VOL_STEPS = [0.25, 0.45, 0.65, 0.85, 1.00];
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
+if (IS_IOS) document.body.classList.add('is-ios');
 
 (function consumeSyncHash() {
   try {
@@ -1206,9 +1234,10 @@ const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
   } catch (e) {}
 })();
 
-let vinylOn = true;
+let activeSpace = 'hall';
 try {
-  if (localStorage.getItem(LS_VINYL) === '0') vinylOn = false;
+  const sp = localStorage.getItem(LS_SPACE);
+  if (sp && SPACES.includes(sp)) activeSpace = sp;
 } catch (e) {}
 
 let volIdx = 3; // Default 85%
@@ -1265,15 +1294,20 @@ let useMediaStreamBridge = false;
 let streamDestNode = null;
 let masterBus = null;
 
-// ---- Real Recorded Vinyl + Adaptive Mastering Chain (Zero synthetic "rain"!) ----
-// Loads real recorded turntable groove loop (`vinyl.mp3`) and dynamically follows
-// the music's live RMS loudness via `musicAnalyser` so the vinyl breathes WITH the piano
-// inside one shared warm analog space & soft glue compressor — never pasted on top!
+// ---- Audiophile Classical Piano & HomePod Mini Acoustic Space Engine ----
+// 4 instant spaces (zero distortion, zero mud; automatically adapts for spoken podcasts!):
+//   1. 'hall'  — Wooden Concert Hall (1.65s rich stereo decay + 22ms pre-delay + HomePod anti-boxiness EQ + string air!)
+//   2. 'cozy'  — Intimate Wooden Salon (0.72s warm early reflections + subtle barely-there real vinyl.mp3 aura)
+//   3. 'night' — Velvet Night Piano (Fletcher-Munson warm bass bloom + soft hammer transient smoothing + dark lush tail)
+//   4. 'pure'  — 100% Untouched Direct Bypass
 let ctx = null, graphBuilt = false;
 let musicInput = null, musicAnalyser = null, rmsBuf = null;
 let vinylMixBus = null, vinylGain = null;
 let vinylLoaded = false, vinylLoading = false;
-let vinylWetGain = null, vinylDryGain = null, sigGain = null;
+let eqBody = null, eqDebox = null, eqHammer = null, eqAir = null, eqSilkLp = null;
+let hallWetGain = null, salonWetGain = null, nightWetGain = null, drySpaceGain = null;
+let glueComp = null;
+let spaceWetGain = null, spacePureGain = null, sigGain = null;
 let smoothRms = 0.02;
 
 function escapeHtml(str) {
@@ -1397,11 +1431,10 @@ function updatePodScrubberVisual() {
 }
 
 function renderSoundStripUI() {
-  const btn = document.getElementById('vinylToggle');
-  const lbl = document.getElementById('vinylLabel');
-  btn.classList.toggle('on', vinylOn);
-  lbl.textContent = vinylOn ? 'Пластинка' : 'Чистый звук';
-
+  for (const sp of SPACES) {
+    const el = document.getElementById('sp_' + sp);
+    if (el) el.classList.toggle('on', sp === activeSpace);
+  }
   document.querySelectorAll('#volGroup .vol-chip').forEach((b) => {
     const idx = parseInt(b.getAttribute('data-vi'), 10);
     b.classList.toggle('on', idx === volIdx);
@@ -1509,23 +1542,75 @@ async function fetchPianoTitle() {
   } catch (e) {}
 }
 
-// Subtle warm living room reflection (keeps piano & real vinyl living in ONE natural acoustic space)
-function makeWarmRoomImpulse(audioCtx) {
+// Physically modeled stereo acoustic space impulse generator (ECM / Deutsche Grammophon classical style!)
+// Uses genuine early reflections + frequency-dependent wooden RT60 damping so HomePod Mini blooms into a wide room!
+function makeAcousticImpulse(audioCtx, durationSec, preDelayMs, decayExp, hfDamp, earlyTapList) {
   const sr = audioCtx.sampleRate;
-  const len = Math.floor(sr * 0.24);
+  const len = Math.floor(sr * durationSec);
+  const preSamples = Math.floor((sr * preDelayMs) / 1000);
   const buf = audioCtx.createBuffer(2, len, sr);
+
   for (let c = 0; c < 2; c++) {
     const ch = buf.getChannelData(c);
-    let lp = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / len;
-      const env = Math.pow(1 - t, 3.6);
-      const pre = i < Math.floor(sr * 0.011) ? 0.0 : 1.0;
-      lp = lp * 0.82 + (Math.random() * 2 - 1) * 0.18;
-      ch[i] = lp * env * pre * 0.55;
+
+    // 1. Crisp distinct early reflections from wooden walls/ceiling (gives instant physical room size!)
+    for (let t = 0; t < earlyTapList.length; t++) {
+      const tap = earlyTapList[t];
+      // Slight L/R arrival asymmetry creates gorgeous spaciousness
+      const ms = tap.ms + (c === 1 ? tap.lrShift : 0);
+      const idx = Math.floor((sr * ms) / 1000);
+      if (idx >= 0 && idx < len - 16) {
+        const sign = ((t + c) % 2 === 0) ? 1 : -1;
+        // Soft 0.4ms wooden-wall reflection kernel
+        for (let k = 0; k < 12; k++) {
+          ch[idx + k] += sign * tap.gain * Math.exp(-k * 0.35);
+        }
+      }
+    }
+
+    // 2. Smooth lush diffuse tail with progressive high-frequency air absorption (warm wooden decay!)
+    let lp1 = 0, lp2 = 0;
+    for (let i = preSamples; i < len; i++) {
+      const p = (i - preSamples) / Math.max(1, len - preSamples);
+      const attack = Math.min(1, (i - preSamples) / (sr * 0.035));
+      const env = attack * Math.pow(1 - p, decayExp);
+      const w = Math.random() * 2 - 1;
+      // Air absorbs high frequencies faster as the tail decays -> zero metallic ring!
+      const coeff = Math.min(0.96, hfDamp + p * (0.95 - hfDamp));
+      lp1 = lp1 * coeff + w * (1 - coeff);
+      lp2 = lp2 * (coeff * 0.85) + lp1 * (1 - coeff * 0.85);
+      ch[i] += lp2 * env * 0.68;
     }
   }
   return buf;
+}
+
+function makeConcertHallImpulse(audioCtx) {
+  return makeAcousticImpulse(audioCtx, 1.75, 22, 2.7, 0.56, [
+    { ms: 14, lrShift: 1.8, gain: 0.28 },
+    { ms: 23, lrShift: -2.1, gain: 0.24 },
+    { ms: 33, lrShift: 2.6, gain: 0.20 },
+    { ms: 46, lrShift: -1.9, gain: 0.16 },
+    { ms: 61, lrShift: 3.1, gain: 0.12 },
+    { ms: 79, lrShift: -2.4, gain: 0.09 }
+  ]);
+}
+
+function makeCozySalonImpulse(audioCtx) {
+  return makeAcousticImpulse(audioCtx, 0.72, 13, 3.1, 0.68, [
+    { ms: 9,  lrShift: 1.2, gain: 0.30 },
+    { ms: 17, lrShift: -1.5, gain: 0.22 },
+    { ms: 26, lrShift: 1.9, gain: 0.15 },
+    { ms: 38, lrShift: -1.3, gain: 0.10 }
+  ]);
+}
+
+function makeVelvetNightImpulse(audioCtx) {
+  return makeAcousticImpulse(audioCtx, 1.25, 18, 2.9, 0.82, [
+    { ms: 12, lrShift: 1.5, gain: 0.22 },
+    { ms: 24, lrShift: -1.8, gain: 0.16 },
+    { ms: 39, lrShift: 2.2, gain: 0.11 }
+  ]);
 }
 
 // Fetch & start the REAL recorded turntable groove sample (`vinyl.mp3` — zero synthetic rain!)
@@ -1617,72 +1702,146 @@ function ensureAudioContext() {
     vinylGain.connect(vinylSoftLp);
     vinylSoftLp.connect(vinylMixBus);
 
-    // 3. Audiophile Vinyl Mastering Chain (zero distortion, zero mud — preserves 100% piano beauty!)
-    // Warm wooden body (+1.4 dB @ 190 Hz) + silky analog top-end (13.5 kHz)
-    const warmthShelf = ctx.createBiquadFilter();
-    warmthShelf.type = 'lowshelf';
-    warmthShelf.frequency.value = 190;
-    warmthShelf.gain.value = 1.4;
+    // 3. HomePod Mini Classical Piano Mastering EQ (zero distortion, expands perceived speaker size!)
+    // - eqBody: rich wooden soundboard warmth (160 Hz)
+    // - eqDebox: removes small-enclosure boxiness (~420 Hz) so HomePod breathes freely!
+    // - eqHammer: softens sharp upper-mid hammer strikes in Night mode (~2.4 kHz)
+    // - eqAir: delicate acoustic string shimmer & key-touch air (~8.5 kHz)
+    // - eqSilkLp: optional velvety top-end roll-off
+    eqBody = ctx.createBiquadFilter(); eqBody.type = 'lowshelf'; eqBody.frequency.value = 165; eqBody.gain.value = 2.2;
+    eqDebox = ctx.createBiquadFilter(); eqDebox.type = 'peaking'; eqDebox.frequency.value = 420; eqDebox.Q.value = 1.15; eqDebox.gain.value = -1.8;
+    eqHammer = ctx.createBiquadFilter(); eqHammer.type = 'peaking'; eqHammer.frequency.value = 2400; eqHammer.Q.value = 0.9; eqHammer.gain.value = 0.0;
+    eqAir = ctx.createBiquadFilter(); eqAir.type = 'highshelf'; eqAir.frequency.value = 8500; eqAir.gain.value = 2.4;
+    eqSilkLp = ctx.createBiquadFilter(); eqSilkLp.type = 'lowpass'; eqSilkLp.frequency.value = 18000; eqSilkLp.Q.value = 0.55;
 
-    const silkLp = ctx.createBiquadFilter();
-    silkLp.type = 'lowpass';
-    silkLp.frequency.value = 13500;
-    silkLp.Q.value = 0.55;
+    // 4. Three Dedicated Parallel Stereo Spaces (smooth clickless crossfade between Hall / Cozy Salon / Velvet Night!)
+    const hallConv = ctx.createConvolver(); hallConv.buffer = makeConcertHallImpulse(ctx);
+    const salonConv = ctx.createConvolver(); salonConv.buffer = makeCozySalonImpulse(ctx);
+    const nightConv = ctx.createConvolver(); nightConv.buffer = makeVelvetNightImpulse(ctx);
 
-    // Subtle 8% shared room air glues piano + turntable surface into ONE cohesive acoustic object
-    const roomConv = ctx.createConvolver();
-    roomConv.buffer = makeWarmRoomImpulse(ctx);
-    const roomDry = ctx.createGain(); roomDry.gain.value = 0.94;
-    const roomWet = ctx.createGain(); roomWet.gain.value = 0.085;
+    drySpaceGain = ctx.createGain(); drySpaceGain.gain.value = 0.86;
+    hallWetGain  = ctx.createGain(); hallWetGain.gain.value  = 0.34;
+    salonWetGain = ctx.createGain(); salonWetGain.gain.value = 0.0;
+    nightWetGain = ctx.createGain(); nightWetGain.gain.value = 0.0;
 
-    // Gentle analog glue compressor (ratio 1.8) fuses the vinyl texture naturally into the music
-    const glueComp = ctx.createDynamicsCompressor();
+    // Gentle audiophile mastering compressor (keeps quiet passages clear on HomePod, tames sudden peaks at night)
+    glueComp = ctx.createDynamicsCompressor();
     glueComp.threshold.value = -22;
-    glueComp.knee.value = 20;
-    glueComp.ratio.value = 1.8;
-    glueComp.attack.value = 0.020;
-    glueComp.release.value = 0.22;
+    glueComp.knee.value = 22;
+    glueComp.ratio.value = 1.7;
+    glueComp.attack.value = 0.022;
+    glueComp.release.value = 0.24;
 
-    vinylWetGain = ctx.createGain(); vinylWetGain.gain.value = vinylOn ? 1.0 : 0.0;
-    vinylDryGain = ctx.createGain(); vinylDryGain.gain.value = vinylOn ? 0.0 : 1.0;
+    spaceWetGain  = ctx.createGain(); spaceWetGain.gain.value  = activeSpace === 'pure' ? 0.0 : 1.0;
+    spacePureGain = ctx.createGain(); spacePureGain.gain.value = activeSpace === 'pure' ? 1.0 : 0.0;
     sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
 
-    // Vinyl path
-    vinylMixBus.connect(warmthShelf);
-    warmthShelf.connect(silkLp);
-    silkLp.connect(roomDry); roomDry.connect(glueComp);
-    silkLp.connect(roomConv); roomConv.connect(roomWet); roomWet.connect(glueComp);
-    glueComp.connect(vinylWetGain);
-    vinylWetGain.connect(sigGain);
+    // Wire EQ -> 3 Parallel Acoustic Spaces + Direct -> Mastering Compressor -> Output
+    vinylMixBus.connect(eqBody);
+    eqBody.connect(eqDebox);
+    eqDebox.connect(eqHammer);
+    eqHammer.connect(eqAir);
+    eqAir.connect(eqSilkLp);
 
-    // 100% Pure Clean Bypass path
-    musicInput.connect(vinylDryGain);
-    vinylDryGain.connect(sigGain);
+    eqSilkLp.connect(drySpaceGain); drySpaceGain.connect(glueComp);
+    eqSilkLp.connect(hallConv);     hallConv.connect(hallWetGain);   hallWetGain.connect(glueComp);
+    eqSilkLp.connect(salonConv);    salonConv.connect(salonWetGain); salonWetGain.connect(glueComp);
+    eqSilkLp.connect(nightConv);    nightConv.connect(nightWetGain); nightWetGain.connect(glueComp);
+
+    glueComp.connect(spaceWetGain);
+    spaceWetGain.connect(sigGain);
+
+    // 100% Untouched Pure Direct Bypass
+    musicInput.connect(spacePureGain);
+    spacePureGain.connect(sigGain);
 
     sigGain.connect(masterBus);
+    applySpaceRouting(true);
   }
 
   loadRealVinylSample();
 }
 
-function applyVinylRouting(immediate) {
-  if (!ctx || !vinylWetGain || !vinylDryGain) return;
+function applySpaceRouting(immediate) {
+  if (!ctx || !spaceWetGain || !spacePureGain) return;
   const now = ctx.currentTime;
-  const tc = immediate ? 0.01 : 0.12;
-  vinylWetGain.gain.setTargetAtTime(vinylOn ? 1.0 : 0.0, now, tc);
-  vinylDryGain.gain.setTargetAtTime(vinylOn ? 0.0 : 1.0, now, tc);
-  if (!vinylOn && vinylGain) {
-    vinylGain.gain.setTargetAtTime(0.0, now, 0.08);
+  const tc = immediate ? 0.01 : 0.14;
+  const isPod = (mode === 'podcast');
+  const sp = activeSpace;
+
+  const isPure = (sp === 'pure');
+  spaceWetGain.gain.setTargetAtTime(isPure ? 0.0 : 1.0, now, tc);
+  spacePureGain.gain.setTargetAtTime(isPure ? 1.0 : 0.0, now, tc);
+
+  if (isPure) {
+    if (vinylGain) vinylGain.gain.setTargetAtTime(0.0, now, 0.08);
+    return;
+  }
+
+  // Adapt reverb & EQ gently for spoken podcasts (keeps voices intimate & intelligible, never "in a cathedral"!)
+  if (sp === 'hall') {
+    eqBody.frequency.setTargetAtTime(165, now, tc);
+    eqBody.gain.setTargetAtTime(isPod ? 1.2 : 2.3, now, tc);
+    eqDebox.gain.setTargetAtTime(isPod ? -1.4 : -2.0, now, tc);
+    eqHammer.gain.setTargetAtTime(0.0, now, tc);
+    eqAir.gain.setTargetAtTime(isPod ? 1.5 : 2.6, now, tc);
+    eqSilkLp.frequency.setTargetAtTime(18000, now, tc);
+
+    drySpaceGain.gain.setTargetAtTime(isPod ? 0.94 : 0.84, now, tc);
+    hallWetGain.gain.setTargetAtTime(isPod ? 0.07 : 0.36, now, tc);
+    salonWetGain.gain.setTargetAtTime(0.0, now, tc);
+    nightWetGain.gain.setTargetAtTime(0.0, now, tc);
+
+    glueComp.threshold.setTargetAtTime(-20, now, tc);
+    glueComp.ratio.setTargetAtTime(1.6, now, tc);
+  } else if (sp === 'cozy') {
+    eqBody.frequency.setTargetAtTime(185, now, tc);
+    eqBody.gain.setTargetAtTime(isPod ? 1.4 : 2.0, now, tc);
+    eqDebox.gain.setTargetAtTime(-1.4, now, tc);
+    eqHammer.gain.setTargetAtTime(-0.6, now, tc);
+    eqAir.gain.setTargetAtTime(0.5, now, tc);
+    eqSilkLp.frequency.setTargetAtTime(13200, now, tc);
+
+    drySpaceGain.gain.setTargetAtTime(isPod ? 0.95 : 0.88, now, tc);
+    hallWetGain.gain.setTargetAtTime(0.0, now, tc);
+    salonWetGain.gain.setTargetAtTime(isPod ? 0.06 : 0.24, now, tc);
+    nightWetGain.gain.setTargetAtTime(0.0, now, tc);
+
+    glueComp.threshold.setTargetAtTime(-22, now, tc);
+    glueComp.ratio.setTargetAtTime(1.8, now, tc);
+  } else if (sp === 'night') {
+    // Velvet Night: Fletcher-Munson warm bass bloom for quiet listening + soft hammer attacks + dark lush tail
+    eqBody.frequency.setTargetAtTime(130, now, tc);
+    eqBody.gain.setTargetAtTime(isPod ? 1.8 : 3.2, now, tc);
+    eqDebox.gain.setTargetAtTime(-1.6, now, tc);
+    eqHammer.gain.setTargetAtTime(isPod ? -1.0 : -2.6, now, tc);
+    eqAir.gain.setTargetAtTime(-1.8, now, tc);
+    eqSilkLp.frequency.setTargetAtTime(isPod ? 11500 : 8800, now, tc);
+
+    drySpaceGain.gain.setTargetAtTime(isPod ? 0.94 : 0.84, now, tc);
+    hallWetGain.gain.setTargetAtTime(0.0, now, tc);
+    salonWetGain.gain.setTargetAtTime(0.0, now, tc);
+    nightWetGain.gain.setTargetAtTime(isPod ? 0.06 : 0.30, now, tc);
+
+    // Stronger gentle leveling so quiet late-night notes stay audible without loud spikes!
+    glueComp.threshold.setTargetAtTime(-28, now, tc);
+    glueComp.ratio.setTargetAtTime(2.6, now, tc);
   }
 }
 
-function toggleVinyl() {
+function setSpace(sp) {
   androidVibrate(12);
-  vinylOn = !vinylOn;
-  try { localStorage.setItem(LS_VINYL, vinylOn ? '1' : '0'); } catch (e) {}
+  if (!SPACES.includes(sp)) return;
+  activeSpace = sp;
+  try { localStorage.setItem(LS_SPACE, activeSpace); } catch (e) {}
   renderSoundStripUI();
-  applyVinylRouting(false);
-  showToast(vinylOn ? 'Пластинка: адаптивный тёплый винил' : 'Чистый звук без обработки');
+  applySpaceRouting(false);
+  showToast(SPACE_TOAST[sp] || '');
+}
+
+function cycleSpace() {
+  const idx = SPACES.indexOf(activeSpace);
+  setSpace(SPACES[(idx + 1) % SPACES.length]);
 }
 
 // ---- MP3 Frame Slicer (Zero-dependency MPEG1/MPEG2 Layer III frame boundary parser) ----
@@ -1887,7 +2046,7 @@ async function startWebAudioStream(isAutoAttempt, isReconnect) {
   userPaused = false;
   awaitingAutoplayTap = false;
   currentFade = 0.0;
-  applyVinylRouting(true);
+  applySpaceRouting(true);
   renderDialUI();
   setSignalVisual('tuning');
 
@@ -2373,20 +2532,18 @@ setInterval(() => {
     const now = ctx.currentTime;
     sigGain.gain.setTargetAtTime(Math.max(0, Math.min(1, currentFade * timerMul)), now, 0.045);
 
-    // Adaptive real vinyl level: measures live piano/voice RMS so the real turntable sample
-    // breathes organically WITH the composition — intimate & delicate in pauses, seamlessly glued during notes!
+    // Real vinyl aura plays ONLY in 'cozy' space (whisper-subtle behind the melody);
+    // 'hall' & 'night' stay 100% pure acoustic concert/velvet spaces with zero surface noise!
     if (vinylGain && musicAnalyser && rmsBuf) {
-      if (!playing || isTuning || !vinylOn) {
-        vinylGain.gain.setTargetAtTime(0.0, now, 0.12);
+      if (!playing || isTuning || activeSpace !== 'cozy') {
+        vinylGain.gain.setTargetAtTime(0.0, now, 0.14);
       } else {
         musicAnalyser.getFloatTimeDomainData(rmsBuf);
         let sq = 0;
         for (let i = 0; i < rmsBuf.length; i++) sq += rmsBuf[i] * rmsBuf[i];
         const rms = Math.sqrt(sq / rmsBuf.length);
-        // Smooth envelope follower (slow natural breathing, zero pumping!)
         smoothRms += (rms - smoothRms) * 0.08;
 
-        // Barely-there audiophile vinyl aura (~3.5x quieter again: -53 dB soft peaks, zero intrusion!)
         const isPod = (mode === 'podcast');
         const floor = isPod ? 0.008 : 0.012;
         const lift  = Math.min(isPod ? 0.012 : 0.018, smoothRms * (isPod ? 0.10 : 0.18));
@@ -2430,7 +2587,7 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.hw-btn, .back-piano-btn, .saved-pill, .route-btn, .timer-pill, .sheet, .pod-card, .dsp-chip, .vol-chip')) {
+    if (e.target && e.target.closest && e.target.closest('.hw-btn, .back-piano-btn, .saved-pill, .route-btn, .timer-pill, .sheet, .pod-card, .space-chip, .vol-chip')) {
       cleanup(); return;
     }
     cleanup();
@@ -2762,7 +2919,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space')      { e.preventDefault(); togglePlay(); }
   if (e.code === 'ArrowRight' && mode === 'podcast') { e.preventDefault(); seekPodcast(30); }
   if (e.code === 'ArrowLeft'  && mode === 'podcast') { e.preventDefault(); seekPodcast(-30); }
-  if (e.code === 'KeyD')       { e.preventDefault(); toggleVinyl(); }
+  if (e.code === 'KeyD')       { e.preventDefault(); cycleSpace(); }
   if (e.code === 'KeyL')       { e.preventDefault(); likeCurrent(); }
   if (e.code === 'Escape')     closeAllSheets();
 });
