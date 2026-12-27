@@ -1610,7 +1610,12 @@ function ensureAudioContext() {
 
     vinylGain = ctx.createGain();
     vinylGain.gain.value = 0.0;
-    vinylGain.connect(vinylMixBus);
+    const vinylSoftLp = ctx.createBiquadFilter();
+    vinylSoftLp.type = 'lowpass';
+    vinylSoftLp.frequency.value = 4200; // Keeps vinyl warm & tucked softly behind the melody
+    vinylSoftLp.Q.value = 0.6;
+    vinylGain.connect(vinylSoftLp);
+    vinylSoftLp.connect(vinylMixBus);
 
     // 3. Audiophile Vinyl Mastering Chain (zero distortion, zero mud — preserves 100% piano beauty!)
     // Warm wooden body (+1.4 dB @ 190 Hz) + silky analog top-end (13.5 kHz)
@@ -2381,12 +2386,10 @@ setInterval(() => {
         // Smooth envelope follower (slow natural breathing, zero pumping!)
         smoothRms += (rms - smoothRms) * 0.08;
 
-        // Real vinyl.mp3 is mastered at -41.4 dB RMS (-16.9 dB peak).
-        // Keep it whisper-quiet in pauses (~0.38) and gently breathing with music up to ~0.82
-        // (slightly gentler on podcasts so spoken voice stays effortless!)
+        // Ultra-subtle adaptive vinyl tucked softly behind the melody (~3.3x quieter, never steals focus!)
         const isPod = (mode === 'podcast');
-        const floor = isPod ? 0.24 : 0.36;
-        const lift  = Math.min(0.46, smoothRms * (isPod ? 2.4 : 4.2));
+        const floor = isPod ? 0.08 : 0.11;
+        const lift  = Math.min(isPod ? 0.10 : 0.14, smoothRms * (isPod ? 0.8 : 1.3));
         vinylGain.gain.setTargetAtTime(floor + lift, now, 0.22);
       }
     }
