@@ -521,6 +521,148 @@
     background: var(--accent);
     box-shadow: 0 0 7px var(--accent);
   }
+  .dsp-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tune-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: all 0.16s ease;
+  }
+  .tune-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.18); }
+  .tune-btn:active { transform: scale(0.93); }
+  .tune-btn.custom {
+    color: var(--amber);
+    border-color: var(--amber-border);
+    background: var(--amber-soft);
+  }
+  .tune-btn svg { width: 14px; height: 14px; display: block; }
+
+  /* Tuning Sheet Sliders */
+  .preset-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .preset-pill {
+    flex: 1;
+    height: 30px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-pill:active { transform: scale(0.96); }
+  .preset-pill.on {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    font-weight: 600;
+  }
+  .preset-pill.test {
+    flex: 0 0 auto;
+    padding: 0 10px;
+    color: var(--amber);
+    border-color: var(--amber-border);
+    background: var(--amber-soft);
+  }
+  .sliders-box {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    overflow-y: auto;
+    padding: 2px 1px 6px;
+  }
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .slider-lbl {
+    font-size: 12.5px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .slider-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-left: 4px;
+    font-weight: 400;
+  }
+  .slider-val {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    min-width: 36px;
+    text-align: right;
+  }
+  .tune-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.11);
+    outline: none;
+    margin: 4px 0;
+  }
+  .tune-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+    cursor: pointer;
+  }
+  .tune-footer {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .copy-tune-btn {
+    flex: 1;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent);
+    border: none;
+    color: #05131c;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.16s;
+  }
+  .copy-tune-btn:active { transform: scale(0.97); }
   .vol-group {
     display: flex;
     align-items: center;
@@ -934,9 +1076,17 @@
   </section>
 
   <section class="sound-strip">
-    <label id="dspToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="cycleDspMode()" title="Переключить режим радио">
-      <span class="dot"></span><span id="dspLabel">Радио · хриплое</span>
-    </label>
+    <div class="dsp-controls">
+      <label id="dspToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="cycleDspMode()" title="Переключить режим радио">
+        <span class="dot"></span><span id="dspLabel">Радио · хриплое</span>
+      </label>
+      <label id="tuneOpenBtn" for="hapticSwitch" class="tune-btn" role="button" tabindex="0" onclick="openTuneSheet()" title="Тонкая настройка эфира под себя" aria-label="Настроить эфир">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/>
+          <line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="currentColor"/>
+        </svg>
+      </label>
+    </div>
     <div class="vol-group" id="volGroup" aria-label="Громкость">
       <button class="vol-chip" type="button" data-vi="0" onclick="setVolIdx(0)">25%</button>
       <button class="vol-chip" type="button" data-vi="1" onclick="setVolIdx(1)">45%</button>
@@ -955,14 +1105,75 @@
   </section>
 </main>
 
-<div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
+<div id="sheetBackdrop" class="sheet-backdrop" onclick="closeAllSheets()"></div>
+<aside id="tuneSheet" class="sheet" aria-hidden="true">
+  <div class="sheet-head">
+    <div class="sheet-title">Настройка эфира</div>
+    <div class="sheet-actions">
+      <button class="sheet-close" onclick="closeAllSheets()" aria-label="Закрыть">×</button>
+    </div>
+  </div>
+  <div class="preset-row">
+    <button id="prRadio" class="preset-pill" type="button" onclick="applyPreset('radio')">Хриплое</button>
+    <button id="prSoft" class="preset-pill" type="button" onclick="applyPreset('soft')">Мягкое</button>
+    <button id="prClean" class="preset-pill" type="button" onclick="applyPreset('clean')">Чистый</button>
+    <button class="preset-pill test" type="button" onclick="triggerTestFade()" title="Проверить провал волны прямо сейчас">⚡ Провал</button>
+  </div>
+  <div class="sliders-box">
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Узкость радио<span class="slider-sub">срез баса и динамик</span></span>
+        <span id="val_tone" class="slider-val">82%</span>
+      </div>
+      <input id="sl_tone" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('tone', this.value)"/>
+    </div>
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Хрипота записи<span class="slider-sub">перегруз и скрип</span></span>
+        <span id="val_rasp" class="slider-val">75%</span>
+      </div>
+      <input id="sl_rasp" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('rasp', this.value)"/>
+    </div>
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Помехи и треск<span class="slider-sub">фон и статика</span></span>
+        <span id="val_crackle" class="slider-val">55%</span>
+      </div>
+      <input id="sl_crackle" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('crackle', this.value)"/>
+    </div>
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Потери сигнала<span class="slider-sub">плавание волны</span></span>
+        <span id="val_drift" class="slider-val">70%</span>
+      </div>
+      <input id="sl_drift" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('drift', this.value)"/>
+    </div>
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Отдалённость<span class="slider-sub">моно и глубина</span></span>
+        <span id="val_distance" class="slider-val">68%</span>
+      </div>
+      <input id="sl_distance" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('distance', this.value)"/>
+    </div>
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Приглушение верхов<span class="slider-sub">эффект «в тумане»</span></span>
+        <span id="val_muffle" class="slider-val">72%</span>
+      </div>
+      <input id="sl_muffle" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('muffle', this.value)"/>
+    </div>
+  </div>
+  <div class="tune-footer">
+    <button class="copy-tune-btn" type="button" onclick="copyTuneSettings()">Скопировать проценты для отправки</button>
+  </div>
+</aside>
 <aside id="sheet" class="sheet" aria-hidden="true">
   <div class="sheet-head">
     <div class="sheet-title">Сохранённые</div>
     <div class="sheet-actions">
       <button class="link-btn" onclick="copyLikes()">Скопировать</button>
       <button class="link-btn dim" onclick="clearLikes()">Очистить</button>
-      <button class="sheet-close" onclick="closeSheet()" aria-label="Закрыть">×</button>
+      <button class="sheet-close" onclick="closeAllSheets()" aria-label="Закрыть">×</button>
     </div>
   </div>
   <div id="likesList" class="likes-list"></div>
@@ -1041,16 +1252,23 @@ const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
 const LS_DSP     = 'distant_radio_dsp_mode_v3';
+const LS_TUNE    = 'distant_radio_tune_params_v1';
 const LS_VOL_IDX = 'distant_radio_vol_idx_v1';
 const LS_POD_POS = 'distant_radio_pod_pos_v1';
 const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
+const DSP_PRESETS = {
+  radio: { tone: 82, rasp: 75, crackle: 55, drift: 70, distance: 68, muffle: 72 },
+  soft:  { tone: 42, rasp: 25, crackle: 18, drift: 42, distance: 38, muffle: 35 },
+  clean: { tone: 0,  rasp: 0,  crackle: 0,  drift: 0,  distance: 0,  muffle: 0  }
+};
 const DSP_MODES = ['radio', 'soft', 'clean'];
 const DSP_META = {
-  radio: { label: 'Радио · хриплое', toast: 'Настоящее радио: хрипота, помехи и плавающий сигнал' },
-  soft:  { label: 'Эфир · мягкий',   toast: 'Мягкий дальний эфир' },
-  clean: { label: 'Звук · чистый',   toast: 'Чистый звук без обработки' }
+  radio:  { label: 'Радио · хриплое', toast: 'Настоящее радио: хрипота и помехи' },
+  soft:   { label: 'Эфир · мягкий',   toast: 'Мягкий дальний эфир' },
+  custom: { label: 'Свой эфир',       toast: 'Твои настройки эфира' },
+  clean:  { label: 'Звук · чистый',   toast: 'Чистый звук без обработки' }
 };
 
 const VOL_STEPS = [0.25, 0.45, 0.65, 0.85, 1.00];
@@ -1073,9 +1291,27 @@ const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
 let dspMode = 'radio';
 try {
   const sd = localStorage.getItem(LS_DSP);
-  if (sd && DSP_MODES.includes(sd)) dspMode = sd;
+  if (sd && DSP_META[sd]) dspMode = sd;
 } catch (e) {}
-function isDspOn() { return dspMode !== 'clean'; }
+
+let tune = { ...DSP_PRESETS[dspMode === 'custom' ? 'radio' : dspMode] };
+try {
+  const savedTune = JSON.parse(localStorage.getItem(LS_TUNE) || 'null');
+  if (savedTune && typeof savedTune === 'object') {
+    for (const k of ['tone', 'rasp', 'crackle', 'drift', 'distance', 'muffle']) {
+      if (typeof savedTune[k] === 'number' && isFinite(savedTune[k])) {
+        tune[k] = Math.max(0, Math.min(100, Math.round(savedTune[k])));
+      }
+    }
+  }
+} catch (e) {}
+let lastNonCleanTune = { ...tune };
+if (Object.values(lastNonCleanTune).every(v => v === 0)) lastNonCleanTune = { ...DSP_PRESETS.radio };
+
+function isDspOn() {
+  if (dspMode === 'clean') return false;
+  return (tune.tone + tune.rasp + tune.crackle + tune.drift + tune.distance + tune.muffle) > 0;
+}
 
 let volIdx = 3; // Default 85%
 try {
@@ -1271,14 +1507,32 @@ function updatePodScrubberVisual() {
 function renderSoundStripUI() {
   const dspBtn = document.getElementById('dspToggle');
   const dspLbl = document.getElementById('dspLabel');
+  const tuneBtn = document.getElementById('tuneOpenBtn');
   const meta = DSP_META[dspMode] || DSP_META.radio;
   dspBtn.classList.toggle('on', isDspOn());
   dspLbl.textContent = meta.label;
+  if (tuneBtn) tuneBtn.classList.toggle('custom', dspMode === 'custom');
 
   document.querySelectorAll('#volGroup .vol-chip').forEach((btn) => {
     const idx = parseInt(btn.getAttribute('data-vi'), 10);
     btn.classList.toggle('on', idx === volIdx);
   });
+  renderTuneSlidersUI();
+}
+
+function renderTuneSlidersUI() {
+  for (const k of ['tone', 'rasp', 'crackle', 'drift', 'distance', 'muffle']) {
+    const sl = document.getElementById('sl_' + k);
+    const vl = document.getElementById('val_' + k);
+    if (sl && Number(sl.value) !== tune[k]) sl.value = String(tune[k]);
+    if (vl) vl.textContent = tune[k] + '%';
+  }
+  const prR = document.getElementById('prRadio');
+  const prS = document.getElementById('prSoft');
+  const prC = document.getElementById('prClean');
+  if (prR) prR.classList.toggle('on', dspMode === 'radio');
+  if (prS) prS.classList.toggle('on', dspMode === 'soft');
+  if (prC) prC.classList.toggle('on', dspMode === 'clean');
 }
 
 function renderPodcastList() {
@@ -1635,25 +1889,33 @@ function ensureAudioContext() {
 function applyDspRouting(immediate) {
   if (!ctx || !dspWetGain || !dspDryGain) return;
   const now = ctx.currentTime;
-  const tc = immediate ? 0.01 : 0.07;
+  const tc = immediate ? 0.01 : 0.05;
   const on = isDspOn();
-  const isHard = (dspMode === 'radio');
+
+  const toneF = tune.tone / 100;
+  const mufF  = tune.muffle / 100;
+  const distF = tune.distance / 100;
 
   dspWetGain.gain.setTargetAtTime(on ? 1.0 : 0.0, now, tc);
   dspDryGain.gain.setTargetAtTime(on ? 0.0 : 1.0, now, tc);
 
   if (hp1 && hp2 && hp3 && bodyPeak && presenceDip && lpPost && lDir && lX && rDir && rX) {
-    const hpFreq = isHard ? 560 : 370;
+    // Logarithmic smooth high-pass sweep (30 Hz -> 640 Hz)
+    const hpFreq = 30 * Math.pow(640 / 30, toneF);
     hp1.frequency.setTargetAtTime(hpFreq, now, tc);
-    hp2.frequency.setTargetAtTime(hpFreq * 0.94, now, tc);
-    hp3.frequency.setTargetAtTime(isHard ? 480 : 210, now, tc);
+    hp2.frequency.setTargetAtTime(hpFreq * 0.92, now, tc);
+    hp3.frequency.setTargetAtTime(toneF > 0.2 ? (hpFreq * 0.84) : 25, now, tc);
 
-    bodyPeak.gain.setTargetAtTime(isHard ? 4.6 : 1.5, now, tc);
-    presenceDip.gain.setTargetAtTime(isHard ? -9.2 : -3.5, now, tc);
-    lpPost.frequency.setTargetAtTime(isHard ? 2500 : 3450, now, tc);
+    bodyPeak.gain.setTargetAtTime(toneF * 5.6, now, tc);
+    presenceDip.gain.setTargetAtTime(-toneF * 10.5, now, tc);
 
-    const directMix = isHard ? 0.50 : 0.60;
-    const crossMix  = isHard ? 0.50 : 0.40;
+    // Post-saturation LP (16 kHz -> 2.15 kHz)
+    const postLp = 16000 * Math.pow(2150 / 16000, mufF);
+    lpPost.frequency.setTargetAtTime(postLp, now, tc);
+
+    // Stereo -> 100% Mono smoothly with distance slider (0% = full stereo, 100% = pure mono)
+    const crossMix  = distF * 0.50;
+    const directMix = 1.0 - crossMix;
     lDir.gain.setTargetAtTime(directMix, now, tc);
     lX.gain.setTargetAtTime(crossMix, now, tc);
     rDir.gain.setTargetAtTime(directMix, now, tc);
@@ -2100,19 +2362,112 @@ function seekPodcastToFrac(frac) {
   renderPodcastList();
 }
 
-function cycleDspMode() {
+function saveTuneState() {
+  try {
+    localStorage.setItem(LS_DSP, dspMode);
+    localStorage.setItem(LS_TUNE, JSON.stringify(tune));
+  } catch (e) {}
+}
+
+function applyPreset(name) {
   androidVibrate(12);
-  const idx = DSP_MODES.indexOf(dspMode);
-  dspMode = DSP_MODES[(idx + 1) % DSP_MODES.length];
-  try { localStorage.setItem(LS_DSP, dspMode); } catch (e) {}
+  if (!DSP_PRESETS[name]) return;
+  dspMode = name;
+  tune = { ...DSP_PRESETS[name] };
+  if (name !== 'clean') lastNonCleanTune = { ...tune };
+  saveTuneState();
   renderSoundStripUI();
   applyDspRouting(false);
-  if (dspMode === 'radio') {
+  if (name === 'radio') {
     recEvent = null;
     nextRecEventAt = Date.now() + 2200;
   }
-  const meta = DSP_META[dspMode] || DSP_META.radio;
-  showToast(meta.toast);
+  showToast((DSP_META[name] || DSP_META.radio).toast);
+}
+
+function cycleDspMode() {
+  androidVibrate(12);
+  if (dspMode === 'custom') {
+    // Quick A/B compare: custom -> clean
+    dspMode = 'clean';
+    tune = { ...DSP_PRESETS.clean };
+  } else if (dspMode === 'clean') {
+    // Return to custom if user tuned sliders, else radio
+    const matchesRadio = Object.keys(DSP_PRESETS.radio).every(k => lastNonCleanTune[k] === DSP_PRESETS.radio[k]);
+    const matchesSoft  = Object.keys(DSP_PRESETS.soft).every(k => lastNonCleanTune[k] === DSP_PRESETS.soft[k]);
+    dspMode = matchesRadio ? 'radio' : (matchesSoft ? 'soft' : 'custom');
+    tune = { ...lastNonCleanTune };
+  } else {
+    const idx = DSP_MODES.indexOf(dspMode);
+    const next = DSP_MODES[(idx + 1) % DSP_MODES.length];
+    dspMode = next;
+    tune = { ...DSP_PRESETS[next] };
+    if (next !== 'clean') lastNonCleanTune = { ...tune };
+  }
+  saveTuneState();
+  renderSoundStripUI();
+  applyDspRouting(false);
+  showToast((DSP_META[dspMode] || DSP_META.radio).toast);
+}
+
+function onSliderChange(key, rawVal) {
+  const v = Math.max(0, Math.min(100, parseInt(rawVal, 10) || 0));
+  tune[key] = v;
+  const allZero = Object.values(tune).every(x => x === 0);
+  if (allZero) {
+    dspMode = 'clean';
+  } else {
+    dspMode = 'custom';
+    lastNonCleanTune = { ...tune };
+  }
+  saveTuneState();
+  renderSoundStripUI();
+  applyDspRouting(false);
+}
+
+function triggerTestFade() {
+  androidVibrate(12);
+  if (tune.drift < 5) {
+    showToast('Прибавь ползунок «Потери сигнала» > 0%');
+    return;
+  }
+  const depth = 0.55 + (tune.drift / 100) * 0.35;
+  recEvent = { type: 'fade', start: Date.now(), dur: 3200, depth };
+  showToast('Имитация провала волны (3 сек)...');
+}
+
+function copyTuneSettings() {
+  androidVibrate(14);
+  const text = `Мои настройки радио: Узкость ${tune.tone}%, Хрипота ${tune.rasp}%, Помехи ${tune.crackle}%, Потери сигнала ${tune.drift}%, Отдалённость ${tune.distance}%, Приглушение верхов ${tune.muffle}%`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast('Скопировано! Отправь мне в чат'),
+      () => prompt('Скопируй и отправь мне:', text)
+    );
+  } else {
+    prompt('Скопируй и отправь мне:', text);
+  }
+}
+
+function openTuneSheet() {
+  androidVibrate(10);
+  closeSheet();
+  renderTuneSlidersUI();
+  document.getElementById('sheetBackdrop').classList.add('open');
+  document.getElementById('tuneSheet').classList.add('open');
+  document.getElementById('tuneSheet').setAttribute('aria-hidden', 'false');
+}
+function closeTuneSheet() {
+  const el = document.getElementById('tuneSheet');
+  if (el) {
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+}
+function closeAllSheets() {
+  closeSheet();
+  closeTuneSheet();
+  document.getElementById('sheetBackdrop').classList.remove('open');
 }
 
 function setVolIdx(idx) {
@@ -2241,31 +2596,31 @@ function togglePlay() {
   bar.addEventListener('pointercancel', endScrub);
 })();
 
-// ---- Organic Uneven Radio Reception Engine ----
+// ---- Organic Uneven Radio Reception Engine (Driven live by user's 6 sliders!) ----
 function stepOrganicReception(nowMs) {
   driftPhase += 0.015;
-  const isHard = (dspMode === 'radio');
+  const driftF = tune.drift / 100;
+  if (!playing || !isDspOn() || isTuning || driftF < 0.01) {
+    recEvent = null;
+    reception += (1.0 - reception) * 0.16;
+    return reception;
+  }
+
   const slowWave =
     0.50 * Math.sin(driftPhase * 0.43) +
     0.32 * Math.sin(driftPhase * 1.13 + 1.7) +
     0.18 * Math.cos(driftPhase * 2.31 + 0.4);
-  let targetRec = (isHard ? 0.87 : 0.93) + slowWave * (isHard ? 0.10 : 0.07);
-
-  if (!playing || !isDspOn() || isTuning) {
-    recEvent = null;
-    reception += (0.94 - reception) * 0.12;
-    return reception;
-  }
+  let targetRec = 1.0 - driftF * 0.12 + slowWave * driftF * 0.11;
 
   if (!recEvent && nowMs >= nextRecEventAt) {
     const r = Math.random();
-    const boost = isHard ? 1.18 : 1.0;
+    const depthScale = 0.30 + driftF * 0.95;
     if (r < 0.44) {
-      recEvent = { type: 'dip', start: nowMs, dur: 2400 + Math.random() * 3400, depth: (0.30 + Math.random() * 0.22) * boost };
+      recEvent = { type: 'dip', start: nowMs, dur: 2400 + Math.random() * 3400, depth: (0.28 + Math.random() * 0.22) * depthScale };
     } else if (r < 0.76) {
-      recEvent = { type: 'fade', start: nowMs, dur: 2000 + Math.random() * 2400, depth: (0.56 + Math.random() * 0.26) * boost };
+      recEvent = { type: 'fade', start: nowMs, dur: 2000 + Math.random() * 2400, depth: (0.50 + Math.random() * 0.26) * depthScale };
     } else {
-      recEvent = { type: 'glitch', start: nowMs, dur: 450 + Math.random() * 650, depth: (0.52 + Math.random() * 0.28) * boost };
+      recEvent = { type: 'glitch', start: nowMs, dur: 450 + Math.random() * 650, depth: (0.46 + Math.random() * 0.28) * depthScale };
     }
   }
 
@@ -2273,7 +2628,10 @@ function stepOrganicReception(nowMs) {
     const p = (nowMs - recEvent.start) / recEvent.dur;
     if (p >= 1.0) {
       recEvent = null;
-      nextRecEventAt = nowMs + (isHard ? (9000 + Math.random() * 14000) : (13000 + Math.random() * 21000));
+      // Higher drift slider -> more frequent uneven reception events (from ~22-36s at low drift to ~7-16s at 100%)
+      const minGap = 22000 - driftF * 15000;
+      const spanGap = 16000 - driftF * 7000;
+      nextRecEventAt = nowMs + minGap + Math.random() * spanGap;
     } else {
       const shaped = Math.pow(Math.sin(Math.PI * p), recEvent.type === 'glitch' ? 0.72 : 1.12);
       const jitter = 0.78 + 0.36 * Math.sin(p * 21.0 + driftPhase * 3.2);
@@ -2281,25 +2639,31 @@ function stepOrganicReception(nowMs) {
     }
   }
 
-  targetRec = Math.max(0.10, Math.min(1.0, targetRec));
+  targetRec = Math.max(0.08, Math.min(1.0, targetRec));
   const slew = (recEvent && recEvent.type === 'glitch') ? 0.36 : 0.14;
   reception += (targetRec - reception) * slew;
   return reception;
 }
 
-// 40 ms Real-Time Radio Physics Loop
+// 40 ms Real-Time Radio Physics Loop (100% live-controlled by the 6 tuning sliders!)
 setInterval(() => {
   const nowMs = Date.now();
   const rec = stepOrganicReception(nowMs);
   const on = isDspOn();
-  const isHard = (dspMode === 'radio');
   const loss = on ? Math.max(0, Math.min(1, 1.0 - rec)) : 0.0;
   const isPod = (mode === 'podcast');
+
+  const toneF  = tune.tone / 100;
+  const raspF  = tune.rasp / 100;
+  const crackF = tune.crackle / 100;
+  const driftF = tune.drift / 100;
+  const distF  = tune.distance / 100;
+  const mufF   = tune.muffle / 100;
 
   // Reflect live reception strength on 5-LED hardware meter
   if (playing && !isTuning) {
     let bars = 's5', weakCls = '';
-    if (!on) bars = 's5';
+    if (!on || driftF < 0.05) bars = 's5';
     else if (rec > 0.84) bars = 's5';
     else if (rec > 0.68) bars = 's4';
     else if (rec > 0.50) bars = 's3';
@@ -2310,7 +2674,7 @@ setInterval(() => {
     if (m.className !== cls) m.className = cls;
   }
 
-  const maxDip = isPod ? (isHard ? 0.28 : 0.18) : (isHard ? 0.44 : 0.30);
+  const maxDip = (isPod ? 0.30 : 0.46) * (0.45 + driftF * 0.55);
   const fadeLevel = on ? (1.0 - loss * maxDip) : 1.0;
 
   const target = playing ? getBaseVol() : 0.0;
@@ -2324,45 +2688,49 @@ setInterval(() => {
     sigGain.gain.setTargetAtTime(g, now, 0.04);
 
     if (on) {
-      // 1. Tight vintage radio bandwidth (HomePod Mini sounds unmistakably like an old radio!)
-      const clearLp = isHard ? (isPod ? 2300 : 1880) : (isPod ? 3200 : 2750);
-      const lostLp  = isHard ? (isPod ? 1280 : 960)  : (isPod ? 1600 : 1200);
-      if (lp1) lp1.frequency.setTargetAtTime(clearLp - loss * (clearLp - lostLp), now, 0.09);
+      // 1. Muffle / bandwidth LP (logarithmic 14kHz -> 1.45kHz for piano / 1.8kHz for podcast, dipping deeper on fades)
+      const minClearLp = isPod ? 1850 : 1450;
+      const clearLp = 14000 * Math.pow(minClearLp / 14000, mufF);
+      const lostLp  = Math.max(850, clearLp * (0.48 + (1 - driftF) * 0.30));
+      if (lp1) lp1.frequency.setTargetAtTime(clearLp - loss * (clearLp - lostLp), now, 0.08);
 
-      // 2. Warm analog rasp/grit in the recording itself (surges during signal fades!)
-      const driveMin = isHard ? (isPod ? 1.65 : 1.90) : (isPod ? 1.08 : 1.15);
-      const driveMax = isHard ? (isPod ? 3.10 : 3.65) : (isPod ? 2.15 : 2.50);
-      const drive = driveMin + Math.pow(loss, 0.78) * (driveMax - driveMin);
-      const comp  = (isHard ? 0.84 : 0.96) - Math.pow(loss, 0.78) * (isPod ? 0.30 : 0.36);
-      if (preDrive)  preDrive.gain.setTargetAtTime(drive, now, 0.07);
-      if (postDrive) postDrive.gain.setTargetAtTime(comp, now, 0.07);
+      // 2. Rasp / in-signal analog distortion (0% = clean linear ~0.48 preDrive; 100% = rich gritty 2.7 -> 4.3 on fades!)
+      const driveBase = 0.46 + raspF * (isPod ? 1.85 : 2.20);
+      const driveSurge = loss * (0.35 + raspF * 1.65);
+      const drive = driveBase + driveSurge;
+      // Smooth gain compensation so turning rasp up doesn't blast volume
+      const comp = Math.min(2.1, 1.0 / (0.55 + Math.pow(drive, 0.72) * 0.62));
+      if (preDrive)  preDrive.gain.setTargetAtTime(drive, now, 0.06);
+      if (postDrive) postDrive.gain.setTargetAtTime(comp, now, 0.06);
 
-      // 3. AM carrier flutter & micro-dropouts inside the recording
-      const amMin = isHard ? (isPod ? 0.30 : 0.38) : (isPod ? 0.08 : 0.12);
-      const amMax = isHard ? (isPod ? 1.25 : 1.58) : (isPod ? 0.85 : 1.15);
-      if (amModDepth) amModDepth.gain.setTargetAtTime(amMin + Math.pow(loss, 0.82) * (amMax - amMin), now, 0.07);
+      // 3. AM carrier micro-flutter & grain inside the signal
+      const amBase = raspF * (isPod ? 0.48 : 0.62);
+      const amSurge = loss * (0.25 + raspF * 1.15);
+      if (amModDepth) amModDepth.gain.setTargetAtTime(amBase + amSurge, now, 0.06);
 
-      // 4. Vintage paper-cone speaker resonance
-      const midBase = isHard ? (isPod ? 7.0 : 8.4) : (isPod ? 3.2 : 3.8);
-      if (midPeak) midPeak.gain.setTargetAtTime(midBase + loss * 3.8, now, 0.10);
+      // 4. Radio speaker midrange focus
+      const midBase = toneF * (isPod ? 8.2 : 9.8);
+      if (midPeak) midPeak.gain.setTargetAtTime(midBase + loss * 3.5 * (0.3 + toneF * 0.7), now, 0.09);
 
-      // 5. Distant spatial depth
+      // 5. Physical distance / distant cabinet reverb
+      const wetBase = distF * 0.55;
+      const wetDip  = loss * 0.24 * (0.3 + distF * 0.7);
       if (distWet && distDry) {
-        distWet.gain.setTargetAtTime((isHard ? 0.38 : 0.22) + loss * 0.28, now, 0.12);
-        distDry.gain.setTargetAtTime((isHard ? 0.68 : 0.84) - loss * 0.22, now, 0.12);
+        distWet.gain.setTargetAtTime(Math.min(0.75, wetBase + wetDip), now, 0.10);
+        distDry.gain.setTargetAtTime(Math.max(0.38, 1.0 - wetBase * 0.55 - wetDip * 0.35), now, 0.10);
       }
 
-      // 6. Real living radio interference: subtle warm carrier + crackle/pops that rise when reception dips!
+      // 6. Radio carrier air & static crackle/pops (0% = dead silent; 100% = full vintage AM/FM atmosphere!)
       const volScale = getBaseVol();
       if (radioStaticGain && !isPulseTuning) {
-        const baseAir = (playing && !isTuning) ? (isHard ? 0.015 : 0.004) : 0.0;
-        const dipAir  = (playing && !isTuning && loss > 0.15) ? Math.pow(loss - 0.15, 1.35) * (isHard ? 0.058 : 0.025) : 0.0;
-        radioStaticGain.gain.setTargetAtTime((baseAir + dipAir) * volScale, now, 0.09);
+        const baseAir = (playing && !isTuning) ? (crackF * 0.032) : 0.0;
+        const dipAir  = (playing && !isTuning && loss > 0.12) ? Math.pow(loss - 0.12, 1.3) * (0.015 + crackF * 0.085) : 0.0;
+        radioStaticGain.gain.setTargetAtTime((baseAir + dipAir) * volScale, now, 0.08);
       }
       if (radioCrackleGain) {
-        const basePop = (playing && !isTuning) ? (isHard ? 0.065 : 0.018) : 0.0;
-        const dipPop  = (playing && !isTuning) ? (loss * (isHard ? 0.14 : 0.05)) : 0.0;
-        radioCrackleGain.gain.setTargetAtTime((basePop + dipPop) * volScale, now, 0.08);
+        const basePop = (playing && !isTuning) ? (crackF * 0.13) : 0.0;
+        const dipPop  = (playing && !isTuning) ? (loss * (0.03 + crackF * 0.18)) : 0.0;
+        radioCrackleGain.gain.setTargetAtTime((basePop + dipPop) * volScale, now, 0.07);
       }
     } else {
       if (radioStaticGain) radioStaticGain.gain.setTargetAtTime(0.0, now, 0.05);
@@ -2404,7 +2772,7 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.hw-btn, .back-piano-btn, .saved-pill, .route-btn, .sheet, .pod-card, .dsp-chip, .vol-chip')) {
+    if (e.target && e.target.closest && e.target.closest('.hw-btn, .back-piano-btn, .saved-pill, .route-btn, .tune-btn, .sheet, .pod-card, .dsp-chip, .vol-chip')) {
       cleanup(); return;
     }
     cleanup();
@@ -2478,6 +2846,7 @@ function updateMediaSession() {
 // ---- Likes + Cross-Platform Cloud Sync (iPhone / Mac / PS4) ----
 function openSheet() {
   androidVibrate(10);
+  closeTuneSheet();
   renderLikes();
   document.getElementById('sheetBackdrop').classList.add('open');
   document.getElementById('sheet').classList.add('open');
@@ -2737,7 +3106,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowLeft'  && mode === 'podcast') { e.preventDefault(); seekPodcast(-30); }
   if (e.code === 'KeyD')       { e.preventDefault(); cycleDspMode(); }
   if (e.code === 'KeyL')       { e.preventDefault(); likeCurrent(); }
-  if (e.code === 'Escape')     closeSheet();
+  if (e.code === 'Escape')     closeAllSheets();
 });
 
 renderSoundStripUI();
