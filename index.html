@@ -960,8 +960,9 @@
 </head>
 <body>
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
-<audio id="corsAudio" crossorigin="anonymous" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
+<audio id="corsAudio" crossorigin="anonymous" playsinline preload="none" x-webkit-airplay="deny" disableRemotePlayback style="display:none"></audio>
 <audio id="directAudio" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
+<audio id="airplayProxy" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
 
 <main class="radio">
   <header class="top">
@@ -1033,8 +1034,8 @@
   </section>
 
   <section class="sound-strip">
-    <label id="dspToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="toggleDsp()" title="Переключить дальний передатчик с хрипотцой">
-      <span class="dot"></span><span id="dspLabel">Эфир: дальний</span>
+    <label id="dspToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="cycleDspMode()" title="Переключить режим радио: Колонка / Мягкий / Чистый">
+      <span class="dot"></span><span id="dspLabel">Радио · колонка</span>
     </label>
     <div class="vol-group" id="volGroup" aria-label="Громкость">
       <button class="vol-chip" type="button" data-vi="0" onclick="setVolIdx(0)">25%</button>
@@ -1136,12 +1137,19 @@ const DEFAULT_PODCASTS = [
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_DSP     = 'distant_radio_dsp_v1';
+const LS_DSP     = 'distant_radio_dsp_mode_v2';
 const LS_VOL_IDX = 'distant_radio_vol_idx_v1';
 const LS_POD_POS = 'distant_radio_pod_pos_v1';
 const LS_SPEED   = 'distant_radio_pod_speed_v1';
 const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
+
+const DSP_MODES = ['speaker', 'soft', 'clean'];
+const DSP_META = {
+  speaker: { label: 'Радио · колонка', toast: 'Радио для колонки (усиленный эффект)' },
+  soft:    { label: 'Эфир: мягкий',    toast: 'Мягкий дальний эфир' },
+  clean:   { label: 'Эфир: чистый',    toast: 'Чистый студийный звук' }
+};
 
 const VOL_STEPS = [0.25, 0.45, 0.65, 0.85, 1.00];
 const SPEED_STEPS = [1.0, 1.2, 1.5];
@@ -1161,11 +1169,13 @@ const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
   } catch (e) {}
 })();
 
-let dspEnabled = true;
+// Default to 'speaker' (strong authentic radio sound even on high-end HomePod Mini!)
+let dspMode = 'speaker';
 try {
   const sd = localStorage.getItem(LS_DSP);
-  if (sd === '0') dspEnabled = false;
+  if (sd && DSP_MODES.includes(sd)) dspMode = sd;
 } catch (e) {}
+function isDspOn() { return dspMode !== 'clean'; }
 
 let volIdx = 3; // Default 85%
 try {
@@ -1200,6 +1210,8 @@ let driftPhase = 0.0;
 
 const audioEl = document.getElementById('corsAudio');
 const directAudioEl = document.getElementById('directAudio');
+const airplayProxyEl = document.getElementById('airplayProxy');
+try { audioEl.disableRemotePlayback = true; } catch (e) {}
 let usingDirectEl = false;
 let playGen = 0;
 let activeMediaUrl = '';
@@ -1207,27 +1219,26 @@ let pendingSeekSec = null;
 let lastPodPauseAt = 0;
 let isScrubbing = false;
 
-// ---- True In-Signal Distant Transmitter DSP (No artificial background hiss!) ----
-// Processes the ACTUAL recording (both Piano AND Podcasts, on Mac AND iPhone):
-//   24 dB/oct HP 380Hz -> LP 2250/2750Hz -> Radio Speaker Resonance 1250Hz
-//   -> Warm Asymmetric Grit WaveShaper (record itself rasps gently on peaks!)
-//   -> Post-grit LP 3400Hz -> AM Carrier Micro-Crackle & Flutter (multiplies the signal itself!)
-//   -> 85% Mono Narrowing -> Subtle Distant Room Impulse (physically pushes sound far away)
+// ---- True In-Signal Distant Radio DSP (with Dedicated High-End Speaker / HomePod Mode!) ----
 let ctx = null, graphBuilt = false;
-let srcNode = null, hp1 = null, hp2 = null, lp1 = null, midPeak = null, presenceDip = null;
+let srcNode = null, hp1 = null, hp2 = null, hp3 = null, lp1 = null, bodyPeak = null, midPeak = null, presenceDip = null;
 let preDrive = null, gritShaper = null, postDrive = null, lpPost = null;
 let amGritGain = null, amModDepth = null;
+let lDir = null, lX = null, rDir = null, rX = null;
 let distDry = null, distWet = null;
 let dspWetGain = null, dspDryGain = null, sigGain = null, analyser = null;
 let tuneStaticGain = null, tuneStaticFilter = null;
 
-// Organic non-repeating distant radio reception state (1.0 = steady clear reception, 0.0 = signal fading/losing lock)
-let reception = 0.94;
+// Organic non-repeating distant radio reception state (1.0 = steady reception, 0.0 = signal losing lock)
+let reception = 0.92;
 let recEvent = null;
-let nextRecEventAt = Date.now() + 8000;
+let nextRecEventAt = Date.now() + 6500;
 let isPulseTuning = false;
 
 let silenceCheckTimer = null;
+let silenceSamples = 0;
+let silenceMaxPeak = 0;
+let silenceStartTime = 0;
 let reconnectTimer = null;
 let reconnectAttempts = 0;
 let lastAudioTime = -1;
@@ -1378,8 +1389,9 @@ function updatePodScrubberVisual() {
 function renderSoundStripUI() {
   const dspBtn = document.getElementById('dspToggle');
   const dspLbl = document.getElementById('dspLabel');
-  dspBtn.classList.toggle('on', dspEnabled);
-  dspLbl.textContent = dspEnabled ? 'Эфир: дальний' : 'Эфир: чистый';
+  const meta = DSP_META[dspMode] || DSP_META.speaker;
+  dspBtn.classList.toggle('on', isDspOn());
+  dspLbl.textContent = meta.label;
 
   document.querySelectorAll('#volGroup .vol-chip').forEach((btn) => {
     const idx = parseInt(btn.getAttribute('data-vi'), 10);
@@ -1573,29 +1585,33 @@ function ensureAudioContext() {
   if (!graphBuilt) {
     graphBuilt = true;
 
-    // 1. Two-stage Highpass (24 dB/oct @ 390 Hz) strips close-mic chest bass
-    hp1 = ctx.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 390; hp1.Q.value = 0.85;
-    hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 360; hp2.Q.value = 0.72;
+    // 1. Steep 3-stage Highpass (36 dB/oct): strips modern speaker / HomePod Mini deep bass completely in Speaker mode!
+    hp1 = ctx.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 500; hp1.Q.value = 0.85;
+    hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 480; hp2.Q.value = 0.78;
+    hp3 = ctx.createBiquadFilter(); hp3.type = 'highpass'; hp3.frequency.value = 440; hp3.Q.value = 0.70;
 
-    // 2. Band-limiting Lowpass (breathes gently with signal distance)
-    lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 2250; lp1.Q.value = 0.85;
+    // 2. Band-limiting Lowpass (dynamically breathes with live reception!)
+    lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 2100; lp1.Q.value = 0.95;
 
-    // 3. Vintage speaker midrange horn resonance + upper-mid distance dip
+    // 3. Vintage Radio Cabinet & Paper Cone Resonance (makes even a studio/HomePod speaker sound like a physical old radio!)
+    bodyPeak = ctx.createBiquadFilter(); bodyPeak.type = 'peaking';
+    bodyPeak.frequency.value = 690; bodyPeak.Q.value = 1.6; bodyPeak.gain.value = 3.6;
+
     midPeak = ctx.createBiquadFilter(); midPeak.type = 'peaking';
-    midPeak.frequency.value = 1220; midPeak.Q.value = 1.35; midPeak.gain.value = 5.4;
+    midPeak.frequency.value = 1200; midPeak.Q.value = 1.65; midPeak.gain.value = 7.5;
 
     presenceDip = ctx.createBiquadFilter(); presenceDip.type = 'peaking';
-    presenceDip.frequency.value = 2650; presenceDip.Q.value = 1.05; presenceDip.gain.value = -3.6;
+    presenceDip.frequency.value = 3100; presenceDip.Q.value = 1.05; presenceDip.gain.value = -7.5;
 
     // 4. In-Signal Analog Grit & Warm Rasp (distorts the actual piano/voice peaks!)
-    preDrive = ctx.createGain(); preDrive.gain.value = 1.50;
+    preDrive = ctx.createGain(); preDrive.gain.value = 1.75;
     gritShaper = ctx.createWaveShaper();
     gritShaper.curve = makeTransistorGritCurve();
     gritShaper.oversample = '2x';
-    postDrive = ctx.createGain(); postDrive.gain.value = 0.76;
+    postDrive = ctx.createGain(); postDrive.gain.value = 0.70;
 
     // Smooth upper harshness after saturation so the rasp stays warm & woody
-    lpPost = ctx.createBiquadFilter(); lpPost.type = 'lowpass'; lpPost.frequency.value = 3350; lpPost.Q.value = 0.7;
+    lpPost = ctx.createBiquadFilter(); lpPost.type = 'lowpass'; lpPost.frequency.value = 3000; lpPost.Q.value = 0.85;
 
     // 5. AM Carrier Micro-Crackle & Flutter modulating the ACTUAL recording amplitude
     amGritGain = ctx.createGain();
@@ -1605,27 +1621,27 @@ function ensureAudioContext() {
     amSrc.buffer = makeSignalGritModBuffer(ctx);
     amSrc.loop = true;
     amModDepth = ctx.createGain();
-    amModDepth.gain.value = 0.78;
+    amModDepth.gain.value = 0.50;
     amSrc.connect(amModDepth);
     amModDepth.connect(amGritGain.gain);
     amSrc.start();
 
-    // 6. Strong Stereo-to-Mono narrowing (84% mono, 16% stereo) for authentic distant point-source feel
+    // 6. Mono Narrowing (100% pure mono in Speaker mode so HomePod loses 360° modern hi-fi width!)
     const splitter = ctx.createChannelSplitter(2);
     const merger = ctx.createChannelMerger(2);
-    const lDir = ctx.createGain(); lDir.gain.value = 0.58;
-    const lX   = ctx.createGain(); lX.gain.value   = 0.42;
-    const rDir = ctx.createGain(); rDir.gain.value = 0.58;
-    const rX   = ctx.createGain(); rX.gain.value   = 0.42;
+    lDir = ctx.createGain(); lDir.gain.value = 0.50;
+    lX   = ctx.createGain(); lX.gain.value   = 0.50;
+    rDir = ctx.createGain(); rDir.gain.value = 0.50;
+    rX   = ctx.createGain(); rX.gain.value   = 0.50;
 
     // 7. Physical Distance Convolution (short warm distant room/cabinet reflection)
     const conv = ctx.createConvolver();
     conv.buffer = makeDistantRoomImpulse(ctx);
-    distDry = ctx.createGain(); distDry.gain.value = 0.84;
-    distWet = ctx.createGain(); distWet.gain.value = 0.22;
+    distDry = ctx.createGain(); distDry.gain.value = 0.74;
+    distWet = ctx.createGain(); distWet.gain.value = 0.34;
 
-    dspWetGain = ctx.createGain(); dspWetGain.gain.value = dspEnabled ? 1.0 : 0.0;
-    dspDryGain = ctx.createGain(); dspDryGain.gain.value = dspEnabled ? 0.0 : 1.0;
+    dspWetGain = ctx.createGain(); dspWetGain.gain.value = isDspOn() ? 1.0 : 0.0;
+    dspDryGain = ctx.createGain(); dspDryGain.gain.value = isDspOn() ? 0.0 : 1.0;
 
     sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
     analyser = ctx.createAnalyser(); analyser.fftSize = 256;
@@ -1636,8 +1652,10 @@ function ensureAudioContext() {
     // Wet (Distant Gritty Transmitter) branch
     srcNode.connect(hp1);
     hp1.connect(hp2);
-    hp2.connect(lp1);
-    lp1.connect(midPeak);
+    hp2.connect(hp3);
+    hp3.connect(lp1);
+    lp1.connect(bodyPeak);
+    bodyPeak.connect(midPeak);
     midPeak.connect(presenceDip);
     presenceDip.connect(preDrive);
     preDrive.connect(gritShaper);
@@ -1665,24 +1683,26 @@ function ensureAudioContext() {
     sigGain.connect(analyser);
     analyser.connect(ctx.destination);
 
-    // Short tuning transition burst ONLY when switching between Piano & Podcasts (0.0 during playback!)
+    // Warm narrow-band radio carrier crackle (silent in clean mode; wakes delicately during fades or speaker mode)
     const sr = ctx.sampleRate;
-    const tBuf = ctx.createBuffer(1, sr * 2, sr);
+    const tBuf = ctx.createBuffer(1, sr * 4, sr);
     const tCh = tBuf.getChannelData(0);
-    let b0 = 0, b1 = 0;
+    let b0 = 0, b1 = 0, b2 = 0;
     for (let i = 0; i < tCh.length; i++) {
       const w = Math.random() * 2 - 1;
-      b0 = 0.992 * b0 + w * 0.04;
-      b1 = 0.920 * b1 + w * 0.08;
-      tCh[i] = (b0 + b1) * 0.45;
+      b0 = 0.994 * b0 + w * 0.036;
+      b1 = 0.950 * b1 + w * 0.055;
+      b2 = 0.840 * b2 + w * 0.080;
+      const pop = (Math.random() > 0.9994) ? ((Math.random() * 2 - 1) * 0.72) : 0;
+      tCh[i] = (b0 + b1 + b2) * 0.36 + pop;
     }
     const tSrc = ctx.createBufferSource();
     tSrc.buffer = tBuf;
     tSrc.loop = true;
     tuneStaticFilter = ctx.createBiquadFilter();
     tuneStaticFilter.type = 'bandpass';
-    tuneStaticFilter.frequency.value = 1400;
-    tuneStaticFilter.Q.value = 1.1;
+    tuneStaticFilter.frequency.value = 1280;
+    tuneStaticFilter.Q.value = 1.25;
     tuneStaticGain = ctx.createGain();
     tuneStaticGain.gain.value = 0.0;
     tSrc.connect(tuneStaticFilter);
@@ -1696,16 +1716,40 @@ function applyDspRouting(immediate) {
   if (!ctx || !dspWetGain || !dspDryGain) return;
   const now = ctx.currentTime;
   const tc = immediate ? 0.01 : 0.08;
-  dspWetGain.gain.setTargetAtTime(dspEnabled ? 1.0 : 0.0, now, tc);
-  dspDryGain.gain.setTargetAtTime(dspEnabled ? 0.0 : 1.0, now, tc);
-  if (!dspEnabled && tuneStaticGain) {
+  const on = isDspOn();
+  const isSpk = (dspMode === 'speaker');
+
+  dspWetGain.gain.setTargetAtTime(on ? 1.0 : 0.0, now, tc);
+  dspDryGain.gain.setTargetAtTime(on ? 0.0 : 1.0, now, tc);
+
+  // Configure static tone shaping difference between Speaker (HomePod) mode vs Soft mode
+  if (hp1 && hp2 && hp3 && bodyPeak && presenceDip && lpPost && lDir && lX && rDir && rX) {
+    const hpFreq = isSpk ? 540 : 370;
+    hp1.frequency.setTargetAtTime(hpFreq, now, tc);
+    hp2.frequency.setTargetAtTime(hpFreq * 0.94, now, tc);
+    hp3.frequency.setTargetAtTime(isSpk ? 480 : 220, now, tc);
+
+    bodyPeak.gain.setTargetAtTime(isSpk ? 4.2 : 1.4, now, tc);
+    presenceDip.gain.setTargetAtTime(isSpk ? -8.5 : -3.5, now, tc);
+    lpPost.frequency.setTargetAtTime(isSpk ? 2650 : 3450, now, tc);
+
+    // 100% mono in Speaker mode so HomePod/Alisa collapses to an authentic point-source old radio
+    const directMix = isSpk ? 0.50 : 0.60;
+    const crossMix  = isSpk ? 0.50 : 0.40;
+    lDir.gain.setTargetAtTime(directMix, now, tc);
+    lX.gain.setTargetAtTime(crossMix, now, tc);
+    rDir.gain.setTargetAtTime(directMix, now, tc);
+    rX.gain.setTargetAtTime(crossMix, now, tc);
+  }
+
+  if (!on && tuneStaticGain) {
     tuneStaticGain.gain.setTargetAtTime(0.0, now, 0.05);
   }
 }
 
-// Brief analog tuning swoop ONLY during switch, then drops completely to 0.0
+// Brief analog tuning swoop ONLY during switch
 function pulseTuningClick(up) {
-  if (!dspEnabled) return;
+  if (!isDspOn()) return;
   ensureAudioContext();
   if (!ctx || !tuneStaticGain || !tuneStaticFilter) return;
   const now = ctx.currentTime;
@@ -1716,7 +1760,7 @@ function pulseTuningClick(up) {
 
   tuneStaticGain.gain.cancelScheduledValues(now);
   tuneStaticGain.gain.setValueAtTime(0.0, now);
-  tuneStaticGain.gain.linearRampToValueAtTime(0.042, now + 0.08);
+  tuneStaticGain.gain.linearRampToValueAtTime(0.045, now + 0.08);
   tuneStaticGain.gain.linearRampToValueAtTime(0.0, now + 0.38);
   setTimeout(() => { isPulseTuning = false; }, 420);
 }
@@ -1735,7 +1779,7 @@ function clearAudioHandlers(el) {
 }
 
 function pauseAllAudio() {
-  if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
+  if (silenceCheckTimer) { clearInterval(silenceCheckTimer); silenceCheckTimer = null; }
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   for (const el of [audioEl, directAudioEl]) {
     if (el) {
@@ -1771,7 +1815,7 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
   }
 
   const gen = ++playGen;
-  if (silenceCheckTimer) { clearTimeout(silenceCheckTimer); silenceCheckTimer = null; }
+  if (silenceCheckTimer) { clearInterval(silenceCheckTimer); silenceCheckTimer = null; }
   if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
   if (!isReconnect) reconnectAttempts = 0;
 
@@ -1909,24 +1953,36 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
       renderDialUI();
       updateMediaSession();
 
-      // Verify Web Audio signal actually flows through analyser (guards against unexpected CORS silence on any browser/iOS)
+      // Multi-sample 6-second analyser check (prevents false CORS fallback during quiet piano pauses!)
       if (!useDirect && analyser) {
-        silenceCheckTimer = setTimeout(() => {
-          if (gen !== playGen || !playing || !analyser) return;
+        silenceSamples = 0;
+        silenceMaxPeak = 0;
+        silenceStartTime = el.currentTime || 0;
+        if (silenceCheckTimer) clearInterval(silenceCheckTimer);
+        silenceCheckTimer = setInterval(() => {
+          if (gen !== playGen || !playing || !analyser) {
+            clearInterval(silenceCheckTimer); silenceCheckTimer = null; return;
+          }
           if (ctx && ctx.state !== 'running') return;
-          if (el.paused || el.currentTime < 0.35) return;
+          if (el.paused) return;
           const buf = new Uint8Array(analyser.fftSize);
           analyser.getByteTimeDomainData(buf);
-          let peak = 0;
           for (let i = 0; i < buf.length; i++) {
             const d = Math.abs(buf[i] - 128);
-            if (d > peak) peak = d;
+            if (d > silenceMaxPeak) silenceMaxPeak = d;
           }
-          if (peak < 1) {
+          silenceSamples++;
+          if (silenceMaxPeak >= 2) {
+            // Confirmed real Web Audio DSP signal flowing!
+            clearInterval(silenceCheckTimer); silenceCheckTimer = null; return;
+          }
+          const advanced = (el.currentTime || 0) - silenceStartTime;
+          if (silenceSamples >= 35 && advanced >= 4.0) {
+            clearInterval(silenceCheckTimer); silenceCheckTimer = null;
             noCorsUrls.add(targetUrl);
             startStream(true, false, true);
           }
-        }, 3800);
+        }, 180);
       }
     }).catch((err) => {
       if (gen !== playGen || !playing) return;
@@ -2048,13 +2104,24 @@ function cycleSpeed() {
   showToast(`Скорость подкаста: ${sp}×`);
 }
 
-function toggleDsp() {
+function cycleDspMode() {
   androidVibrate(12);
-  dspEnabled = !dspEnabled;
-  try { localStorage.setItem(LS_DSP, dspEnabled ? '1' : '0'); } catch (e) {}
+  const idx = DSP_MODES.indexOf(dspMode);
+  dspMode = DSP_MODES[(idx + 1) % DSP_MODES.length];
+  try { localStorage.setItem(LS_DSP, dspMode); } catch (e) {}
   renderSoundStripUI();
   applyDspRouting(false);
-  showToast(dspEnabled ? 'Эфир: дальний с хрипотцой' : 'Эфир: чистый студийный звук');
+  // Trigger a fresh gentle reception ripple within 3s when entering speaker mode so you hear it immediately!
+  if (dspMode === 'speaker') {
+    recEvent = null;
+    nextRecEventAt = Date.now() + 2600;
+  }
+  const meta = DSP_META[dspMode] || DSP_META.speaker;
+  if (usingDirectEl && isDspOn()) {
+    showToast(meta.toast + ' (включи HomePod через Пункт управления)');
+  } else {
+    showToast(meta.toast);
+  }
 }
 
 function setVolIdx(idx) {
@@ -2077,7 +2144,7 @@ function updateWirelessRouteUI() {
   btn.classList.toggle('active', isWireless);
 }
 
-for (const el of [audioEl, directAudioEl]) {
+for (const el of [audioEl, directAudioEl, airplayProxyEl]) {
   if (el && el.addEventListener) {
     el.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', updateWirelessRouteUI);
   }
@@ -2097,14 +2164,14 @@ async function openAudioRoutePicker() {
   }
 
   // 2. Native Apple Safari / iPhone PWA AirPlay & Bluetooth Route Picker!
-  const el = getActiveAudioEl() || audioEl;
-  if (el && typeof el.webkitShowPlaybackTargetPicker === 'function') {
-    if (!el.src) {
-      const pod = mode === 'podcast' ? getActivePodcast() : null;
-      el.src = pod ? pod.url : PIANO_WAVE.url;
-    }
+  // Use airplayProxyEl (with x-webkit-airplay="allow") so iOS routes system audio without
+  // detaching corsAudio out of Web Audio DSP (so our radio effect stays alive on HomePod Mini!)
+  const pickerEl = (airplayProxyEl && typeof airplayProxyEl.webkitShowPlaybackTargetPicker === 'function')
+    ? airplayProxyEl
+    : (getActiveAudioEl() || audioEl);
+  if (pickerEl && typeof pickerEl.webkitShowPlaybackTargetPicker === 'function') {
     try {
-      el.webkitShowPlaybackTargetPicker();
+      pickerEl.webkitShowPlaybackTargetPicker();
       return;
     } catch (e) {}
   }
@@ -2211,15 +2278,15 @@ function togglePlay() {
 
 // Schedule irregular, realistic radio reception events (mostly steady, occasionally drifting or briefly losing signal)
 function stepOrganicReception(nowMs) {
-  driftPhase += 0.014;
-  // Non-repeating slow atmospheric wander (0.86..1.00 during good reception)
+  driftPhase += 0.015;
+  const isSpk = (dspMode === 'speaker');
   const slowWave =
     0.50 * Math.sin(driftPhase * 0.43) +
     0.32 * Math.sin(driftPhase * 1.13 + 1.7) +
     0.18 * Math.cos(driftPhase * 2.31 + 0.4);
-  let targetRec = 0.93 + slowWave * 0.07;
+  let targetRec = (isSpk ? 0.89 : 0.93) + slowWave * (isSpk ? 0.09 : 0.07);
 
-  if (!playing || !dspEnabled || isTuning) {
+  if (!playing || !isDspOn() || isTuning) {
     recEvent = null;
     reception += (0.95 - reception) * 0.12;
     return reception;
@@ -2227,15 +2294,13 @@ function stepOrganicReception(nowMs) {
 
   if (!recEvent && nowMs >= nextRecEventAt) {
     const r = Math.random();
-    if (r < 0.46) {
-      // Gentle uneven wave drift (2.5 - 6.0 sec)
-      recEvent = { type: 'dip', start: nowMs, dur: 2500 + Math.random() * 3500, depth: 0.28 + Math.random() * 0.22 };
-    } else if (r < 0.78) {
-      // Noticeable brief signal loss / fade into distance (2.0 - 4.4 sec)
-      recEvent = { type: 'fade', start: nowMs, dur: 2000 + Math.random() * 2400, depth: 0.54 + Math.random() * 0.28 };
+    const boost = isSpk ? 1.16 : 1.0;
+    if (r < 0.44) {
+      recEvent = { type: 'dip', start: nowMs, dur: 2400 + Math.random() * 3400, depth: (0.30 + Math.random() * 0.22) * boost };
+    } else if (r < 0.76) {
+      recEvent = { type: 'fade', start: nowMs, dur: 2000 + Math.random() * 2400, depth: (0.56 + Math.random() * 0.26) * boost };
     } else {
-      // Quick uneven interference flutter / snag (0.45 - 1.1 sec)
-      recEvent = { type: 'glitch', start: nowMs, dur: 450 + Math.random() * 650, depth: 0.48 + Math.random() * 0.30 };
+      recEvent = { type: 'glitch', start: nowMs, dur: 450 + Math.random() * 650, depth: (0.50 + Math.random() * 0.28) * boost };
     }
   }
 
@@ -2243,36 +2308,36 @@ function stepOrganicReception(nowMs) {
     const p = (nowMs - recEvent.start) / recEvent.dur;
     if (p >= 1.0) {
       recEvent = null;
-      // Stay mostly clear & calm for 13 - 34 seconds before the next uneven moment
-      nextRecEventAt = nowMs + 13000 + Math.random() * 21000;
+      // In Speaker mode, slightly livelier spacing (10 - 25s) so you feel authentic radio breathing on HomePod
+      nextRecEventAt = nowMs + (isSpk ? (10000 + Math.random() * 15000) : (13000 + Math.random() * 21000));
     } else {
-      // Asymmetric smooth envelope + slight uneven jitter near the trough (feels genuinely analog, never robotic)
-      const shaped = Math.pow(Math.sin(Math.PI * p), recEvent.type === 'glitch' ? 0.75 : 1.15);
-      const jitter = 0.82 + 0.30 * Math.sin(p * 19.0 + driftPhase * 3.0);
-      targetRec -= recEvent.depth * shaped * Math.max(0.45, Math.min(1.15, jitter));
+      const shaped = Math.pow(Math.sin(Math.PI * p), recEvent.type === 'glitch' ? 0.72 : 1.12);
+      const jitter = 0.80 + 0.34 * Math.sin(p * 21.0 + driftPhase * 3.2);
+      targetRec -= recEvent.depth * shaped * Math.max(0.42, Math.min(1.18, jitter));
     }
   }
 
-  targetRec = Math.max(0.14, Math.min(1.0, targetRec));
-  // Smooth slew so transitions feel physical (slightly faster on glitches, smoother on fades)
-  const slew = (recEvent && recEvent.type === 'glitch') ? 0.34 : 0.14;
+  targetRec = Math.max(0.12, Math.min(1.0, targetRec));
+  const slew = (recEvent && recEvent.type === 'glitch') ? 0.36 : 0.14;
   reception += (targetRec - reception) * slew;
   return reception;
 }
 
 // Continuous Organic Reception Engine:
-// Signal is mostly calm & clear-distant, then unevenly drifts, briefly loses signal, rasps & recovers!
+// Tailored for both High-End Speakers (HomePod Mini / Alice) and Phone Speakers!
 setInterval(() => {
   const nowMs = Date.now();
   const rec = stepOrganicReception(nowMs);
-  const loss = dspEnabled ? Math.max(0, Math.min(1, 1.0 - rec)) : 0.0;
+  const on = isDspOn();
+  const isSpk = (dspMode === 'speaker');
+  const loss = on ? Math.max(0, Math.min(1, 1.0 - rec)) : 0.0;
   const isPod = (mode === 'podcast');
 
   // Reflect live reception strength on the 5-LED hardware meter
   if (playing && !isTuning) {
     let bars = 's5';
     let weakCls = '';
-    if (!dspEnabled) {
+    if (!on) {
       bars = 's5';
     } else if (rec > 0.84) {
       bars = 's5';
@@ -2293,8 +2358,8 @@ setInterval(() => {
   }
 
   // Volume fade + organic signal-loss dip (gentler on podcasts so words never drop out)
-  const maxDip = isPod ? 0.22 : 0.34;
-  const fadeLevel = dspEnabled ? (1.0 - loss * maxDip) : 1.0;
+  const maxDip = isPod ? (isSpk ? 0.28 : 0.20) : (isSpk ? 0.42 : 0.32);
+  const fadeLevel = on ? (1.0 - loss * maxDip) : 1.0;
 
   const target = playing ? getBaseVol() : 0.0;
   const step = 0.036;
@@ -2306,38 +2371,40 @@ setInterval(() => {
     const now = ctx.currentTime;
     sigGain.gain.setTargetAtTime(g, now, 0.045);
 
-    if (dspEnabled) {
-      // 1. High-frequency distance shifts unevenly as reception weakens
-      const clearLp = isPod ? 3300 : 2850;
-      const lostLp  = isPod ? 1650 : 1220;
+    if (on) {
+      // 1. High-frequency band-limiting (much tighter & unmistakably vintage radio on HomePod!)
+      const clearLp = isSpk ? (isPod ? 2350 : 1950) : (isPod ? 3300 : 2850);
+      const lostLp  = isSpk ? (isPod ? 1350 : 1020) : (isPod ? 1650 : 1220);
       if (lp1) lp1.frequency.setTargetAtTime(clearLp - loss * (clearLp - lostLp), now, 0.09);
 
-      // 2. In-signal rasp/grit wakes up organically during signal dips (almost clean when reception is strong!)
-      const driveMin = isPod ? 1.06 : 1.10;
-      const driveMax = isPod ? 2.15 : 2.50;
-      const drive = driveMin + Math.pow(loss, 0.85) * (driveMax - driveMin);
-      const comp  = 0.96 - Math.pow(loss, 0.85) * (isPod ? 0.32 : 0.38);
+      // 2. In-signal rasp/grit (audible warm vintage radio rasp even at steady reception in Speaker mode, surging on dips!)
+      const driveMin = isSpk ? (isPod ? 1.55 : 1.75) : (isPod ? 1.06 : 1.10);
+      const driveMax = isSpk ? (isPod ? 2.85 : 3.35) : (isPod ? 2.15 : 2.50);
+      const drive = driveMin + Math.pow(loss, 0.80) * (driveMax - driveMin);
+      const comp  = (isSpk ? 0.84 : 0.96) - Math.pow(loss, 0.80) * (isPod ? 0.30 : 0.36);
       if (preDrive)  preDrive.gain.setTargetAtTime(drive, now, 0.07);
       if (postDrive) postDrive.gain.setTargetAtTime(comp, now, 0.07);
 
-      // 3. AM carrier flutter & micro-crackle inside the recording itself intensifies on weak reception
-      const amMin = isPod ? 0.06 : 0.09;
-      const amMax = isPod ? 0.88 : 1.18;
-      if (amModDepth) amModDepth.gain.setTargetAtTime(amMin + Math.pow(loss, 0.9) * (amMax - amMin), now, 0.07);
+      // 3. AM carrier flutter & micro-crackle inside the actual recording
+      const amMin = isSpk ? (isPod ? 0.24 : 0.32) : (isPod ? 0.06 : 0.09);
+      const amMax = isSpk ? (isPod ? 1.15 : 1.48) : (isPod ? 0.88 : 1.18);
+      if (amModDepth) amModDepth.gain.setTargetAtTime(amMin + Math.pow(loss, 0.85) * (amMax - amMin), now, 0.07);
 
-      // 4. Midrange radio-horn focus tightens when signal weakens
-      if (midPeak) midPeak.gain.setTargetAtTime((isPod ? 3.2 : 3.6) + loss * 3.8, now, 0.10);
+      // 4. Midrange paper-cone radio speaker peak
+      const midBase = isSpk ? (isPod ? 6.4 : 7.8) : (isPod ? 3.2 : 3.6);
+      if (midPeak) midPeak.gain.setTargetAtTime(midBase + loss * 3.8, now, 0.10);
 
-      // 5. Sound physically recedes farther back into space during signal loss
+      // 5. Physical distance / distant cabinet space (stronger in Speaker mode so HomePod sounds distant!)
       if (distWet && distDry) {
-        distWet.gain.setTargetAtTime(0.20 + loss * 0.30, now, 0.12);
-        distDry.gain.setTargetAtTime(0.84 - loss * 0.22, now, 0.12);
+        distWet.gain.setTargetAtTime((isSpk ? 0.34 : 0.20) + loss * 0.28, now, 0.12);
+        distDry.gain.setTargetAtTime((isSpk ? 0.72 : 0.84) - loss * 0.22, now, 0.12);
       }
 
-      // 6. Zero hiss during normal reception; only a tiny whisper of real receiver static if signal drops deeply
+      // 6. Delicate living receiver crackle during fades (almost silent when clear; very subtle tube warmth in Speaker mode)
       if (tuneStaticGain && !isPulseTuning) {
-        const faintStatic = (playing && loss > 0.28) ? Math.pow(loss - 0.28, 1.7) * 0.026 : 0.0;
-        tuneStaticGain.gain.setTargetAtTime(faintStatic, now, 0.09);
+        const baseTube = (playing && isSpk) ? 0.0045 : 0.0;
+        const fadeCrackle = (playing && loss > 0.22) ? Math.pow(loss - 0.22, 1.55) * (isSpk ? 0.044 : 0.024) : 0.0;
+        tuneStaticGain.gain.setTargetAtTime(baseTube + fadeCrackle, now, 0.09);
       }
     }
   } else if (usingDirectEl && directAudioEl && !IS_IOS) {
@@ -2725,7 +2792,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space')      { e.preventDefault(); togglePlay(); }
   if (e.code === 'ArrowRight' && mode === 'podcast') { e.preventDefault(); seekPodcast(30); }
   if (e.code === 'ArrowLeft'  && mode === 'podcast') { e.preventDefault(); seekPodcast(-30); }
-  if (e.code === 'KeyD')       { e.preventDefault(); toggleDsp(); }
+  if (e.code === 'KeyD')       { e.preventDefault(); cycleDspMode(); }
   if (e.code === 'KeyL')       { e.preventDefault(); likeCurrent(); }
   if (e.code === 'Escape')     closeSheet();
 });
