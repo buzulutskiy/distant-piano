@@ -1612,7 +1612,7 @@ function ensureAudioContext() {
     vinylGain.gain.value = 0.0;
     const vinylSoftLp = ctx.createBiquadFilter();
     vinylSoftLp.type = 'lowpass';
-    vinylSoftLp.frequency.value = 3400; // Whisper-soft, sits deep behind the melody
+    vinylSoftLp.frequency.value = 2600; // Deep velvety warmth, never sharp or intrusive
     vinylSoftLp.Q.value = 0.6;
     vinylGain.connect(vinylSoftLp);
     vinylSoftLp.connect(vinylMixBus);
@@ -2386,10 +2386,10 @@ setInterval(() => {
         // Smooth envelope follower (slow natural breathing, zero pumping!)
         smoothRms += (rms - smoothRms) * 0.08;
 
-        // Whisper-subtle adaptive vinyl deep behind the melody (~2.5x quieter again)
+        // Barely-there audiophile vinyl aura (~3.5x quieter again: -53 dB soft peaks, zero intrusion!)
         const isPod = (mode === 'podcast');
-        const floor = isPod ? 0.030 : 0.042;
-        const lift  = Math.min(isPod ? 0.038 : 0.055, smoothRms * (isPod ? 0.32 : 0.52));
+        const floor = isPod ? 0.008 : 0.012;
+        const lift  = Math.min(isPod ? 0.012 : 0.018, smoothRms * (isPod ? 0.10 : 0.18));
         vinylGain.gain.setTargetAtTime(floor + lift, now, 0.22);
       }
     }
