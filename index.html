@@ -1556,10 +1556,13 @@ function startPlayback(isAutoAttempt, isReconnect) {
   };
   player.onstalled = () => {
     if (gen !== playGen || !playing || userPaused) return;
+    // On AirPlay 2 (HomePod Mini), iOS buffers ahead and routinely fires 'stalled' while resting the radio —
+    // never interrupt an active wireless AirPlay session unless the stream actually dropped!
+    if (player.webkitCurrentPlaybackTargetIsWireless) return;
     setTimeout(() => {
       if (gen !== playGen || !playing || userPaused) return;
-      if (player.ended || player.readyState < 3 || player.paused) scheduleReconnect(gen);
-    }, 6000);
+      if (player.ended || player.readyState < 2 || player.networkState === 3) scheduleReconnect(gen);
+    }, 7000);
   };
   player.onpause = () => {
     if (gen !== playGen || !playing || userPaused) return;
@@ -2038,9 +2041,15 @@ setInterval(() => {
     return;
   }
   const t = player.currentTime;
+  if (player.webkitCurrentPlaybackTargetIsWireless) {
+    // On HomePod AirPlay 2, currentTime can pause reporting while screen is locked — avoid false reconnect clicks!
+    lastAudioTime = t;
+    stuckTicks = 0;
+    return;
+  }
   if (t === lastAudioTime && !player.paused) {
     stuckTicks++;
-    if (stuckTicks >= 4) { stuckTicks = 0; scheduleReconnect(playGen); }
+    if (stuckTicks >= 5) { stuckTicks = 0; scheduleReconnect(playGen); }
   } else {
     lastAudioTime = t;
     stuckTicks = 0;
