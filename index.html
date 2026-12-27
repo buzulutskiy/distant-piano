@@ -1235,7 +1235,7 @@
   <section class="sound-strip">
     <div class="dsp-controls">
       <label id="dspToggle" for="hapticSwitch" class="dsp-chip on" role="button" tabindex="0" onclick="cycleDspMode()" title="Переключить режим звука">
-        <span class="dot"></span><span id="dspLabel">Тёплый эфир</span>
+        <span class="dot"></span><span id="dspLabel">Винил · пластинка</span>
       </label>
       <label id="tuneOpenBtn" for="hapticSwitch" class="tune-btn" role="button" tabindex="0" onclick="openTuneSheet()" title="Тонкая настройка эфира под себя" aria-label="Настроить эфир">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -1303,53 +1303,53 @@
     </div>
   </div>
   <div class="preset-row">
-    <button id="prWarm" class="preset-pill" type="button" onclick="applyPreset('warm')">Тёплый эфир</button>
+    <button id="prVinyl" class="preset-pill" type="button" onclick="applyPreset('vinyl')">Пластинка</button>
     <button id="prClean" class="preset-pill" type="button" onclick="applyPreset('clean')">Чистый</button>
-    <button id="prRadio" class="preset-pill" type="button" onclick="applyPreset('radio')">Ретро</button>
+    <button id="prRadio" class="preset-pill" type="button" onclick="applyPreset('radio')">Эфир</button>
     <button class="preset-pill test" type="button" onclick="triggerTestFade()" title="Проверить провал волны прямо сейчас">⚡ Провал</button>
   </div>
   <div class="sliders-box">
     <div class="slider-item">
       <div class="slider-head">
-        <span class="slider-lbl">Узкость радио<span class="slider-sub">срез баса и динамик</span></span>
-        <span id="val_tone" class="slider-val">82%</span>
-      </div>
-      <input id="sl_tone" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('tone', this.value)"/>
-    </div>
-    <div class="slider-item">
-      <div class="slider-head">
-        <span class="slider-lbl">Хрипота записи<span class="slider-sub">перегруз и скрип</span></span>
-        <span id="val_rasp" class="slider-val">75%</span>
-      </div>
-      <input id="sl_rasp" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('rasp', this.value)"/>
-    </div>
-    <div class="slider-item">
-      <div class="slider-head">
-        <span class="slider-lbl">Помехи и треск<span class="slider-sub">фон и статика</span></span>
-        <span id="val_crackle" class="slider-val">55%</span>
+        <span class="slider-lbl">Пластинка 33⅓<span class="slider-sub">пыль, игла и щелчки</span></span>
+        <span id="val_crackle" class="slider-val">52%</span>
       </div>
       <input id="sl_crackle" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('crackle', this.value)"/>
     </div>
     <div class="slider-item">
       <div class="slider-head">
-        <span class="slider-lbl">Потери сигнала<span class="slider-sub">плавание волны</span></span>
-        <span id="val_drift" class="slider-val">70%</span>
+        <span class="slider-lbl">Теплота винила<span class="slider-sub">бархат без потери качества</span></span>
+        <span id="val_muffle" class="slider-val">28%</span>
+      </div>
+      <input id="sl_muffle" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('muffle', this.value)"/>
+    </div>
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Потери сигнала<span class="slider-sub">лёгкое плавание волны</span></span>
+        <span id="val_drift" class="slider-val">0%</span>
       </div>
       <input id="sl_drift" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('drift', this.value)"/>
     </div>
     <div class="slider-item">
       <div class="slider-head">
-        <span class="slider-lbl">Отдалённость<span class="slider-sub">моно и глубина</span></span>
-        <span id="val_distance" class="slider-val">68%</span>
+        <span class="slider-lbl">Отдалённость<span class="slider-sub">уютная глубина комнаты</span></span>
+        <span id="val_distance" class="slider-val">12%</span>
       </div>
       <input id="sl_distance" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('distance', this.value)"/>
     </div>
     <div class="slider-item">
       <div class="slider-head">
-        <span class="slider-lbl">Приглушение верхов<span class="slider-sub">эффект «в тумане»</span></span>
-        <span id="val_muffle" class="slider-val">72%</span>
+        <span class="slider-lbl">Узкость радио<span class="slider-sub">срез баса (если хочется радио)</span></span>
+        <span id="val_tone" class="slider-val">0%</span>
       </div>
-      <input id="sl_muffle" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('muffle', this.value)"/>
+      <input id="sl_tone" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('tone', this.value)"/>
+    </div>
+    <div class="slider-item">
+      <div class="slider-head">
+        <span class="slider-lbl">Хрипота записи<span class="slider-sub">перегруз нот (0% = чисто)</span></span>
+        <span id="val_rasp" class="slider-val">0%</span>
+      </div>
+      <input id="sl_rasp" class="tune-range" type="range" min="0" max="100" step="1" oninput="onSliderChange('rasp', this.value)"/>
     </div>
   </div>
   <div class="tune-footer">
@@ -1440,8 +1440,8 @@ const DEFAULT_PODCASTS = [
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_DSP     = 'distant_radio_dsp_mode_v4';
-const LS_TUNE    = 'distant_radio_tune_params_v2';
+const LS_DSP     = 'distant_radio_dsp_mode_v5';
+const LS_TUNE    = 'distant_radio_tune_params_v3';
 const LS_VOL_IDX = 'distant_radio_vol_idx_v1';
 const LS_POD_POS = 'distant_radio_pod_pos_v1';
 const LS_TMR_MIN = 'distant_radio_timer_min_v1';
@@ -1450,17 +1450,17 @@ const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
 const DSP_PRESETS = {
-  // Pure, unspoiled piano/voice + delicate warm vinyl/ether air & gentle wave breathing on background!
-  warm:  { tone: 0,  rasp: 0,  crackle: 24, drift: 34, distance: 16, muffle: 14 },
+  // Audiophile 33⅓ RPM Vinyl: 100% pure crystal piano/voice + realistic warm stereo groove, dust & signature pops!
+  vinyl: { tone: 0,  rasp: 0,  crackle: 52, drift: 0,  distance: 12, muffle: 28 },
   clean: { tone: 0,  rasp: 0,  crackle: 0,  drift: 0,  distance: 0,  muffle: 0  },
-  radio: { tone: 76, rasp: 64, crackle: 48, drift: 66, distance: 62, muffle: 68 }
+  radio: { tone: 25, rasp: 0,  crackle: 46, drift: 48, distance: 32, muffle: 40 }
 };
-const DSP_MODES = ['warm', 'clean', 'radio'];
+const DSP_MODES = ['vinyl', 'clean', 'radio'];
 const DSP_META = {
-  warm:   { label: 'Тёплый эфир', toast: 'Чистый рояль + лёгкий фон и дыхание волны' },
-  clean:  { label: 'Чистый звук', toast: '100% чистый звук без эффектов' },
-  radio:  { label: 'Ретро-радио', toast: 'Винтажное радио с хрипотой и помехами' },
-  custom: { label: 'Свой эфир',   toast: 'Твои настройки эфира' }
+  vinyl:  { label: 'Винил · пластинка', toast: 'Пластинка 33⅓: чистый рояль + живой винил' },
+  clean:  { label: 'Чистый звук',       toast: '100% чистый звук без эффектов' },
+  radio:  { label: 'Тёплый эфир',       toast: 'Пластинка + лёгкое дыхание волны' },
+  custom: { label: 'Своя пластинка',    toast: 'Твои настройки пластинки' }
 };
 
 const VOL_STEPS = [0.25, 0.45, 0.65, 0.85, 1.00];
@@ -1480,13 +1480,13 @@ const DEVICE_LABEL = IS_IOS ? 'iPhone' : 'Mac';
   } catch (e) {}
 })();
 
-let dspMode = 'warm';
+let dspMode = 'vinyl';
 try {
   const sd = localStorage.getItem(LS_DSP);
   if (sd && DSP_META[sd]) dspMode = sd;
 } catch (e) {}
 
-let tune = { ...DSP_PRESETS[dspMode === 'custom' ? 'warm' : dspMode] };
+let tune = { ...DSP_PRESETS[dspMode === 'custom' ? 'vinyl' : dspMode] };
 try {
   const savedTune = JSON.parse(localStorage.getItem(LS_TUNE) || 'null');
   if (savedTune && typeof savedTune === 'object') {
@@ -1498,7 +1498,7 @@ try {
   }
 } catch (e) {}
 let lastNonCleanTune = { ...tune };
-if (Object.values(lastNonCleanTune).every(v => v === 0)) lastNonCleanTune = { ...DSP_PRESETS.warm };
+if (Object.values(lastNonCleanTune).every(v => v === 0)) lastNonCleanTune = { ...DSP_PRESETS.vinyl };
 
 function isDspOn() {
   if (dspMode === 'clean') return false;
@@ -1569,7 +1569,7 @@ let masterBus = null;
 // on HomePod Mini, Yandex Alice (Bluetooth), iPhone speakers, and Mac!
 let ctx = null, graphBuilt = false;
 let dspInputNode = null;
-let hp1 = null, hp2 = null, hp3 = null, lp1 = null, bodyPeak = null, midPeak = null, presenceDip = null;
+let hp1 = null, hp2 = null, hp3 = null, lp1 = null, vinylWarmthNode = null, bodyPeak = null, midPeak = null, presenceDip = null;
 let preDrive = null, gritShaper = null, postDrive = null, lpPost = null;
 let gritWetGain = null, gritBypassGain = null;
 let amGritGain = null, amModDepth = null;
@@ -1733,10 +1733,10 @@ function renderTuneSlidersUI() {
     if (sl && Number(sl.value) !== tune[k]) sl.value = String(tune[k]);
     if (vl) vl.textContent = tune[k] + '%';
   }
-  const prW = document.getElementById('prWarm');
+  const prV = document.getElementById('prVinyl');
   const prC = document.getElementById('prClean');
   const prR = document.getElementById('prRadio');
-  if (prW) prW.classList.toggle('on', dspMode === 'warm');
+  if (prV) prV.classList.toggle('on', dspMode === 'vinyl');
   if (prC) prC.classList.toggle('on', dspMode === 'clean');
   if (prR) prR.classList.toggle('on', dspMode === 'radio');
 }
@@ -1895,24 +1895,97 @@ function makeSignalGritModBuffer(audioCtx) {
   return buf;
 }
 
-// Separate authentic AM/FM static crackle & pops buffer (filtered through narrow vintage radio bandpass!)
-function makeRadioCrackleBuffer(audioCtx) {
+// ---- Audiophile 33⅓ RPM Stereo Vinyl Record Surface Generator (10 full revolutions = 18.0 seconds!) ----
+// Creates an ultra-realistic stereo vinyl texture WITHOUT degrading the piano:
+//   1. Soft stereo stylus groove silk (warm pink/brown glide with subtle 1.80s revolution breathing)
+//   2. Fine micro-dust ticks (0.15-0.35ms dry stereo specks)
+//   3. Rare warm stylus pops (physical cartridge impulse response, gently panned L/R, never harsh!)
+//   4. Signature 33⅓ RPM revolution whisper (repeats every 1.800s so your brain instantly feels a real spinning record!)
+function makeAudiophileVinylBuffer(audioCtx) {
   const sr = audioCtx.sampleRate;
-  const len = sr * 9;
-  const buf = audioCtx.createBuffer(1, len, sr);
-  const ch = buf.getChannelData(0);
-  let spark = 0;
-  let burst = 0;
+  const revSec = 1.80; // 33⅓ RPM = 1.80 seconds per revolution
+  const revs = 10;
+  const len = Math.floor(sr * revSec * revs);
+  const buf = audioCtx.createBuffer(2, len, sr);
+  const L = buf.getChannelData(0);
+  const R = buf.getChannelData(1);
+
+  // Layer 1: Warm stereo groove glide + subtle turntable rumble (~55 Hz) + 1.80s revolution breath
+  let c0 = 0, c1 = 0, c2 = 0, l0 = 0, r0 = 0, rumb = 0;
+  const twoPi = Math.PI * 2;
+  const revFreq = 1.0 / revSec;
   for (let i = 0; i < len; i++) {
-    const r = Math.random();
-    if (r > 0.99955) spark = (Math.random() * 2 - 1) * (0.45 + Math.random() * 0.55);
-    spark *= 0.91;
-    // Occasional 30–120 ms atmospheric interference scratch
-    if (r < 0.00008) burst = 0.35 + Math.random() * 0.45;
-    burst *= 0.9992;
-    const grain = burst > 0.01 ? ((Math.random() * 2 - 1) * burst * 0.42) : 0;
-    ch[i] = spark + grain;
+    const t = i / sr;
+    const breath = 0.84 + 0.16 * Math.sin(twoPi * revFreq * t + 0.6);
+    const common = Math.random() * 2 - 1;
+    c0 = 0.996 * c0 + common * 0.020;
+    c1 = 0.970 * c1 + common * 0.032;
+    c2 = 0.880 * c2 + common * 0.045;
+    const silk = (c0 + c1 + c2) * 0.055 * breath;
+
+    // Gentle stereo difference (like a real phono cartridge tracking L/R groove walls)
+    l0 = 0.92 * l0 + (Math.random() * 2 - 1) * 0.018;
+    r0 = 0.92 * r0 + (Math.random() * 2 - 1) * 0.018;
+
+    // Ultra-subtle warm turntable platter rumble (gives physical body on HomePod Mini!)
+    rumb = 0.9985 * rumb + (Math.random() * 2 - 1) * 0.004;
+
+    L[i] = silk + l0 * 0.55 + rumb * 0.7;
+    R[i] = silk + r0 * 0.55 + rumb * 0.7;
   }
+
+  // Helper: stamp a physically realistic damped phono-cartridge tick/pop into L/R
+  const stampPop = (centerIdx, amp, decayMs, freqHz, pan) => {
+    const n = Math.min(len - centerIdx - 1, Math.floor((sr * decayMs) / 1000));
+    if (centerIdx < 0 || n <= 2) return;
+    const gL = amp * (0.5 + 0.5 * (1 - pan));
+    const gR = amp * (0.5 + 0.5 * (1 + pan));
+    const sign = Math.random() > 0.5 ? 1 : -1;
+    for (let k = 0; k < n; k++) {
+      const env = Math.exp(-k / (n * 0.22));
+      // Sharp tiny stylus transient + damped natural cartridge resonance
+      const wave = (k < 3 ? (1.0 - k * 0.22) : Math.cos(twoPi * freqHz * (k / sr)) * 0.55);
+      const val = sign * env * wave;
+      L[centerIdx + k] += val * gL;
+      R[centerIdx + k] += val * gR;
+    }
+  };
+
+  // Layer 2: Fine organic surface dust specks (~14 per second, very delicate & quiet)
+  const dustCount = Math.floor(revs * revSec * 14);
+  for (let d = 0; d < dustCount; d++) {
+    const idx = Math.floor(Math.random() * (len - 200));
+    const amp = 0.025 + Math.pow(Math.random(), 2.6) * 0.14;
+    const pan = (Math.random() * 2 - 1) * 0.85;
+    stampPop(idx, amp, 0.9 + Math.random() * 1.4, 2400 + Math.random() * 2600, pan);
+  }
+
+  // Layer 3: Warm occasional vinyl pops (~1.3 per second, authentic & cozy)
+  const popCount = Math.floor(revs * revSec * 1.4);
+  for (let p = 0; p < popCount; p++) {
+    const idx = Math.floor(Math.random() * (len - 400));
+    const amp = 0.14 + Math.pow(Math.random(), 2.0) * 0.34;
+    const pan = (Math.random() * 2 - 1) * 0.70;
+    stampPop(idx, amp, 2.2 + Math.random() * 2.8, 1250 + Math.random() * 1400, pan);
+  }
+
+  // Layer 4: Signature 33⅓ RPM revolution micro-speck (repeats subtly at exact 1.800s intervals!)
+  const revSamples = Math.floor(sr * revSec);
+  const sigOffset1 = Math.floor(revSamples * 0.27);
+  const sigOffset2 = Math.floor(revSamples * 0.74);
+  for (let r = 0; r < revs; r++) {
+    const base = r * revSamples;
+    const jitter1 = Math.floor((Math.random() - 0.5) * 40);
+    const jitter2 = Math.floor((Math.random() - 0.5) * 40);
+    // Gentle organic variation across revolutions so it feels alive, never robotic
+    const v1 = 0.16 + Math.random() * 0.12;
+    const v2 = 0.08 + Math.random() * 0.09;
+    stampPop(base + sigOffset1 + jitter1, v1, 2.4, 1550, -0.35);
+    if (r % 2 === 0 || Math.random() > 0.35) {
+      stampPop(base + sigOffset2 + jitter2, v2, 1.8, 2100, 0.42);
+    }
+  }
+
   return buf;
 }
 
@@ -1969,12 +2042,15 @@ function ensureAudioContext() {
     hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 520; hp2.Q.value = 0.78;
     hp3 = ctx.createBiquadFilter(); hp3.type = 'highpass'; hp3.frequency.value = 470; hp3.Q.value = 0.70;
 
-    // 2. Band-limiting Lowpass (dynamically drifts with live reception!)
-    lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 1900; lp1.Q.value = 1.05;
+    // 2. Band-limiting Lowpass + Gentle Analog Vinyl Warmth Shelf (preserves full piano clarity!)
+    lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 12500; lp1.Q.value = 0.65;
 
-    // 3. Old Paper-Cone Radio Speaker Resonance + Modern Clarity Cut
+    vinylWarmthNode = ctx.createBiquadFilter(); vinylWarmthNode.type = 'lowshelf';
+    vinylWarmthNode.frequency.value = 210; vinylWarmthNode.gain.value = 1.4;
+
+    // 3. Old Paper-Cone Radio Speaker Resonance + Modern Clarity Cut (0 dB in Vinyl mode!)
     bodyPeak = ctx.createBiquadFilter(); bodyPeak.type = 'peaking';
-    bodyPeak.frequency.value = 680; bodyPeak.Q.value = 1.65; bodyPeak.gain.value = 4.4;
+    bodyPeak.frequency.value = 680; bodyPeak.Q.value = 1.65; bodyPeak.gain.value = 0.0;
 
     midPeak = ctx.createBiquadFilter(); midPeak.type = 'peaking';
     midPeak.frequency.value = 1220; midPeak.Q.value = 1.7; midPeak.gain.value = 8.4;
@@ -2022,12 +2098,13 @@ function ensureAudioContext() {
     dspDryGain = ctx.createGain(); dspDryGain.gain.value = isDspOn() ? 0.0 : 1.0;
     sigGain = ctx.createGain(); sigGain.gain.value = 0.0;
 
-    // Wet Radio Path (with true distortion bypass when rasp === 0%)
+    // Wet Path (crystal clear in Vinyl mode with gentle warmth; gritty radio only if Tone/Rasp > 0%)
     dspInputNode.connect(hp1);
     hp1.connect(hp2);
     hp2.connect(hp3);
     hp3.connect(lp1);
-    lp1.connect(bodyPeak);
+    lp1.connect(vinylWarmthNode);
+    vinylWarmthNode.connect(bodyPeak);
     bodyPeak.connect(midPeak);
     midPeak.connect(presenceDip);
 
@@ -2085,13 +2162,14 @@ function ensureAudioContext() {
     radioStaticGain.connect(masterBus);
     sSrc.start();
 
+    // 9. Audiophile Stereo Vinyl Record Surface (33⅓ RPM dust, silk glide & warm phono pops)
     const cSrc = ctx.createBufferSource();
-    cSrc.buffer = makeRadioCrackleBuffer(ctx);
+    cSrc.buffer = makeAudiophileVinylBuffer(ctx);
     cSrc.loop = true;
     const cFilter = ctx.createBiquadFilter();
-    cFilter.type = 'bandpass';
-    cFilter.frequency.value = 1420;
-    cFilter.Q.value = 0.85;
+    cFilter.type = 'lowpass';
+    cFilter.frequency.value = 5400; // Silky warm vinyl highs — never harsh or shrill on HomePod Mini!
+    cFilter.Q.value = 0.65;
     radioCrackleGain = ctx.createGain();
     radioCrackleGain.gain.value = 0.0;
     cSrc.connect(cFilter);
@@ -2124,9 +2202,15 @@ function applyDspRouting(immediate) {
     bodyPeak.gain.setTargetAtTime(toneF * 5.6, now, tc);
     presenceDip.gain.setTargetAtTime(-toneF * 10.5, now, tc);
 
-    // Post-LP (18 kHz transparent -> 2.15 kHz muffled)
-    const postLp = mufF < 0.01 ? 18000 : (18000 * Math.pow(2150 / 18000, mufF));
+    // Post-LP: keeps piano silky & transparent in Vinyl mode (18 kHz -> 6.5 kHz at 50% -> 2.4 kHz at 100%)
+    const postLp = mufF < 0.01 ? 18000 : (18000 * Math.pow(2400 / 18000, Math.pow(mufF, 1.35)));
     lpPost.frequency.setTargetAtTime(postLp, now, tc);
+
+    // Subtle analog vinyl bass warmth (+0..+2.8 dB @ 210 Hz when warmth is up and radio bass-cut is off)
+    if (vinylWarmthNode) {
+      const warmDb = toneF < 0.25 ? (mufF * 2.8 * (1 - toneF * 4)) : 0.0;
+      vinylWarmthNode.gain.setTargetAtTime(warmDb, now, tc);
+    }
 
     // Stereo -> 100% Mono smoothly with distance slider (0% = full stereo, 100% = pure mono)
     const crossMix  = distF * 0.50;
@@ -2606,9 +2690,9 @@ function cycleDspMode() {
     dspMode = 'clean';
     tune = { ...DSP_PRESETS.clean };
   } else if (dspMode === 'clean') {
-    const matchesWarm  = Object.keys(DSP_PRESETS.warm).every(k => lastNonCleanTune[k] === DSP_PRESETS.warm[k]);
+    const matchesVinyl = Object.keys(DSP_PRESETS.vinyl).every(k => lastNonCleanTune[k] === DSP_PRESETS.vinyl[k]);
     const matchesRadio = Object.keys(DSP_PRESETS.radio).every(k => lastNonCleanTune[k] === DSP_PRESETS.radio[k]);
-    dspMode = matchesWarm ? 'warm' : (matchesRadio ? 'radio' : 'custom');
+    dspMode = matchesVinyl ? 'vinyl' : (matchesRadio ? 'radio' : 'custom');
     tune = { ...lastNonCleanTune };
   } else {
     const idx = DSP_MODES.indexOf(dspMode);
@@ -2620,7 +2704,7 @@ function cycleDspMode() {
   saveTuneState();
   renderSoundStripUI();
   applyDspRouting(false);
-  showToast((DSP_META[dspMode] || DSP_META.warm).toast);
+  showToast((DSP_META[dspMode] || DSP_META.vinyl).toast);
 }
 
 function onSliderChange(key, rawVal) {
@@ -2651,7 +2735,7 @@ function triggerTestFade() {
 
 function copyTuneSettings() {
   androidVibrate(14);
-  const text = `Мои настройки радио: Узкость ${tune.tone}%, Хрипота ${tune.rasp}%, Помехи ${tune.crackle}%, Потери сигнала ${tune.drift}%, Отдалённость ${tune.distance}%, Приглушение верхов ${tune.muffle}%`;
+  const text = `Мои настройки пластинки: Пластинка ${tune.crackle}%, Теплота ${tune.muffle}%, Потери сигнала ${tune.drift}%, Отдалённость ${tune.distance}%, Узкость радио ${tune.tone}%, Хрипота ${tune.rasp}%`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(
       () => showToast('Скопировано! Отправь мне в чат'),
@@ -3067,9 +3151,9 @@ setInterval(() => {
     sigGain.gain.setTargetAtTime(g, now, 0.04);
 
     if (on) {
-      // 1. Muffle / bandwidth LP (18 kHz pure -> 1.45 kHz muffled; gently softens into fog on wave dips)
-      const minClearLp = isPod ? 1850 : 1450;
-      const clearLp = mufF < 0.01 ? 18000 : (18000 * Math.pow(minClearLp / 18000, mufF));
+      // 1. Silky Vinyl Warmth LP (stays super open & high-fidelity at 25-40% so piano NEVER sounds dull!)
+      const minClearLp = isPod ? 2000 : 1650;
+      const clearLp = mufF < 0.01 ? 18000 : (18000 * Math.pow(minClearLp / 18000, Math.pow(mufF, 1.35)));
       const dipTargetLp = raspF < 0.05 ? Math.max(2400, clearLp * 0.42) : Math.max(850, clearLp * (0.48 + (1 - driftF) * 0.30));
       if (lp1) lp1.frequency.setTargetAtTime(clearLp - loss * (clearLp - dipTargetLp), now, 0.08);
 
@@ -3105,17 +3189,19 @@ setInterval(() => {
         distDry.gain.setTargetAtTime(Math.max(0.38, 1.0 - wetBase * 0.55 - wetDip * 0.35), now, 0.10);
       }
 
-      // 6. Radio carrier air & static crackle/pops (0% = dead silent; 100% = full vintage AM/FM atmosphere!)
+      // 6. Realistic Stereo Vinyl Surface (33⅓ RPM silk, dust & warm pops) + radio static ONLY during actual wave dips!
       const volScale = getBaseVol() * timerMul;
       if (radioStaticGain && !isPulseTuning) {
-        const baseAir = (playing && !isTuning) ? (crackF * 0.032) : 0.0;
-        const dipAir  = (playing && !isTuning && loss > 0.12) ? Math.pow(loss - 0.12, 1.3) * (0.015 + crackF * 0.085) : 0.0;
-        radioStaticGain.gain.setTargetAtTime((baseAir + dipAir) * volScale, now, 0.08);
+        // Pure vinyl has ZERO artificial FM hiss when steady; FM air wakes gently only if drift/tone is active
+        const radioAir = (playing && !isTuning && toneF > 0.1) ? (toneF * crackF * 0.018) : 0.0;
+        const dipAir   = (playing && !isTuning && loss > 0.12) ? Math.pow(loss - 0.12, 1.3) * (0.012 + crackF * 0.06) : 0.0;
+        radioStaticGain.gain.setTargetAtTime((radioAir + dipAir) * volScale, now, 0.08);
       }
       if (radioCrackleGain) {
-        const basePop = (playing && !isTuning) ? (crackF * 0.13) : 0.0;
-        const dipPop  = (playing && !isTuning) ? (loss * (0.03 + crackF * 0.18)) : 0.0;
-        radioCrackleGain.gain.setTargetAtTime((basePop + dipPop) * volScale, now, 0.07);
+        // Authentic vinyl record surface level (0% = silent, 52% = cozy lifelike turntable, 100% = well-loved vintage LP)
+        const baseVinyl = (playing && !isTuning) ? (Math.pow(crackF, 1.15) * 0.34) : 0.0;
+        const dipVinyl  = (playing && !isTuning) ? (loss * 0.08 * crackF) : 0.0;
+        radioCrackleGain.gain.setTargetAtTime((baseVinyl + dipVinyl) * volScale, now, 0.07);
       }
     } else {
       if (radioStaticGain) radioStaticGain.gain.setTargetAtTime(0.0, now, 0.05);
