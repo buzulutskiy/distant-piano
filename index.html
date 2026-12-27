@@ -240,11 +240,34 @@
   }
   .dial-top {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 14px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line-soft);
   }
+  .back-piano-btn {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: nowrap;
+    transition: transform 0.12s, background 0.18s;
+  }
+  .back-piano-btn:active { transform: scale(0.94); }
+  .glass-dial.pod-mode .back-piano-btn { display: inline-flex; }
+  .glass-dial.pod-mode .band-tag { display: none; }
   .freq-readout {
     font-size: 30px;
     font-weight: 500;
@@ -289,97 +312,6 @@
     letter-spacing: 1px;
     text-transform: uppercase;
     color: var(--muted);
-  }
-
-  /* Analog Frequency Scale + Glowing Needle + Single Piano Beacon */
-  .scale-box {
-    position: relative;
-    padding-top: 4px;
-    padding-bottom: 24px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .scale-ruler {
-    position: relative;
-    height: 28px;
-    display: flex;
-    align-items: flex-end;
-    cursor: pointer;
-  }
-  .ticks {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    height: 16px;
-    opacity: 0.42;
-    pointer-events: none;
-  }
-  .tick {
-    width: 1px;
-    height: 6px;
-    background: var(--muted);
-    border-radius: 1px;
-  }
-  .tick.med { height: 10px; background: #8da5b7; }
-  .tick.tall { height: 14px; background: #b4cad9; }
-
-  .beacon {
-    position: absolute;
-    bottom: -24px;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 16px 12px 2px;
-    cursor: pointer;
-    z-index: 2;
-  }
-  .beacon-pip {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(116, 211, 242, 0.30);
-    border: 1px solid rgba(116, 211, 242, 0.45);
-    transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
-  }
-  .beacon.active .beacon-pip {
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
-    transform: scale(1.25);
-  }
-  .beacon-lbl {
-    font-size: 10.5px;
-    letter-spacing: 0.3px;
-    color: var(--muted);
-    white-space: nowrap;
-    transition: color 0.2s;
-  }
-  .beacon.active .beacon-lbl {
-    color: #fff;
-    font-weight: 500;
-  }
-
-  /* Luminous Sliding Radio Needle */
-  .needle {
-    position: absolute;
-    bottom: 0;
-    left: 22%;
-    width: 2.5px;
-    height: 28px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #ffffff 0%, var(--accent) 45%, rgba(116, 211, 242, 0.4) 100%);
-    box-shadow: 0 0 14px var(--accent-glow), 0 0 5px #fff;
-    transform: translateX(-50%);
-    transition: left 0.52s cubic-bezier(0.22, 1.08, 0.36, 1), background 0.25s, box-shadow 0.25s;
-    pointer-events: none;
-    z-index: 3;
-  }
-  .needle.tuning,
-  .needle.pod {
-    background: linear-gradient(180deg, #fff5d6 0%, var(--amber) 55%, rgba(242, 190, 84, 0.35) 100%);
-    box-shadow: 0 0 14px rgba(242, 190, 84, 0.65), 0 0 4px #fff;
   }
 
   /* Now Playing Inside Glass Window */
@@ -991,16 +923,7 @@
         <div id="bandName" class="band-name">Тихое пианино</div>
         <div id="bandStatus" class="band-status">Поиск волны</div>
       </div>
-    </div>
-
-    <div class="scale-box">
-      <div id="scaleRuler" class="scale-ruler" onclick="tuneToPiano()">
-        <div id="ticks" class="ticks" aria-hidden="true"></div>
-        <div id="needle" class="needle"></div>
-        <label id="b0" for="hapticSwitch" class="beacon active" style="left:22%" onclick="event.stopPropagation(); tuneToPiano()">
-          <span class="beacon-pip"></span><span class="beacon-lbl">Тихое пианино</span>
-        </label>
-      </div>
+      <label id="backPianoBtn" for="hapticSwitch" class="back-piano-btn" role="button" tabindex="0" onclick="tuneToPiano()" title="Вернуться на радио Тихое пианино">← Пианино</label>
     </div>
 
     <div class="now-block">
@@ -1245,17 +1168,6 @@ let lastAudioTime = -1;
 let stuckTicks = 0;
 let toastTimer = null;
 
-// Build millimeter radio scale ticks
-(function initScaleTicks() {
-  const box = document.getElementById('ticks');
-  let html = '';
-  for (let i = 0; i <= 40; i++) {
-    const cls = i % 10 === 0 ? 'tick tall' : (i % 5 === 0 ? 'tick med' : 'tick');
-    html += `<div class="${cls}"></div>`;
-  }
-  box.innerHTML = html;
-})();
-
 function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -1335,7 +1247,6 @@ function getActiveDisplayTitle() {
 function setSignalVisual(state) {
   const led = document.getElementById('led');
   const meter = document.getElementById('sigMeter');
-  const needle = document.getElementById('needle');
   const st = document.getElementById('bandStatus');
   const nt = document.getElementById('nowTitle');
   const isPod = (mode === 'podcast');
@@ -1343,22 +1254,16 @@ function setSignalVisual(state) {
   if (state === 'tuning') {
     led.className = 'led tuning';
     meter.className = 'sig-meter tuning';
-    needle.classList.add('tuning');
-    needle.classList.toggle('pod', isPod);
     st.textContent = isPod ? 'Загрузка...' : 'Настройка...';
     nt.classList.add('static-blur');
   } else if (state === 'on') {
     led.className = isPod ? 'led pod' : 'led on';
     meter.className = isPod ? 'sig-meter pod s5' : 'sig-meter s4';
-    needle.classList.remove('tuning');
-    needle.classList.toggle('pod', isPod);
     st.textContent = isPod ? 'Подкаст' : 'В эфире';
     nt.classList.remove('static-blur');
   } else {
     led.className = 'led';
     meter.className = 'sig-meter';
-    needle.classList.remove('tuning');
-    needle.classList.toggle('pod', isPod);
     st.textContent = awaitingAutoplayTap ? 'Нажми ▶' : (isPod ? 'На паузе' : 'Выкл');
     nt.classList.remove('static-blur');
   }
@@ -1435,11 +1340,8 @@ function renderDialUI() {
   const isPod = (mode === 'podcast');
   const dial = document.getElementById('glassDial');
   const freqEl = document.getElementById('freqVal');
-  const needle = document.getElementById('needle');
-  const b0 = document.getElementById('b0');
   dial.classList.toggle('pod-mode', isPod);
   freqEl.classList.toggle('pod-lbl', isPod);
-  needle.classList.toggle('pod', isPod);
 
   document.getElementById('podProgressWrap').classList.toggle('show', isPod);
   document.getElementById('seekBackBtn').classList.toggle('show', isPod);
@@ -1448,14 +1350,10 @@ function renderDialUI() {
   if (isPod) {
     const pod = getActivePodcast();
     document.getElementById('bandName').textContent = pod ? pod.show : 'Подкасты';
-    needle.style.left = '90%';
-    if (b0) b0.classList.remove('active');
     updatePodScrubberVisual();
   } else {
     freqEl.innerHTML = `${PIANO_WAVE.freq.toFixed(1)}<span>MHz</span>`;
     document.getElementById('bandName').textContent = PIANO_WAVE.name;
-    needle.style.left = PIANO_WAVE.posPct + '%';
-    if (b0) b0.classList.add('active');
   }
 
   const btn = document.getElementById('playBtn');
@@ -1915,31 +1813,62 @@ function startStream(forceDirect, isAutoAttempt, isReconnect) {
     if (mode === 'podcast') {
       lastPodPauseAt = Date.now();
       persistActivePodProgress(false);
-    }
-    setTimeout(() => {
-      if (gen !== playGen || !playing || userPaused) return;
-      if (el.ended) {
-        if (mode === 'podcast') {
+      setTimeout(() => {
+        if (gen !== playGen || !playing || userPaused) return;
+        if (el.ended) {
           persistActivePodProgress(true);
           playing = false;
           isTuning = false;
           setSignalVisual('off');
           renderDialUI();
-        } else {
+        } else if (el.readyState < 3 || el.networkState === 3) {
           scheduleReconnect(gen);
+        } else if (el.paused) {
+          playing = false;
+          isTuning = false;
+          setSignalVisual('off');
+          renderDialUI();
         }
-      } else if (el.readyState < 3 || el.networkState === 3) {
+      }, 450);
+      return;
+    }
+
+    // Live radio (Peaceful Piano) NEVER pauses itself between tracks!
+    // Icecast/Safari often fires a brief pause/ended event at track boundaries:
+    // immediately resume playback or seamlessly reconnect with a fresh stream URL.
+    setTimeout(() => {
+      if (gen !== playGen || !playing || userPaused || mode !== 'radio') return;
+      if (el.ended || el.readyState < 2 || el.networkState === 3) {
         scheduleReconnect(gen);
-      } else if (el.paused) {
-        playing = false;
-        isTuning = false;
-        setSignalVisual('off');
-        renderDialUI();
+        return;
       }
-    }, 450);
+      if (el.paused) {
+        const rp = el.play();
+        if (rp && typeof rp.catch === 'function') {
+          rp.catch((err) => {
+            if (gen !== playGen || !playing || userPaused) return;
+            if (err && err.name === 'NotAllowedError') {
+              playing = false;
+              isTuning = false;
+              awaitingAutoplayTap = true;
+              setSignalVisual('off');
+              renderDialUI();
+              armFirstTapAutoStart();
+            } else {
+              scheduleReconnect(gen);
+            }
+          });
+        }
+        setTimeout(() => {
+          if (gen !== playGen || !playing || userPaused || mode !== 'radio') return;
+          if (el.paused || el.ended) scheduleReconnect(gen);
+        }, 900);
+      }
+    }, 180);
   };
 
-  el.src = targetUrl;
+  // Cache-bust radio stream on reconnect so Safari never replays a stale ended buffer
+  el.src = (!isPod && isReconnect) ? `${targetUrl}?r=${Date.now()}` : targetUrl;
   const p = el.play();
   if (p && typeof p.then === 'function') {
     p.then(() => {
@@ -2422,7 +2351,7 @@ setInterval(() => {
   if (!playing || userPaused || reconnectTimer) return;
   const el = getActiveAudioEl();
   if (!el) return;
-  if (el.ended) {
+  if (el.ended || (mode === 'radio' && el.paused)) {
     if (mode === 'podcast') {
       persistActivePodProgress(true);
       playing = false;
@@ -2457,7 +2386,7 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.hw-btn, .beacon, .saved-pill, .route-btn, .sheet, .pod-card, .dsp-chip, .vol-chip')) {
+    if (e.target && e.target.closest && e.target.closest('.hw-btn, .back-piano-btn, .saved-pill, .route-btn, .sheet, .pod-card, .dsp-chip, .vol-chip')) {
       cleanup(); return;
     }
     cleanup();
