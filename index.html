@@ -189,6 +189,31 @@
     border-color: rgba(242, 123, 144, 0.28);
     background: rgba(242, 123, 144, 0.08);
   }
+  .route-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.12s, border-color 0.18s, color 0.18s, background 0.18s, box-shadow 0.2s;
+  }
+  .route-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.18); }
+  .route-btn:active { transform: scale(0.92); }
+  .route-btn.active {
+    color: var(--accent);
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    box-shadow: 0 0 12px rgba(116, 211, 242, 0.22);
+  }
+  .route-btn svg { width: 15px; height: 15px; display: block; }
 
   /* Illuminated Backlit Radio Glass Window */
   .glass-dial {
@@ -935,8 +960,8 @@
 </head>
 <body>
 <input id="hapticSwitch" class="haptic-switch" type="checkbox" switch aria-hidden="true" tabindex="-1"/>
-<audio id="corsAudio" crossorigin="anonymous" playsinline preload="none" style="display:none"></audio>
-<audio id="directAudio" playsinline preload="none" style="display:none"></audio>
+<audio id="corsAudio" crossorigin="anonymous" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
+<audio id="directAudio" playsinline preload="none" x-webkit-airplay="allow" style="display:none"></audio>
 
 <main class="radio">
   <header class="top">
@@ -946,6 +971,12 @@
     </div>
     <div class="top-right">
       <div id="sigMeter" class="sig-meter" title="Уровень сигнала"><i></i><i></i><i></i><i></i><i></i></div>
+      <label id="routeBtn" for="hapticSwitch" class="route-btn" role="button" tabindex="0" onclick="openAudioRoutePicker()" title="Вывести на HomePod / Алису (AirPlay · Bluetooth)" aria-label="Выбор колонки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/>
+          <polygon points="12 15 17 21 7 21 12 15" fill="currentColor" stroke="none"/>
+        </svg>
+      </label>
       <label id="savedPill" for="hapticSwitch" class="saved-pill" role="button" tabindex="0" onclick="openSheet()" aria-label="Сохранённые треки">
         <span>♥</span><span id="savedCount"></span>
       </label>
@@ -2033,6 +2064,75 @@ function setVolIdx(idx) {
   renderSoundStripUI();
 }
 
+// ---- One-Tap Speaker / AirPlay / Bluetooth Picker (HomePod Mini, Yandex Alice, AirPods) ----
+function updateWirelessRouteUI() {
+  const btn = document.getElementById('routeBtn');
+  if (!btn) return;
+  const el = getActiveAudioEl();
+  const isWireless = Boolean(
+    (audioEl && audioEl.webkitCurrentPlaybackTargetIsWireless) ||
+    (directAudioEl && directAudioEl.webkitCurrentPlaybackTargetIsWireless) ||
+    (el && el.webkitCurrentPlaybackTargetIsWireless)
+  );
+  btn.classList.toggle('active', isWireless);
+}
+
+for (const el of [audioEl, directAudioEl]) {
+  if (el && el.addEventListener) {
+    el.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', updateWirelessRouteUI);
+  }
+}
+
+async function openAudioRoutePicker() {
+  androidVibrate(12);
+  const btn = document.getElementById('routeBtn');
+
+  // 1. Native macOS Distant Radio.app bridge (AVRoutePickerView popover with HomePod Mini + Bluetooth Alice!)
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pickAudioOutput) {
+    const r = btn ? btn.getBoundingClientRect() : { left: window.innerWidth - 80, top: 20, width: 30, height: 28 };
+    window.webkit.messageHandlers.pickAudioOutput.postMessage({
+      x: r.left, y: r.top, w: r.width, h: r.height
+    });
+    return;
+  }
+
+  // 2. Native Apple Safari / iPhone PWA AirPlay & Bluetooth Route Picker!
+  const el = getActiveAudioEl() || audioEl;
+  if (el && typeof el.webkitShowPlaybackTargetPicker === 'function') {
+    if (!el.src) {
+      const pod = mode === 'podcast' ? getActivePodcast() : null;
+      el.src = pod ? pod.url : PIANO_WAVE.url;
+    }
+    try {
+      el.webkitShowPlaybackTargetPicker();
+      return;
+    } catch (e) {}
+  }
+
+  // 3. Chromium / Arc / Brave AudioContext setSinkId output selector
+  if (navigator.mediaDevices && typeof navigator.mediaDevices.selectAudioOutput === 'function') {
+    try {
+      ensureAudioContext();
+      const dev = await navigator.mediaDevices.selectAudioOutput();
+      if (dev && dev.deviceId) {
+        if (ctx && typeof ctx.setSinkId === 'function') await ctx.setSinkId(dev.deviceId);
+        if (audioEl && typeof audioEl.setSinkId === 'function') await audioEl.setSinkId(dev.deviceId);
+        if (directAudioEl && typeof directAudioEl.setSinkId === 'function') await directAudioEl.setSinkId(dev.deviceId);
+        if (btn) btn.classList.add('active');
+        showToast('Колонка: ' + (dev.label || 'выбрана'));
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'NotAllowedError') return;
+    }
+  }
+
+  // 4. Clean fallback hint for browsers without programmatic picker
+  showToast(IS_IOS
+    ? 'Открой Пункт управления → иконка AirPlay (HomePod / Алиса)'
+    : 'Выбери HomePod или Алису в меню «Звук» macOS');
+}
+
 function togglePlay() {
   androidVibrate(14);
   if (playing) {
@@ -2290,7 +2390,7 @@ function armFirstTapAutoStart() {
   firstTapArmed = true;
   const wake = (e) => {
     if (!awaitingAutoplayTap || playing) { cleanup(); return; }
-    if (e.target && e.target.closest && e.target.closest('.hw-btn, .beacon, .saved-pill, .sheet, .pod-card, .dsp-chip, .vol-chip')) {
+    if (e.target && e.target.closest && e.target.closest('.hw-btn, .beacon, .saved-pill, .route-btn, .sheet, .pod-card, .dsp-chip, .vol-chip')) {
       cleanup(); return;
     }
     cleanup();
