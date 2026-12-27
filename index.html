@@ -1440,8 +1440,8 @@ const DEFAULT_PODCASTS = [
 const LS_LIKES   = 'distant_radio_likes_v2';
 const LS_DELETED = 'distant_radio_deleted_v2';
 const LS_TOKEN   = 'distant_radio_sync_token_v1';
-const LS_DSP     = 'distant_radio_dsp_mode_v5';
-const LS_TUNE    = 'distant_radio_tune_params_v3';
+const LS_DSP     = 'distant_radio_dsp_mode_v6';
+const LS_TUNE    = 'distant_radio_tune_params_v4';
 const LS_VOL_IDX = 'distant_radio_vol_idx_v1';
 const LS_POD_POS = 'distant_radio_pod_pos_v1';
 const LS_TMR_MIN = 'distant_radio_timer_min_v1';
@@ -1450,10 +1450,10 @@ const SYNC_GIST_ID   = 'f1a39212e3a5079fbb08ec82f7134dc6';
 const SYNC_GIST_FILE = 'distant-radio-sync.json';
 
 const DSP_PRESETS = {
-  // Audiophile 33⅓ RPM Vinyl: 100% pure crystal piano/voice + realistic warm stereo groove, dust & signature pops!
-  vinyl: { tone: 0,  rasp: 0,  crackle: 52, drift: 0,  distance: 12, muffle: 28 },
+  // Audiophile 33⅓ RPM Vinyl: music & vinyl glued inside ONE warm space + soft compressor, vinyl gently tucked beneath the piano!
+  vinyl: { tone: 0,  rasp: 0,  crackle: 38, drift: 0,  distance: 16, muffle: 26 },
   clean: { tone: 0,  rasp: 0,  crackle: 0,  drift: 0,  distance: 0,  muffle: 0  },
-  radio: { tone: 25, rasp: 0,  crackle: 46, drift: 48, distance: 32, muffle: 40 }
+  radio: { tone: 25, rasp: 0,  crackle: 38, drift: 48, distance: 32, muffle: 40 }
 };
 const DSP_MODES = ['vinyl', 'clean', 'radio'];
 const DSP_META = {
@@ -1916,25 +1916,25 @@ function makeAudiophileVinylBuffer(audioCtx) {
   const revFreq = 1.0 / revSec;
   for (let i = 0; i < len; i++) {
     const t = i / sr;
-    const breath = 0.84 + 0.16 * Math.sin(twoPi * revFreq * t + 0.6);
+    const breath = 0.86 + 0.14 * Math.sin(twoPi * revFreq * t + 0.6);
     const common = Math.random() * 2 - 1;
-    c0 = 0.996 * c0 + common * 0.020;
-    c1 = 0.970 * c1 + common * 0.032;
-    c2 = 0.880 * c2 + common * 0.045;
-    const silk = (c0 + c1 + c2) * 0.055 * breath;
+    c0 = 0.996 * c0 + common * 0.018;
+    c1 = 0.972 * c1 + common * 0.026;
+    c2 = 0.890 * c2 + common * 0.034;
+    const silk = (c0 + c1 + c2) * 0.034 * breath;
 
     // Gentle stereo difference (like a real phono cartridge tracking L/R groove walls)
-    l0 = 0.92 * l0 + (Math.random() * 2 - 1) * 0.018;
-    r0 = 0.92 * r0 + (Math.random() * 2 - 1) * 0.018;
+    l0 = 0.93 * l0 + (Math.random() * 2 - 1) * 0.012;
+    r0 = 0.93 * r0 + (Math.random() * 2 - 1) * 0.012;
 
-    // Ultra-subtle warm turntable platter rumble (gives physical body on HomePod Mini!)
-    rumb = 0.9985 * rumb + (Math.random() * 2 - 1) * 0.004;
+    // Subtle warm turntable platter rumble
+    rumb = 0.9986 * rumb + (Math.random() * 2 - 1) * 0.003;
 
-    L[i] = silk + l0 * 0.55 + rumb * 0.7;
-    R[i] = silk + r0 * 0.55 + rumb * 0.7;
+    L[i] = silk + l0 * 0.42 + rumb * 0.65;
+    R[i] = silk + r0 * 0.42 + rumb * 0.65;
   }
 
-  // Helper: stamp a physically realistic damped phono-cartridge tick/pop into L/R
+  // Helper: stamp a soft, warm, physically realistic phono-cartridge tick/pop into L/R (never loud or spiky!)
   const stampPop = (centerIdx, amp, decayMs, freqHz, pan) => {
     const n = Math.min(len - centerIdx - 1, Math.floor((sr * decayMs) / 1000));
     if (centerIdx < 0 || n <= 2) return;
@@ -1942,34 +1942,33 @@ function makeAudiophileVinylBuffer(audioCtx) {
     const gR = amp * (0.5 + 0.5 * (1 + pan));
     const sign = Math.random() > 0.5 ? 1 : -1;
     for (let k = 0; k < n; k++) {
-      const env = Math.exp(-k / (n * 0.22));
-      // Sharp tiny stylus transient + damped natural cartridge resonance
-      const wave = (k < 3 ? (1.0 - k * 0.22) : Math.cos(twoPi * freqHz * (k / sr)) * 0.55);
+      const env = Math.exp(-k / (n * 0.24));
+      const wave = (k < 2 ? (0.85 - k * 0.25) : Math.cos(twoPi * freqHz * (k / sr)) * 0.50);
       const val = sign * env * wave;
       L[centerIdx + k] += val * gL;
       R[centerIdx + k] += val * gR;
     }
   };
 
-  // Layer 2: Fine organic surface dust specks (~14 per second, very delicate & quiet)
-  const dustCount = Math.floor(revs * revSec * 14);
+  // Layer 2: Delicate organic surface dust (~11 per second, silky & tucked under piano)
+  const dustCount = Math.floor(revs * revSec * 11);
   for (let d = 0; d < dustCount; d++) {
     const idx = Math.floor(Math.random() * (len - 200));
-    const amp = 0.025 + Math.pow(Math.random(), 2.6) * 0.14;
-    const pan = (Math.random() * 2 - 1) * 0.85;
-    stampPop(idx, amp, 0.9 + Math.random() * 1.4, 2400 + Math.random() * 2600, pan);
+    const amp = 0.014 + Math.pow(Math.random(), 2.8) * 0.055;
+    const pan = (Math.random() * 2 - 1) * 0.72;
+    stampPop(idx, amp, 0.9 + Math.random() * 1.2, 2100 + Math.random() * 1800, pan);
   }
 
-  // Layer 3: Warm occasional vinyl pops (~1.3 per second, authentic & cozy)
-  const popCount = Math.floor(revs * revSec * 1.4);
+  // Layer 3: Subtle warm occasional vinyl ticks (~1.1 per second, never overpowering!)
+  const popCount = Math.floor(revs * revSec * 1.1);
   for (let p = 0; p < popCount; p++) {
     const idx = Math.floor(Math.random() * (len - 400));
-    const amp = 0.14 + Math.pow(Math.random(), 2.0) * 0.34;
-    const pan = (Math.random() * 2 - 1) * 0.70;
-    stampPop(idx, amp, 2.2 + Math.random() * 2.8, 1250 + Math.random() * 1400, pan);
+    const amp = 0.055 + Math.pow(Math.random(), 2.2) * 0.11;
+    const pan = (Math.random() * 2 - 1) * 0.55;
+    stampPop(idx, amp, 2.0 + Math.random() * 2.4, 1150 + Math.random() * 1100, pan);
   }
 
-  // Layer 4: Signature 33⅓ RPM revolution micro-speck (repeats subtly at exact 1.800s intervals!)
+  // Layer 4: Signature 33⅓ RPM revolution micro-speck (repeats softly every 1.800s!)
   const revSamples = Math.floor(sr * revSec);
   const sigOffset1 = Math.floor(revSamples * 0.27);
   const sigOffset2 = Math.floor(revSamples * 0.74);
@@ -1977,12 +1976,11 @@ function makeAudiophileVinylBuffer(audioCtx) {
     const base = r * revSamples;
     const jitter1 = Math.floor((Math.random() - 0.5) * 40);
     const jitter2 = Math.floor((Math.random() - 0.5) * 40);
-    // Gentle organic variation across revolutions so it feels alive, never robotic
-    const v1 = 0.16 + Math.random() * 0.12;
-    const v2 = 0.08 + Math.random() * 0.09;
-    stampPop(base + sigOffset1 + jitter1, v1, 2.4, 1550, -0.35);
-    if (r % 2 === 0 || Math.random() > 0.35) {
-      stampPop(base + sigOffset2 + jitter2, v2, 1.8, 2100, 0.42);
+    const v1 = 0.068 + Math.random() * 0.045;
+    const v2 = 0.036 + Math.random() * 0.035;
+    stampPop(base + sigOffset1 + jitter1, v1, 2.2, 1380, -0.28);
+    if (r % 2 === 0 || Math.random() > 0.4) {
+      stampPop(base + sigOffset2 + jitter2, v2, 1.7, 1750, 0.34);
     }
   }
 
@@ -2128,7 +2126,17 @@ function ensureAudioContext() {
 
     merger.connect(distDry); distDry.connect(dspWetGain);
     merger.connect(conv); conv.connect(distWet); distWet.connect(dspWetGain);
-    dspWetGain.connect(sigGain);
+
+    // Gentle analog glue compressor unites the piano + vinyl surface into ONE cohesive vinyl record!
+    // Loud piano chords naturally tuck the subtle vinyl floor underneath, just like a real cartridge in a groove.
+    const glueComp = ctx.createDynamicsCompressor();
+    glueComp.threshold.value = -20;
+    glueComp.knee.value = 18;
+    glueComp.ratio.value = 2.2;
+    glueComp.attack.value = 0.015;
+    glueComp.release.value = 0.20;
+    dspWetGain.connect(glueComp);
+    glueComp.connect(sigGain);
 
     // Dry Studio Clean Path
     dspInputNode.connect(dspDryGain);
@@ -2136,7 +2144,7 @@ function ensureAudioContext() {
 
     sigGain.connect(masterBus);
 
-    // 8. Living Narrow-Band Radio Carrier Air & Static Pops (routed into masterBus so it plays on HomePod!)
+    // 8. Living Narrow-Band Radio Carrier Air (fed through the same shared space when radio mode/dips are active!)
     const sr = ctx.sampleRate;
     const sBuf = ctx.createBuffer(1, sr * 5, sr);
     const sCh = sBuf.getChannelData(0);
@@ -2159,22 +2167,23 @@ function ensureAudioContext() {
     radioStaticGain.gain.value = 0.0;
     sSrc.connect(radioStaticFilter);
     radioStaticFilter.connect(radioStaticGain);
-    radioStaticGain.connect(masterBus);
+    radioStaticGain.connect(dspInputNode);
     sSrc.start();
 
-    // 9. Audiophile Stereo Vinyl Record Surface (33⅓ RPM dust, silk glide & warm phono pops)
+    // 9. Audiophile Stereo Vinyl Record Surface — injected INTO dspInputNode BEFORE warmth, space & glue compressor
+    // so the piano and vinyl share the EXACT same acoustic world ("sound coming FROM vinyl", never sitting on top!)
     const cSrc = ctx.createBufferSource();
     cSrc.buffer = makeAudiophileVinylBuffer(ctx);
     cSrc.loop = true;
     const cFilter = ctx.createBiquadFilter();
     cFilter.type = 'lowpass';
-    cFilter.frequency.value = 5400; // Silky warm vinyl highs — never harsh or shrill on HomePod Mini!
+    cFilter.frequency.value = 3600; // Soft, velvety, never bright or intrusive on HomePod Mini!
     cFilter.Q.value = 0.65;
     radioCrackleGain = ctx.createGain();
     radioCrackleGain.gain.value = 0.0;
     cSrc.connect(cFilter);
     cFilter.connect(radioCrackleGain);
-    radioCrackleGain.connect(masterBus);
+    radioCrackleGain.connect(dspInputNode);
     cSrc.start();
   }
 }
@@ -3189,19 +3198,17 @@ setInterval(() => {
         distDry.gain.setTargetAtTime(Math.max(0.38, 1.0 - wetBase * 0.55 - wetDip * 0.35), now, 0.10);
       }
 
-      // 6. Realistic Stereo Vinyl Surface (33⅓ RPM silk, dust & warm pops) + radio static ONLY during actual wave dips!
-      const volScale = getBaseVol() * timerMul;
+      // 6. Realistic Stereo Vinyl Surface (glued inside dspInputNode, gently tucked beneath the piano!)
       if (radioStaticGain && !isPulseTuning) {
-        // Pure vinyl has ZERO artificial FM hiss when steady; FM air wakes gently only if drift/tone is active
-        const radioAir = (playing && !isTuning && toneF > 0.1) ? (toneF * crackF * 0.018) : 0.0;
-        const dipAir   = (playing && !isTuning && loss > 0.12) ? Math.pow(loss - 0.12, 1.3) * (0.012 + crackF * 0.06) : 0.0;
-        radioStaticGain.gain.setTargetAtTime((radioAir + dipAir) * volScale, now, 0.08);
+        const radioAir = (playing && !isTuning && toneF > 0.1) ? (toneF * crackF * 0.012) : 0.0;
+        const dipAir   = (playing && !isTuning && loss > 0.12) ? Math.pow(loss - 0.12, 1.3) * (0.010 + crackF * 0.045) : 0.0;
+        radioStaticGain.gain.setTargetAtTime(radioAir + dipAir, now, 0.08);
       }
       if (radioCrackleGain) {
-        // Authentic vinyl record surface level (0% = silent, 52% = cozy lifelike turntable, 100% = well-loved vintage LP)
-        const baseVinyl = (playing && !isTuning) ? (Math.pow(crackF, 1.15) * 0.34) : 0.0;
-        const dipVinyl  = (playing && !isTuning) ? (loss * 0.08 * crackF) : 0.0;
-        radioCrackleGain.gain.setTargetAtTime((baseVinyl + dipVinyl) * volScale, now, 0.07);
+        // Subtle, refined vinyl level (~4.5x quieter than before so music ALWAYS leads and vinyl lives inside it!)
+        const baseVinyl = (playing && !isTuning) ? (Math.pow(crackF, 1.35) * 0.19) : 0.0;
+        const dipVinyl  = (playing && !isTuning) ? (loss * 0.045 * crackF) : 0.0;
+        radioCrackleGain.gain.setTargetAtTime(baseVinyl + dipVinyl, now, 0.07);
       }
     } else {
       if (radioStaticGain) radioStaticGain.gain.setTargetAtTime(0.0, now, 0.05);
